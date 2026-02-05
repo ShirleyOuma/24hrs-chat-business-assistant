@@ -1,0 +1,53 @@
+# FastAPI framework
+fastapi
+
+asyncpg 
+
+psycopg[binary]
+
+
+python-dotenv
+
+# Server
+uvicorn[standard]
+
+# Async SQLAlchemy (ORM)
+SQLAlchemy
+
+# Database migrations
+alembic
+
+# Pydantic (data validation)
+pydantic
+
+# Password hashing
+passlib[argon2]
+
+# JWT for auth
+PyJWT
+
+# Optional: HTTP client for API calls
+# httpx
+
+# Optional: CORS support for FastAPI
+python-multipart
+
+rapidfuzz
+
+qlalchemy==2.0 
+
+redis
+
+email-validator 
+
+scikit-learn
+
+numpy
+
+langchain 
+
+langchain-community
+
+sentence-transformers
+
+ollama

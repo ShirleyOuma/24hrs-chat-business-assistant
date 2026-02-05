@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>{% block title %}AI Chat Bot{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('assets', path='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='css/app.css') }}">
+    
+    <!-- Page-specific CSS -->
+    {% block styles %}{% endblock %}
+    
+    <title>App Layout</title>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>My App</h2>
+            <a href="#">Dashboard</a>
+            <a href="#">Users</a>
+            <a href="#">Reports</a>
+            <a href="#">Settings</a>
+            <a href="#">Logout</a>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h3>Dashboard</h3>
+                </div>
+
+                <div class="header-right">
+                    <div class="notification">🔔</div>
+                    <div class="profile-menu">👤 Profile</div>
+                </div>
+            </header>
+
+            <!-- Body (Dynamic Content Area) -->
+            <main class="content-body">
+                <!-- 🔽 Child content goes here -->
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer">
+                © 2026 Your App Name
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="{{ url_for('assets', path='js/chat.js') }}" defer></script>
+    <!-- Page-specific JS -->
+    {% block scripts %}
+    {% endblock %}
+    
+</body>
+
+</html>

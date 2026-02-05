@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="workspace">
+
+    <!-- ===================== -->
+    <!-- COLUMN 1: TICKETS -->
+    <!-- ===================== -->
+    <div id="tickets" class="column">
+  
+      <div class="chat-toolbar">
+        <h3>Tickets</h3>
+      </div>
+  
+      <div id="ticketList"  class="column-list"></div>
+  
+    </div>
+  
+    <!-- ===================== -->
+    <!-- COLUMN 2: AGENT CHATS -->
+    <!-- ===================== -->
+    <div id="chats" class="column">
+  
+      <div class="chat-toolbar">
+        <h3>Chats</h3>
+      </div>
+  
+      <div id="chatList"  class="column-list"></div>
+    </div>
+  
+    <!-- ===================== -->
+    <!-- COLUMN 3: ACTIVE CHAT -->
+    <!-- ===================== -->
+    <div id="chat" class="column column-span-2">
+      
+      <div class="chat-toolbar">
+        <h3>Active Chat</h3>
+      </div>
+  
+      <div id="messages" class="column-list"></div>
+  
+      <div class="chat-toolbar">
+        
+        <div id="input">
+          <textarea id="text" height="40" max-rows="12" min-rows="6" cols="0" placeholder="Type message..." ></textarea>
+        </div>
+  
+        <div class="chat-menu-toolbar">
+          <div id="input">
+            <button onclick="sendMessage()">+</button>
+            <button onclick="sendMessage()">+</button>
+          </div>
+          <div id="input">
+            <button onclick="sendMessage()">Send</button>
+            <button onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+        
+      </div>
+  
+    </div>
+  </div>
+  
+  <script>
+  
+    // =====================
+    // CONFIG
+    // =====================
+    const AGENT_ID = "acea69d7-e5cb-4ef2-81c8-8346e78475dd";
+    const API_BASE = "http://localhost:8000/chatbot/api/v1";
+    const WS_BASE = "ws://127.0.0.1:8000/chatbot/api/v1";
+  
+    let activeTicketId = null;
+    let ws = null;
+  
+    // =====================
+    // LOAD TICKETS (REST)
+    // =====================
+    async function loadTickets() {
+      const res = await fetch(`${API_BASE}/tickets/list`);
+      const tickets = await res.json();
+      console.log(tickets)
+  
+      const container = document.getElementById("ticketList");
+      container.innerHTML = "";
+  
+      tickets.data.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
+        div.onclick = () => selectTicket(t.id);
+        container.appendChild(div);
+      });
+    }
+  
+    // =====================
+    // SELECT TICKET
+    // =====================
+    async function selectTicket(ticketId) {
+      // Assign ticket
+      await fetch(`${API_BASE}/tickets/assign-agent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agent_id: AGENT_ID, ticket_id: ticketId })
+      });
+  
+      openChat(ticketId);
+    }
+  
+    // =====================
+    // OPEN CHAT (WS)
+    // =====================
+    function openChat(ticketId) {
+      if (ws) ws.close();
+  
+      activeTicketId = ticketId;
+      document.getElementById("messages").innerHTML = "";
+  
+      ws = new WebSocket(`${WS_BASE}/ws/ticket/agent/${ticketId}/${AGENT_ID}`);
+  
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        addMessage(data.from, data.text);
+      };
+  
+      ws.onclose = () => {
+        console.log("WS closed");
+      };
+  
+      addChatToList(ticketId);
+    }
+  
+    // =====================
+    // CHAT LIST
+    // =====================
+    function addChatToList(ticketId) {
+      const list = document.getElementById("chatList");
+  
+      const div = document.createElement("div");
+      div.className = "item active";
+      div.innerText = `💬 ${ticketId}`;
+      div.onclick = () => openChat(ticketId);
+  
+      list.appendChild(div);
+    }
+  
+    // =====================
+    // SEND MESSAGE
+    // =====================
+    function sendMessage() {
+      const input = document.getElementById("text");
+      const text = input.value.trim();
+      if (!text || !ws) return;
+  
+      ws.send(JSON.stringify({
+        type: "message",
+        from: "agent",
+        ticket_id: activeTicketId,
+        text
+      }));
+  
+      addMessage("agent", text);
+      input.value = "";
+    }
+  
+    // =====================
+    // RENDER MESSAGE
+    // =====================
+    function addMessage(from, text) {
+      const msg = document.createElement("div");
+      msg.className = `msg ${from}`;
+      msg.innerText = `${from}: ${text}`;
+      document.getElementById("messages").appendChild(msg);
+    }
+  
+    // =====================
+    // INIT
+    // =====================
+    loadTickets();
+    // openChat("ad5e2c37-2017-444a-9ee0-bcac842f59e6");
+  </script>
+{% endblock %}

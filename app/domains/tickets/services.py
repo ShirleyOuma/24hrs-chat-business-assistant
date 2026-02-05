@@ -1,0 +1,276 @@
+from uuid import UUID
+from typing import Optional 
+from datetime import timedelta, datetime
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domains.analytics.services import AnalyticsManager
+from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_manager
+
+from .models import Ticket, TicketQueue, Agent
+from .repository import TicketRepository, QueueRepository, AgentRepository
+from .schemas import TicketCreate, TicketUpdate, TicketQueryParams
+
+response: dict
+
+class TicketService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+        self.ticket_repo = TicketRepository(db)
+        self.queue_repo = QueueRepository(db)
+        self.agent_repo = AgentRepository(db)
+        self.analytics = AnalyticsManager(db)
+
+    # ===========================================================================================
+    # BASE
+    # ===========================================================================================
+    # -------------------------
+    # Assign Ticket
+    # -------------------------
+    async def assign_ticket(self, ticket_id: str, agent_id: str, client_id: str ):
+
+        try:
+            
+            if not await acquire_ticket_lock(ticket_id, agent_id):
+
+                # raise Conflict("Ticket already locked")
+                raise Exception("Ticket already locked !")
+
+            ticket = await self.ticket_repo.get_by_id(ticket_id)
+
+            if ticket.assigned_to == str(agent_id):
+
+                # raise Conflict("Ticket already assigned")
+                raise Exception("Ticket already assigned !")
+
+            ticket.assigned_to = agent_id
+            ticket.client_id = client_id
+            ticket.status = "assigned"
+            ticket.locked_at = datetime.utcnow()
+
+            await self.ticket_repo.update_agent(ticket_id=ticket.id, agent_id=agent_id)
+
+            return True
+
+        except Exception as e:
+            raise e
+
+    # -------------------------
+    # Transferred Ticket
+    # -------------------------
+    async def transfer_ticket(ticket_id, to_agent):
+        ticket = await self.ticket_repo.get_by_id(ticket_id)
+
+        ticket.assigned_to = to_agent
+        ticket.status = "assigned"
+        ticket.locked_at = datetime.utcnow()
+
+        await self.ticket_repo.update(ticket_id=ticket.id, data=ticket)
+
+        # Notify old agent
+        await conn_agent_manager.send_to_agent(
+            ticket.previous_agent,
+            {"type": "system", "text": "Ticket transferred"}
+        )
+
+        # Notify new agent
+        await conn_agent_manager.send_to_agent(
+            to_agent,
+            {"type": "system", "text": f"New ticket {ticket.id} assigned"}
+        )
+
+    # -------------------------
+    # Create Ticket
+    # -------------------------
+    async def create_ticket(self, payload: TicketCreate):
+        try:
+            # 1️⃣ Determine queue
+            queue = await self.queue_repo.find_queue_for_intent(payload.intent)
+
+            assigned_to = None
+            priority = "normal"
+
+            if queue:
+                priority = str(queue.priority)
+
+                # 2️⃣ Auto-assign agent
+                agent = await self.agent_repo.find_available_agent(queue.id)
+                if agent:
+                    assigned_to = str(agent.id)
+                    agent.current_load += 1
+
+            ticket = await self.ticket_repo.create({
+                **payload.model_dump(),
+                "priority": priority,
+                "assigned_to": assigned_to,
+            })
+
+            return ticket
+
+        except Exception as e:
+            raise Exception(False, "Failed to create ticket", str(e))
+    
+    # -------------------------
+    # Update Ticket
+    # -------------------------
+    async def update_ticket(self, ticket_id: UUID, payload: TicketUpdate):
+        try:
+            ticket = await self.ticket_repo.update(
+                ticket_id,
+                payload.model_dump(exclude_unset=True),
+            )
+
+            return ticket
+
+        except Exception as e:
+            raise Exception(False, "Failed to update ticket", str(e))
+            # raise e
+
+    # -------------------------
+    # List Tickets
+    # -------------------------
+    async def list_tickets(self, params: TicketQueryParams):
+        try:
+            tickets = await self.ticket_repo.list_filtered(
+                filters={
+                    "intent": params.intent,
+                    "priority": params.priority,
+                    "language": params.language,
+                    "assigned_to": params.assigned_to,
+                },
+                sort_by=params.sort_by,
+                sort_order=params.sort_order,
+            )
+
+            return tickets
+
+        except Exception as e:
+            raise Exception(False, "Failed to create ticket list", str(e))
+
+    # -------------------------
+    # List Tickets
+    # -------------------------
+    async def get_ticket_by_id(self, tk_id: UUID) -> Ticket:
+        try:
+            tickets = await self.ticket_repo.get_by_id(ticket_id=tk_id)
+
+            return tickets
+
+        except Exception as e:
+            raise Exception(False, "Failed to create ticket list", str(e))
+
+
+    # ===========================================================================================
+    # QUEUE
+    # ===========================================================================================
+    # -------------------------
+    # Auto assign by queue
+    # -------------------------
+    async def auto_assign(self, ticket):
+        queue = await self.repo.get_queue(ticket.queue_id)
+        if queue and queue.auto_assign:
+            ticket.assigned_to = queue.auto_assign
+            ticket.status = "assigned"
+
+    # -------------------------
+    # Assign least-loaded agent
+    # -------------------------
+    async def assign_agent(self, ticket):
+        agents = await self.agent_repo.get_available_agents(ticket.queue_id)
+
+        if agents:
+            agent = agents[0]
+            ticket.assigned_to = agent.id
+            agent.current_load += 1
+            ticket.status = "assigned"
+            await self.db.commit()
+            return agent
+
+        return None
+
+    # -------------------------
+    # Update ticket status + WS
+    # -------------------------
+    async def update_ticket_status(
+        self,
+        ticket_id: UUID,
+        status: str,
+        message: str | None = None,
+        assigned_to: str | None = None,
+    ):
+        ticket = await self.repo.get_by_id(ticket_id)
+        if not ticket:
+            raise ValueError("Ticket not found")
+
+        ticket.status = status
+        ticket.last_message = message
+
+        if assigned_to:
+            ticket.assigned_to = assigned_to
+
+        await self.db.commit()
+        await self.db.refresh(ticket)
+
+        # 🔔 Push WebSocket update
+        await WSManager.send(
+            ticket.client_id,
+            format_ticket_update(ticket),
+        )
+
+        return ticket
+
+    # ===========================================================================================
+    # BACKGROUND SERVICES 
+    # ===========================================================================================
+    # -------------------------
+    # Recover Abandoned Tickets (cron)
+    # Background service
+    # -------------------------
+    async def recover_abandoned_tickets():
+        threshold = datetime.utcnow()() - timedelta(minutes=5)
+
+        tickets = await repo.find(
+            status="assigned",
+            last_activity_at__lt=threshold
+        )
+
+        for t in tickets:
+            t.status = "open"
+            t.assigned_to = None
+            t.locked_at = None
+
+            await redis.delete(f"ticket:lock:{t.id}")
+            await repo.save(t)
+
+    # -------------------------
+    # SLA escalation (cron)
+    # Background service
+    # -------------------------
+    async def escalate_overdue_tickets(self):
+        """
+            SLA escalation (cron)
+            Background service
+        
+            Example:
+        
+            🕒 SLA escalation background task:
+                @app.on_event("startup")
+                @repeat_every(seconds=60)
+                async def run_sla_escalation():
+                    async with async_session() as db:
+                        service = TicketService(db)
+                        await service.escalate_overdue_tickets()
+        """
+        
+        now = datetime.utcnow()
+
+        tickets = await self.repo.get_open_tickets()
+
+        for ticket in tickets:
+            queue = await self.repo.get_queue(ticket.queue_id)
+            if not queue:
+                continue
+
+            if (now - ticket.created_at).total_seconds() > queue.sla_minutes * 60:
+                ticket.priority = 1
+
+        await self.db.commit()

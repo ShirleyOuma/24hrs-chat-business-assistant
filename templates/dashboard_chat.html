@@ -1,0 +1,67 @@
+{% extends "base-dash.html" %}
+{% block title %}Agent Chat {% endblock %}
+{% block content %}
+  <div class="workspace">
+
+    <!-- ===================== -->
+    <!-- COLUMN 1: TICKETS -->
+    <!-- ===================== -->
+    <div id="tickets" class="column">
+  
+      <div class="chat-toolbar">
+        <h3>Tickets</h3>
+      </div>
+  
+      <div id="ticketList"  class="column-list"></div>
+  
+    </div>
+  
+    <!-- ===================== -->
+    <!-- COLUMN 2: AGENT CHATS -->
+    <!-- ===================== -->
+    <div id="chats" class="column">
+  
+      <div class="chat-toolbar">
+        <h3>Chats</h3>
+      </div>
+  
+      <div id="chatList"  class="column-list"></div>
+    </div>
+  
+    <!-- ===================== -->
+    <!-- COLUMN 3: ACTIVE CHAT -->
+    <!-- ===================== -->
+    <div id="chat" class="column column-span-2">
+      
+      <div class="chat-toolbar">
+        <h3>Active Chat</h3>
+      </div>
+  
+      <div id="messages" class="column-list"></div>
+  
+      <div class="chat-toolbar">
+        
+        <div id="input">
+          <textarea id="text" height="40" max-rows="12" min-rows="6" cols="0" placeholder="Type message..." ></textarea>
+        </div>
+  
+        <div class="chat-menu-toolbar">
+          <div id="input">
+            <button onclick="sendMessage()">+</button>
+            <button onclick="sendMessage()">+</button>
+          </div>
+          <div id="input">
+            <button onclick="sendMessage()">Send</button>
+            <button onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+        
+      </div>
+  
+    </div>
+  </div>
+  
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

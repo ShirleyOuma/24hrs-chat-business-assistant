@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WBS Chatbot</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
+        #msg { width: 80%; padding: 5px; }
+        button { padding: 5px 10px; }
+        .user { color: blue; }
+        .bot { color: green; }
+        pre { background: #f4f4f4; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>WBS Chatbot</h1>
+    <div id="chat"></div>
+    <input id="msg" placeholder="Type a question..." />
+    <button onclick="sendMessage()">Send</button>
+
+    <h3>Analytics</h3>
+    <pre id="analytics"></pre>
+
+    <script>
+        let ws;
+        const chatBox = document.getElementById("chat");
+        const analyticsBox = document.getElementById("analytics");
+
+        function connect() {
+            ws = new WebSocket("ws://localhost:8000/chatbot/api/v1/ws/chat");
+
+            ws.onopen = () => appendMessage("Connected to chatbot", "bot");
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                appendMessage("You: " + (data.analysis.original || ""), "user");
+                appendMessage("Bot: " + (data.reply || ""), "bot");
+
+                analyticsBox.textContent = JSON.stringify(data.analytics, null, 2);
+            };
+            ws.onclose = () => {
+                appendMessage("Disconnected. Reconnecting in 2s...", "bot");
+                setTimeout(connect, 2000);
+            };
+        }
+
+        function appendMessage(msg, cls) {
+            const p = document.createElement("div");
+            p.textContent = msg;
+            p.className = cls;
+            chatBox.appendChild(p);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("msg");
+            if (input.value.trim() !== "") {
+                ws.send(input.value.trim());
+                input.value = "";
+            }
+        }
+
+        connect();
+    </script>
+</body>
+</html>
