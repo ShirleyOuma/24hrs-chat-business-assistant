@@ -62,6 +62,9 @@ class SessionState:
         # Confirmation Management
         self.awaiting_confirmation: dict | None
 
+        # Tickets
+        self.ticket_id: dict | None
+
     def touch(self):
         self.last_active_at = time.time()
 

@@ -25,10 +25,18 @@ from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_mana
 
 
 # -------------------------
-# Handlers
+# Core Handlers
 # -------------------------
 from app.db.sessions import get_db
+
+# -------------------------
+# ai Handlers
+# -------------------------
 from app.ai.llm.rag_llm import handle_rag_llm
+
+# -------------------------
+# Domain Handlers
+# -------------------------
 from app.domains.chat.services import ChatService
 from app.domains.bot_engine.intent import IntentLogic, SlotsLogic
 from app.domains.tickets.services import TicketService
@@ -61,9 +69,11 @@ sessions: Dict[str, ChatSessionState] = {}
 # ==========================================================
 # WebSocket Chat Endpoint
 # ==========================================================
-@router.websocket("/ws/chat")
-async def chat_ws(websocket: WebSocket):
-    await websocket.accept()
+@router.websocket("/ws/chat/{client_id}")
+async def chat_ws(WS: WebSocket, client_id):
+
+    # 🔹 Register socket
+    await ws_client_conn_manager.connect(client_id=client_id, websocket=WS)
 
     # DB session
     db_gen = get_db()
@@ -72,16 +82,10 @@ async def chat_ws(websocket: WebSocket):
     analytics = AnalyticsManager(db)
     _redis = RedisServices(db)
     _ChatService = ChatService(db)
-    _TicketService = TicketService(db=db, analytics=analytics)
+    _TicketService = TicketService(db=db)
     _language = LanguageLogic(db=db, analytics=analytics)
     _IntentLogic = IntentLogic(db=db, analytics=analytics)
-    _HandoffLogic = HandoffLogic(db=db, analytics=analytics, ticket_services=TicketService)
-
-    # 🔹 Replace with header / auth in production
-    client_id = "1010101012"
-
-    # 🔹 Register socket
-    await ws_client_conn_manager.connect(client_id, websocket)
+    _HandoffLogic = HandoffLogic(db=db)
 
     # 🔹 Load session
     session_state = await load_or_create_session(
@@ -89,12 +93,18 @@ async def chat_ws(websocket: WebSocket):
         sessions=sessions,
         websocket=ws_client_conn_manager,
     )
-
+    
     rag_engine = RAGEngine()
 
     try:
         while True:
-            user_input = await websocket.receive_text()
+
+            user_input = await ws_client_conn_manager.receive(client_id=client_id)
+
+            if not user_input:
+                await asyncio.sleep(0)  # yield control
+                continue
+            
             now = time.time()
             session_state.last_active_at = now
             
@@ -150,7 +160,7 @@ async def chat_ws(websocket: WebSocket):
             # ---------------------------------
             # 3️⃣ Update Session
             # ---------------------------------
-            await _redis.save_session(client_id, session_state.to_dict())
+            # await _redis.save_session(client_id, session_state.to_dict())
 
             
             
@@ -168,12 +178,13 @@ async def chat_ws(websocket: WebSocket):
             # )
 
     except WebSocketDisconnect:
-        ws_client_conn_manager.disconnect(client_id)
-        
+        traceback.print_exc()
+
+        await ws_client_conn_manager.disconnect(client_id)
         print(f"[WS] Client disconnected: {client_id}")
 
     except Exception:
-        print("[WS] WebSocket error:")
+        print("[WS] ERROR")
         traceback.print_exc()
 
     finally:

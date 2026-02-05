@@ -2,8 +2,9 @@ import spacy
 from spacy.language import Language
 from spacy_langdetect import LanguageDetector
 import importlib.util
-from data.greetings_language_map import GREETING_LANG_MAP
+from app.domains.bot_engine.knowledge.language.main import languageData
 from transformers import pipeline
+
 
 # Helper to check if a SpaCy model is installed
 def is_model_installed(model_name: str) -> bool:
@@ -16,17 +17,30 @@ SUPPORTED_LANGUAGES = {
     "fr": "fr_core_news_sm"  # optional French
 }
 
-# 2️⃣ Load only installed models
+
+# 2️⃣ Add language detector to all loaded models
+def get_lang_detector(nlp, name):
+    return LanguageDetector()
+
+# 3️⃣ Load only installed models
+# LANG_MODELS = {}
+# for lang, model_name in SUPPORTED_LANGUAGES.items():
+#     if is_model_installed(model_name):
+#         LANG_MODELS[lang] = spacy.load(model_name)
+#     else:
+#         print(f"⚠ Model '{model_name}' for language '{lang}' not installed. Skipping.")
+
 LANG_MODELS = {}
 for lang, model_name in SUPPORTED_LANGUAGES.items():
     if is_model_installed(model_name):
-        LANG_MODELS[lang] = spacy.load(model_name)
+        nlp_model = spacy.load(model_name)
+        if not nlp_model.has_pipe("language_detector"):
+            Language.factory("language_detector", func=get_lang_detector)
+            nlp_model.add_pipe("language_detector", last=True)
+        LANG_MODELS[lang] = nlp_model
     else:
-        print(f"⚠ Model '{model_name}' for language '{lang}' not installed. Skipping.")
+        print(f"⚠ Model '{model_name}' for '{lang}' not installed. Skipping.")
 
-# 3️⃣ Add language detector to all loaded models
-def get_lang_detector(nlp, name):
-    return LanguageDetector()
 
 for model in LANG_MODELS.values():
     if not model.has_pipe("language_detector"):

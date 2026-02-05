@@ -97,7 +97,7 @@ def run_llm_main(prompt) -> str:
                 return run_llm.call_gpt_4o_mini(prompt)
         except Exception as e:
             traceback.print_exc()
-            print(f"[LLM Fallback] {provider} failed: {e}")
+            print(f"[LLM Fallback] ERROR: {provider} failed: {e}")
             # continue
 
     # 3️⃣ Final fallback (rule-based)

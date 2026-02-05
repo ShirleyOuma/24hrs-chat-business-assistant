@@ -5,11 +5,25 @@ import traceback
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+# -------------------------
+# Websocket Manager
+# -------------------------
 from app.core.websocket.managers.client import conn_manager as conn_client_manager
 from app.core.websocket.managers.agent import conn_manager as conn_agent_manager
+
+# -------------------------
+# Domain Handlers
+# -------------------------
 from app.domains.tickets.services import TicketService
 from app.db.sessions import get_db
+from app.domains.sessions.redis import RedisServices
+from app.domains.analytics.services import AnalyticsManager 
 
+
+# -------------------------
+# Websocket session
+# -------------------------
+from app.core.websocket.state.session_loader import load_or_create_session
 router = APIRouter()
 
 # =========================================================
@@ -28,18 +42,24 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
             5. Bridge messages between agent <-> client
 
     """
+    # DB session
+    db_gen = get_db()
+    db: AsyncSession = await anext(db_gen)
+
+    service = TicketService(db)
+    _redis = RedisServices(db)
 
     # 1️⃣ ACCEPT CONNECTION
     # await websocket.accept()
 
     # 1️⃣ REGISTER CONNECTION
     await conn_agent_manager.connect(agent_id, websocket)
-    print(f"[WS][AGENT] Connected agent={agent_id} ticket={ticket_id}")
 
-    # DB session
-    db_gen = get_db()
-    db: AsyncSession = await anext(db_gen)
-    service = TicketService(db)
+    # if not await _redis.has_client(ticket_id):
+    #     await conn_agent_manager.send({
+    #         "type": "system",
+    #         "text": "⏳ Waiting for client to join..."
+    #     })
 
     # 2️⃣ LOAD TICKET
     ticket = await service.get_ticket_by_id(ticket_id)
@@ -53,13 +73,13 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
         return
 
     # 4️⃣ CHECK CLIENT CONNECTION 
-    # if not conn_client_manager.is_connected(ticket.client_id, ticket_id):
-    #     await conn_agent_manager.send_json(agent_id= ticket.assigned_to, message={
-    #         "type": "system",
-    #         "text": "⚠️ Client is not connected yet. Please wait."
-    #     })
-    #     await conn_agent_manager.close(code=4409)
-    #     return
+    if not conn_client_manager.is_connected(ticket.client_id, ticket_id):
+        await conn_agent_manager.send(agent_id= agent_id, message={
+            "type": "system",
+            "text": "⚠️ Client is not connected yet. Please wait."
+        })
+        await conn_agent_manager.close(code=4409, agent_id=agent_id)
+        return
 
     # 3️⃣ HANDSHAKE MESSAGE
     await conn_agent_manager.send(agent_id=agent_id, message={

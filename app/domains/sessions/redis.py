@@ -177,19 +177,24 @@ class RedisServices:
         self._in_memory_store.pop(client_id, None)
 
 
-# 🧪 How to use this safely (example)
-# lock = await redis_service.acquire_session_lock(client_id)
+    # =====================================================
+    # Tickets
+    # =====================================================
+    async def add_agent_to_ticket(self, ticket_id: str, agent_id: str):
+        await redis_client.sadd(f"chat:ticket:agents:{ticket_id}", agent_id)
 
-# if not lock:
-#     # Another agent is already handling this session
-#     return
+    async def add_client_to_ticket(self, ticket_id: str, client_id: str):
+        await redis_client.sadd(f"chat:ticket:clients:{ticket_id}", client_id)
 
-# try:
-#     await redis_service.mark_agent_started(client_id)
+    async def has_client(self, ticket_id: str) -> bool:
+        return await redis_client.scard(f"chat:ticket:clients:{ticket_id}") > 0
 
-#     # do agent work...
+    async def get_agents(self, ticket_id: str) -> set[str]:
+        return await redis_client.smembers(f"chat:ticket:agents:{ticket_id}")
+    
+    async def acquire_ticket_lock(self, ticket_id: str, agent_id: str) -> bool:
+        key = f"ticket:lock:{ticket_id}"
+        return await redis.set(key, agent_id, nx=True, ex=300)
 
-#     await redis_service.mark_agent_finished(client_id)
-
-# finally:
-#     await redis_service.release_session_lock(client_id, lock)
+    async def release_ticket_lock(self, ticket_id: str):
+        await redis.delete(f"ticket:lock:{ticket_id}")

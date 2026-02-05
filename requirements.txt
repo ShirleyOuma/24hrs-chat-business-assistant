@@ -51,3 +51,10 @@ langchain-community
 sentence-transformers
 
 ollama
+
+spacy
+
+spacy-langdetect
+# -m spacy download en_core_web_sm
+# -m spacy download ar_core_news_sm
+# -m spacy download xx_ent_wiki_sm  # for Swahili fallback

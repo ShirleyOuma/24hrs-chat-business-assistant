@@ -9,11 +9,39 @@ load_dotenv(".env.dev")
 # Fetch DB vars
 # Database configuration
 # -------------------------
+ENV = os.getenv("ENV")
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_HOST = os.getenv("DB_HOST")
 DB_PORT = os.getenv("DB_PORT")
 DB_NAME = os.getenv("DB_NAME")
+
+
+JWT_SECRET: str = ""
+JWT_ALGORITHM: str = ""
+
+REDIS_CONN: dict = {}
+
+if ENV == "dev":
+    REDIS_CONN = {
+        "REDIS_HOST": os.getenv("REDIS_HOST", "127.0.0.1"),
+        "REDIS_PORT": int(os.getenv("REDIS_PORT", 6379)),
+        "REDIS_PASSWORD": os.getenv("REDIS_PASSWORD") or None,
+    }
+    
+    JWT_SECRET: str = "CHANGE_ME"
+    JWT_ALGORITHM: str = "HS256"
+
+else:
+    REDIS_CONN = {
+        "REDIS_HOST": os.getenv("REDIS_HOST", "127.0.0.1"),
+        "REDIS_PORT": int(os.getenv("REDIS_PORT", 6379)),
+        "REDIS_PASSWORD": os.getenv("REDIS_PASSWORD") or None,
+    }
+
+    JWT_SECRET = os.getenv("JWT_SECRET")
+    JWT_ALGORITHM = os.getenv("JWT_ALGORITHM")
+
 
 
 class Settings(BaseSettings):
@@ -24,6 +52,8 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = f"postgresql+asyncpg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+    REDIS_CONN: dict = REDIS_CONN
+    HEARTBEAT_TTL: int = 30
 
     # Auth / JWT
     JWT_SECRET: str = "CHANGE_ME"

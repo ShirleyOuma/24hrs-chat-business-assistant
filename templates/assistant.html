@@ -24,11 +24,14 @@
 
     <script>
         let ws;
+        const CLIENT_ID = "1010101012";
         const chatBox = document.getElementById("chat");
         const analyticsBox = document.getElementById("analytics");
 
         function connect() {
-            ws = new WebSocket("ws://localhost:8000/chatbot/api/v1/ws/chat");
+
+            client_id = CLIENT_ID
+            ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${client_id}`);
 
             ws.onopen = () => appendMessage("Connected to chatbot", "bot");
             ws.onmessage = (event) => {

@@ -1,5 +1,6 @@
 import traceback
 from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Type 
 
 from app.domains.tickets.services import TicketService
 from app.domains.analytics.services import AnalyticsManager
@@ -9,12 +10,10 @@ class HandoffLogic:
     def __init__(
         self, 
         db: AsyncSession, 
-        analytics = AnalyticsManager, 
-        ticket_services=TicketService
-        ):
+    ):
         self.db = db
-        self.analytics = analytics
-        self.ticket_services = ticket_services(db, analytics=AnalyticsManager)
+        self.analytics = AnalyticsManager(db)
+        self.ticket_services = TicketService(db)
 
     # Initialize AnalyticsManager instance
     async def agent_human_handoff(

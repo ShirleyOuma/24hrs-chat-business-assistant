@@ -40,10 +40,10 @@ class ChatService:
         self.CONFIDENCE_FALLBACK = 0
         self.intent = IntentLogic(db)
         self.conversation_guard = ConversationGuard()
-        self.slots = SlotsLogic(db)
         self.repo = AccountsRepository(db)
         self.handoffLogic = HandoffLogic(db)
-        self.slots_confirmation = slots_confirmation_logic
+        self.slots = SlotsLogic(db, analytics)
+        self.slots_confirmation = slots_confirmation_logic(db, analytics)
         
     async def handles_reply(self,  client_id: str, user_text: str, session_state: SessionState, language: str, WebSocket):
             """
@@ -80,6 +80,7 @@ class ChatService:
                     session_state=session_state,
                     language=session_state.language
                 )
+                print(f"[WS] Intent: {intent, confidence, slots}")
                 
                 session_state.pending_slots=slots
                 session_state.intent_slots=slots
@@ -108,7 +109,6 @@ class ChatService:
                 # Greeting
                 # ---------------------------------
                 if intent == "greeting":
-
                     # Conversation Guard
                     guard_response = self.conversation_guard.evaluate(session_state=session_state, intent=intent, slot_values=slots)
 
@@ -117,7 +117,6 @@ class ChatService:
                         return await WebSocket.send(client_id=client_id, message=guard_response)
 
                     response = self.slots.process_greetings_response(user_text, slots)
-
                     await WebSocket.send(client_id=client_id, message=response)
 
                     # ---------------------------------
@@ -137,9 +136,10 @@ class ChatService:
                         question = next_slot.get("question", "Please provide a value.")
                         await WebSocket.send(client_id=client_id, message=question)
 
-                return
+                        return
                 
             except Exception as e:
+                print(f"[WS]ERROR: process_reply: {e}")
                 raise e
             
     async def process_reply(
@@ -194,7 +194,7 @@ class ChatService:
             try:
                 response = run_llm_main(prompt)
             except Exception as e:
-                print("[LLM ERROR]", e)
+                print(f"[WS]ERROR: process_reply: {e}")
                 traceback.print_exc()
                 response = "Sorry, I'm having trouble generating a response. Please try again later."
 

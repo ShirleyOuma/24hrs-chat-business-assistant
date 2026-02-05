@@ -1,19 +1,9 @@
-// =====================
-// CONFIG
-// =====================
-const AGENT_ID = "acea69d7-e5cb-4ef2-81c8-8346e78475dd";
-const API_BASE = "http://localhost:8000/chatbot/api/v1";
-const WS_BASE = "ws://127.0.0.1:8000/chatbot/api/v1";
-
-let activeTicketId = null;
-let ws = null;
-
 /**
  * Get Authorization header from localStorage
  * Returns { Authorization: "Bearer ..." } or null if not logged in
  */
 function getAuthHeader() {
-  const sessionStr = localStorage.getItem("session");
+  const sessionStr = localStorage.getItem("tokens");
   if (!sessionStr) return null;
 
   try {
@@ -30,11 +20,33 @@ function getAuthHeader() {
   }
 }
 
+function getSession() {
+  const sessionStr = localStorage.getItem("session");
+  if (!sessionStr) return null;
+
+  try {
+
+    const res = JSON.parse(sessionStr);
+
+    const session = res["session"]
+    const userData = res["user"]
+
+
+    return {session, userData};
+
+  } catch (err) {
+    console.error("Invalid session in localStorage", err);
+    return null;
+  }
+}
+
 /**
  * Example wrapper for fetch API using auth header
  */
 async function apiFetch(url, options = {}) {
+
   const headers = getAuthHeader() || {};
+  
   options.headers = { ...options.headers, ...headers, "Content-Type": "application/json" };
 
   const res = await fetch(url, options);
@@ -96,6 +108,23 @@ async function apiFetch_w_params(url, options = {}) {
 
 
 // =====================
+// CONFIG
+// =====================
+const API_BASE = "http://localhost:8000/chatbot/api/v1";
+const WS_BASE = "ws://127.0.0.1:8000/chatbot/api/v1";
+
+const {session, userData} = getSession();
+
+const AGENT_ID = session.user_id ? session.user_id : null;
+
+
+console.log({session, userData});
+console.log(session.user_id);
+
+let activeTicketId = null;
+let ws = null;
+
+// =====================
 // LOAD TICKETS (REST)
 // =====================
 
@@ -142,8 +171,11 @@ async function loadAGenTickets() {
 // SELECT TICKET
 // =====================
     async function selectTicket(ticketId) {
+
+      options = {}
       
       const headers = getAuthHeader() || {};
+
       options.headers = { ...options.headers, ...headers, "Content-Type": "application/json" };
       
       // Assign ticket
@@ -159,19 +191,19 @@ async function loadAGenTickets() {
 
       await loadAGenTickets()
   
-      openChat(ticketId);
+      openChat(ticketId, AGENT_ID);
     }
 
 // =====================
 // OPEN CHAT (WS)
 // =====================
-function openChat(ticketId) {
+function openChat(ticketId, agentId) {
   if (ws) ws.close();
 
   activeTicketId = ticketId;
   document.getElementById("messages").innerHTML = "";
 
-  ws = new WebSocket(`${WS_BASE}/ws/ticket/agent/${ticketId}/${AGENT_ID}`);
+  ws = new WebSocket(`${WS_BASE}/ws/ticket/agent/${ticketId}/${agentId}`);
 
   ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
@@ -194,13 +226,13 @@ function addChatToList(ticketId) {
   const div = document.createElement("div");
   div.className = "item active";
   div.innerText = `💬 ${ticketId}`;
-  div.onclick = () => openChat(ticketId);
+  div.onclick = () => openChat(ticketId, AGENT_ID);
 
   list.appendChild(div);
 }
 
 function initChat(ticketId) {
-      openChat(ticketId);
+      openChat(ticketId, AGENT_ID);
 }
 
 // function initChat(ticketId) {
