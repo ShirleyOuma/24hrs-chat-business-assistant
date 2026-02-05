@@ -73,7 +73,8 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
         return
 
     # 4️⃣ CHECK CLIENT CONNECTION 
-    if not conn_client_manager.is_connected(ticket.client_id, ticket_id):
+    conn = await conn_client_manager.is_connected(ticket.client_id)
+    if not conn:
         await conn_agent_manager.send(agent_id= agent_id, message={
             "type": "system",
             "text": "⚠️ Client is not connected yet. Please wait."
@@ -96,8 +97,8 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
 
             # Agent sends message
             if payload.get("type") == "message":
-                await service.touch(ticket_id)
 
+                # await service.touch(ticket_id)
                 await conn_client_manager.send(
                     ticket.client_id,
                     ticket_id,

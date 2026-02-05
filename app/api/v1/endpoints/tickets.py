@@ -1,8 +1,9 @@
+import traceback
 from fastapi import APIRouter, Depends, Query, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from uuid import UUID
 
-from app.domains.tickets.schemas import TicketCreate, TicketUpdate, TicketQueryParams, TicketIdRequest, UpdateTicketStatusRequest
+from app.domains.tickets.schemas import TicketCreate, TicketUpdate, TicketAssign, TicketQueryParams, TicketQueryParams_agent, TicketIdRequest, UpdateTicketStatusRequest
 from app.domains.tickets.services import TicketService
 from app.db.sessions import get_db
 
@@ -116,6 +117,79 @@ async def list_tickets(
             )
 
 
+@router.get("/id")
+async def get_tickets_by_id(
+    request: Request,
+    intent: str | None = Query(None),
+    priority: str | None = Query(None),
+    language: str | None = Query(None),
+    assigned_to: str | None = Query(None),
+    sort_by: str = Query("created_at"),
+    sort_order: str = Query("desc"),
+
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+
+        service = TicketService(db)
+
+        params = TicketQueryParams(
+            intent=intent,
+            priority=priority,
+            language=language,
+            assigned_to=assigned_to,
+            sort_by=sort_by,
+            sort_order=sort_order,
+        )
+
+        res =  await service.list_tickets(params)
+
+        return api_response(
+            data=res,
+            message="Ticket List Retrieved successfully",
+            # total=number(res),
+            status_code=201
+            )
+
+    except Exception as e:
+
+        return api_response(
+                error="error",
+                message=f"Error: {e}",
+                status_code=404
+            )
+
+
+
+@router.get("/ids")
+async def get_tickets_by_ids(
+    params: TicketQueryParams_agent = Depends(),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+
+        service = TicketService(db)
+
+        res =  await service.get_ticket_by_ids(params=params)
+
+        return api_response(
+            data=res,
+            message="Ticket List Retrieved successfully",
+            # total=number(res),
+            status_code=201
+            )
+
+    except Exception as e:
+        traceback.print_exc()
+
+        return api_response(
+                error="error",
+                message=f"Error: {e}",
+                status_code=404
+            )
+
+
+
 @router.post(
     "/auto-assign",
     summary="Auto assign ticket using queue rules",
@@ -131,7 +205,7 @@ async def auto_assign_ticket(
 
     service = TicketService(db)
 
-    ticket = await service.repo.get_by_id(body.ticket_id)
+    ticket = await service.get_ticket_by_id(body.ticket_id)
     if not ticket:
         raise HTTPException(404, "Ticket not found")
 
@@ -149,20 +223,16 @@ async def auto_assign_ticket(
 @router.post(
     "/assign-agent",
     summary="Assign least-loaded available agent",
-    status_code=status.HTTP_200_OK,
+    status_code=status.HTTP_200_OK
 )
 async def assign_agent(
-    ticket_id: str,
-    agent_id: str,
-    client_id: str
+    params: TicketAssign = Depends(),
+    db: AsyncSession = Depends(get_db)
 ):
     try:
         service = TicketService(db)
 
-        if not ticket_id:
-            raise HTTPException(404, "ticket id required!")
-
-        agent = await service.assign_ticket(ticket_id=ticket_id, agent_id=agent_id, client_id=client_id)
+        agent = await service.assign_ticket(params)
         
         if not agent:
             return {
@@ -184,6 +254,39 @@ async def assign_agent(
         print(f"{e}")
         raise HTTPException(404, str(e))
 
+@router.post(
+    "/transfer_ticket",
+    summary="Assign least-loaded available agent",
+    status_code=status.HTTP_200_OK
+)
+async def assign_agent(
+    params: TicketAssign = Depends(),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        service = TicketService(db)
+
+        agent = await service.transfer_ticket(params)
+        
+        if not agent:
+            return {
+                "status": "warning",
+                "message": "No available agent",
+                "data": None,
+            }
+
+        return {
+            "status": "success",
+            "message": "Agent assigned",
+            "data": {
+                "ticket_id": ticket.id,
+                "agent_id": agent.id,
+            },
+        }
+    
+    except ValueError as e:
+        print(f"{e}")
+        raise HTTPException(404, str(e))
 
 @router.patch(
     "/update-status",

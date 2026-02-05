@@ -1,4 +1,38 @@
 /**
+ * Fetch JSON data with query params
+ * @param {string} url - Base API endpoint
+ * @param {Object} params - Query parameters
+ * @param {RequestInit} options - fetch options
+ */
+async function apiFetchWithParams(url, params = {}, options = {}) {
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      query.append(key, value);
+    }
+  });
+
+  const fullUrl = query.toString()
+    ? `${url}?${query.toString()}`
+    : url;
+
+  const res = await fetch(fullUrl, {
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  if (!res.ok) {
+    throw new Error(`API error ${res.status}`);
+  }
+
+  return res.json();
+}
+
+/**
  * Get Authorization header from localStorage
  * Returns { Authorization: "Bearer ..." } or null if not logged in
  */
@@ -32,7 +66,7 @@ function getSession() {
     const userData = res["user"]
 
 
-    return {session, userData};
+    return { session, userData };
 
   } catch (err) {
     console.error("Invalid session in localStorage", err);
@@ -46,7 +80,7 @@ function getSession() {
 async function apiFetch(url, options = {}) {
 
   const headers = getAuthHeader() || {};
-  
+
   options.headers = { ...options.headers, ...headers, "Content-Type": "application/json" };
 
   const res = await fetch(url, options);
@@ -113,12 +147,12 @@ async function apiFetch_w_params(url, options = {}) {
 const API_BASE = "http://localhost:8000/chatbot/api/v1";
 const WS_BASE = "ws://127.0.0.1:8000/chatbot/api/v1";
 
-const {session, userData} = getSession();
+const { session, userData } = getSession();
 
 const AGENT_ID = session.user_id ? session.user_id : null;
 
 
-console.log({session, userData});
+console.log({ session, userData });
 console.log(session.user_id);
 
 let activeTicketId = null;
@@ -128,9 +162,13 @@ let ws = null;
 // LOAD TICKETS (REST)
 // =====================
 
-async function loadTickets() {
+async function loadTickets({sort_by, sort_order}) {
 
-  const tickets = await apiFetch(`${API_BASE}/tickets/list`);
+  const baseUrl = "/tickets/ids";
+ 
+  const params ={sort_by, sort_order}
+  
+  const tickets = apiFetchWithParams(baseUrl, params)
 
   const container = document.getElementById("ticketList");
   container.innerHTML = "";
@@ -144,55 +182,64 @@ async function loadTickets() {
   });
 }
 
-async function loadAGenTickets() {
-
-  const tickets = await apiFetch_w_params(`${API_BASE}/tickets/list`,{
-      params: {
-        // priority: "high",
-        // language: "en",
-        sort_by: "created_at",
-        sort_order: "asc"
-      }
-    });
+async function loadAGenTickets({agent_id, sort_by, sort_order}) {
+  
+  const baseUrl = "/tickets/ids";
+ 
+  const params ={agent_id, sort_by, sort_order}
+  
+  const tickets = apiFetchWithParams(baseUrl, params)
 
   const container = document.getElementById("chatList");
   container.innerHTML = "";
-
-  tickets.data.forEach(t => {
+   
+  if(tickets){
+    
     const div = document.createElement("div");
-    div.className = "item active";
-    div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
+    
+    div.className = "item-empty";
+    div.innerText = `🎫 0 Tickets`;
     div.onclick = () => initChat(t.id);
-    container.appendChild(div);
-  });
+
+    return   container.appendChild(div);
+    
+  }
+   
+  if(tickets){
+    return tickets.data.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item active";
+      div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
+      div.onclick = () => initChat(t.id);
+      container.appendChild(div);
+    });
+  }
 }
 
 // =====================
 // SELECT TICKET
 // =====================
-    async function selectTicket(ticketId) {
+async function selectTicket(ticketId) {
 
-      options = {}
-      
-      const headers = getAuthHeader() || {};
+  options = {}
 
-      options.headers = { ...options.headers, ...headers, "Content-Type": "application/json" };
-      
-      // Assign ticket
-      const res = await fetch(`${API_BASE}/tickets/assign-agent`, {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify({ agent_id: AGENT_ID, ticket_id: ticketId })
-      });
+  const headers = getAuthHeader() || {};
 
-      console.log("[RES: ", res);
-      
+  options.headers = { ...options.headers, ...headers, "Content-Type": "application/json" };
 
+  // Assign ticket
+  const res = await fetch(`${API_BASE}/tickets/assign-agent`, {
+    method: "POST",
+    headers: headers,
+    body: JSON.stringify({ agent_id: AGENT_ID, ticket_id: ticketId })
+  });
 
-      await loadAGenTickets()
-  
-      openChat(ticketId, AGENT_ID);
-    }
+  console.log("[RES: ", res);
+
+  await loadAGenTickets({ agent_id:AGENT_ID, sort_by: "created_at", sort_order: "asc"})
+
+  openChat(ticketId, AGENT_ID);
+}
 
 // =====================
 // OPEN CHAT (WS)
@@ -232,7 +279,7 @@ function addChatToList(ticketId) {
 }
 
 function initChat(ticketId) {
-      openChat(ticketId, AGENT_ID);
+  openChat(ticketId, AGENT_ID);
 }
 
 // function initChat(ticketId) {
@@ -271,5 +318,5 @@ function addMessage(from, text) {
 // =====================
 // INIT
 // =====================
-loadTickets();
-loadAGenTickets();
+loadTickets({ sort_order: "asc"});
+loadAGenTickets({ agent_id:AGENT_ID, sort_by: "created_at", sort_order: "asc"})

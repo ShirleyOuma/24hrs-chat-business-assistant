@@ -1,5 +1,5 @@
 from uuid import UUID
-from typing import Dict
+from typing import Dict, List
 
 from .models import Ticket, TicketQueue, Agent
 
@@ -34,14 +34,18 @@ class TicketRepository:
         await self.db.refresh(ticket)
         return ticket
 
-    async def update_agent(self, ticket_id: UUID, agent_id: UUID, client_id: str):
+    async def update_agent(self, ticket_id: UUID, agent_id: UUID, status: str, priority: str):
         ticket = await self.get_by_id(ticket_id)
         if ticket is None:
             return None
 
-        ticket.assigned_to = agent_id  # store UUID, not str
-        ticket.client_id = client_id  # store UUID, not str
+        ticket.assigned_to = agent_id  #  Update ticket Agent
 
+        if status:
+            ticket.assigned_to = status  #  Update ticket Status
+
+        if priority:
+            ticket.assigned_to = priority  # Update ticket Priority
         try:
             await self.db.commit()
             await self.db.refresh(ticket)
@@ -91,6 +95,72 @@ class TicketRepository:
             select(Ticket).where(Ticket.id == ticket_id)
         )
         return result.scalar_one_or_none()
+
+    async def get_by_id(self, agent_id: UUID):
+        result = await self.db.execute(
+            select(Ticket).where(Ticket.assigned_to == agent_id)
+        )
+        return result.scalar_one_or_none()
+
+    async def get_by_ids(
+        self,
+        ids: Dict,
+        sort_by: str = "created_at",
+        sort_order: str = "asc",
+    ) -> List[Ticket]:
+        """
+        Get tickets filtered by client, agent, or ticket ID.
+
+        Args:
+            ids (Dict): {
+                "client_id": str | None,
+                "agent_id": str | None,
+                "ticket_id": str | 
+                "status": str | None
+            }
+            sort_by (str): status | updated_at | created_at
+            sort_order (str): asc | desc
+        """
+
+        stmt = select(Ticket)
+
+        # -------------------
+        # Apply filters
+        # -------------------
+        if ids.get("client_id"):
+            stmt = stmt.where(Ticket.client_id == ids["client_id"])
+
+        if ids.get("agent_id"):
+            stmt = stmt.where(Ticket.assigned_to == ids["agent_id"])
+
+        if ids.get("ticket_id"):
+            stmt = stmt.where(Ticket.id == ids["ticket_id"])
+
+        if ids.get("status"):
+            stmt = stmt.where(Ticket.status == ids["status"])
+
+
+        # -------------------
+        # Sorting (safe)
+        # -------------------
+        allowed_sort_fields = {
+            "status": Ticket.status,
+            "updated_at": Ticket.updated_at,
+            "created_at": Ticket.created_at,
+            "priority": Ticket.priority,
+        }
+
+        sort_column = allowed_sort_fields.get(sort_by, Ticket.created_at)
+
+        stmt = stmt.order_by(
+            asc(sort_column) if sort_order.lower() == "asc" else desc(sort_column)
+        )
+
+        # -------------------
+        # Execute
+        # -------------------
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
 
     async def get_queue(self, queue_id):
         result = await self.db.execute(

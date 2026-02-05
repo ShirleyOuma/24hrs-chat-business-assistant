@@ -13,16 +13,17 @@
     /* --------------------
        App Container
     -------------------- */
-    .app-container {
+    .db-app-container {
       display: flex;
       height: 100vh;
+      width: 100vw;
       background-color: #f5f6fa;
     }
 
     /* --------------------
        Sidebar
     -------------------- */
-    .sidebar {
+    .db-sidebar {
       width: 240px;
       background-color: #1e1e2f;
       color: #fff;
@@ -31,12 +32,12 @@
       flex-direction: column;
     }
 
-    .sidebar h2 {
+    .db-sidebar h2 {
       margin-bottom: 2rem;
       text-align: center;
     }
 
-    .sidebar a {
+    .db-sidebar a {
       color: #cfd3ec;
       text-decoration: none;
       padding: 0.7rem;
@@ -45,7 +46,7 @@
       display: block;
     }
 
-    .sidebar a:hover {
+    .db-sidebar a:hover {
       background-color: #2e2e4d;
       color: #fff;
     }
@@ -53,18 +54,20 @@
     /* --------------------
        Main Content
     -------------------- */
-    .main-content {
+    .db-main-content {
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      width: 100vw;
     }
 
     /* --------------------
        Header / Navbar
     -------------------- */
-    .header {
+    .db-main-content-header {
       height: 60px;
+      width: 100%;
       background-color: #ffffff;
       border-bottom: 1px solid #ddd;
       display: flex;
@@ -73,11 +76,11 @@
       padding: 0 1.5rem;
     }
 
-    .header-left h3 {
+    .db-main-content-header-left h3 {
       font-size: 1.1rem;
     }
 
-    .header-right {
+    .db-main-content-header-right {
       display: flex;
       align-items: center;
       gap: 1.5rem;
@@ -143,6 +146,21 @@
     .item {
       padding: 8px;
       border: 1px solid #ddd;
+      margin-bottom: 6px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .item-empty {
+      padding: 2em;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      border: none;
+      color: #a1a1a1;
+      background: None;
       margin-bottom: 6px;
       cursor: pointer;
       border-radius: 4px;

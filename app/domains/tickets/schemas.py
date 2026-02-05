@@ -1,6 +1,24 @@
 from uuid import UUID
 from pydantic import BaseModel
 from typing import Optional, Dict, Literal, Any
+from pydantic import BaseModel, Field, field_validator
+from datetime import datetime
+
+# Todo Change Ids TO uuid4 
+class TicketAssign(BaseModel):
+    ticket_id: str = Field(..., min_length=1)
+    agent_id: str = Field(..., min_length=1)
+    locked_at: datetime = datetime.now
+    status: Optional[str] = None
+    priority: Optional[str] = None
+
+    @field_validator("ticket_id", "agent_id")
+    @classmethod
+    def not_empty(cls, v: str):
+        if not v.strip():
+            raise ValueError("Field cannot be empty")
+        return v
+
 
 class TicketCreate(BaseModel):
     client_id: str
@@ -9,6 +27,13 @@ class TicketCreate(BaseModel):
     language: str
     slots: Optional[Dict[str, Any]] = None
     last_message: Optional[str] = None
+
+    @field_validator("client_id", "intent", "confidence", "language")
+    @classmethod
+    def not_empty(cls, v: str):
+        if not v.strip():
+            raise ValueError("Field cannot be empty")
+        return v
 
 
 class TicketUpdate(BaseModel):
@@ -43,9 +68,23 @@ class TicketQueryParams(BaseModel):
 
     sort_order: Optional[Literal["asc", "desc"]] = "desc"
 
+class TicketQueryParams_agent(BaseModel):
+    client_id: Optional[str] = None
+    agent_id: Optional[str] = None
+    ticket_id: Optional[UUID] = None
+    status: Optional[str] = None
+
+    sort_by: Literal[
+        "created_at", "updated_at", "priority", "confidence"
+    ] = "created_at"
+
+    sort_order: Literal["asc", "desc"] = "desc"
+
 
 class TicketIdRequest(BaseModel):
-    ticket_id: UUID
+    ticket_id: Optional[UUID]
+    client_id: Optional[UUID]
+    agent_id: Optional[UUID]
 
 
 class UpdateTicketStatusRequest(BaseModel):

@@ -8,7 +8,7 @@ from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_mana
 
 from .models import Ticket, TicketQueue, Agent
 from .repository import TicketRepository, QueueRepository, AgentRepository
-from .schemas import TicketCreate, TicketUpdate, TicketQueryParams
+from .schemas import TicketAssign, TicketCreate, TicketUpdate, TicketQueryParams, TicketQueryParams_agent
 
 response: dict
 
@@ -26,30 +26,55 @@ class TicketService:
     # -------------------------
     # Assign Ticket
     # -------------------------
-    async def assign_ticket(self, ticket_id: str, agent_id: str, client_id: str ):
+    async def assign_ticket(self, params: TicketAssign ):
 
         try:
             
-            if not await acquire_ticket_lock(ticket_id, agent_id):
+            # # CheckTicket Lock, Update Cache 
+            # if not await acquire_ticket_lock(ticket_id, agent_id):
+                # # raise Conflict("Ticket already locked")
+                # raise AssertionError("Ticket already locked !")
 
-                # raise Conflict("Ticket already locked")
-                raise Exception("Ticket already locked !")
-
-            ticket = await self.ticket_repo.get_by_id(ticket_id)
+            ticket = await self.ticket_repo.get_by_id(ticket_id= params.ticket_id)
 
             if ticket.assigned_to == str(agent_id):
 
                 # raise Conflict("Ticket already assigned")
-                raise Exception("Ticket already assigned !")
+                raise AssertionError("Ticket already assigned !")
 
-            ticket.assigned_to = agent_id
-            ticket.client_id = client_id
-            ticket.status = "assigned"
-            ticket.locked_at = datetime.utcnow()
-
-            await self.ticket_repo.update_agent(ticket_id=ticket.id, agent_id=agent_id)
+            payload = await self.ticket_repo.update_agent(
+                    ticket_id= params.ticket_id,
+                    agent_id= params.agent_id,
+                    status="open"
+            )
 
             return True
+
+        except AssertionError as e:
+            raise e
+
+        except Exception as e:
+            raise e
+
+    # -------------------------
+    # Transfer Ticket
+    # -------------------------
+    async def transfer_ticket(self, params: TicketAssign ):
+
+        try:
+
+            ticket = await self.ticket_repo.get_by_id(ticket_id= params.ticket_id)
+
+            payload = await self.ticket_repo.update_agent(
+                    ticket_id= params.ticket_id,
+                    agent_id= params.agent_id,
+                    status="open"
+            )
+            
+            return True
+
+        except AssertionError as e:
+            raise e
 
         except Exception as e:
             raise e
@@ -152,6 +177,26 @@ class TicketService:
     async def get_ticket_by_id(self, tk_id: UUID) -> Ticket:
         try:
             tickets = await self.ticket_repo.get_by_id(ticket_id=tk_id)
+
+            return tickets
+
+        except Exception as e:
+            raise Exception(False, "Failed to create ticket list", str(e))
+
+    
+    async def get_ticket_by_ids(self, params: TicketQueryParams_agent) -> Ticket:
+        try:
+
+            tickets = await self.ticket_repo.get_by_ids(
+                        ids={
+                            "agent_id": params.agent_id,
+                            "client_id": params.client_id,
+                            "ticket_id": params.ticket_id,
+                            "status": params.status
+                        },
+                        sort_by=params.sort_by,
+                        sort_order=params.sort_order,
+                    )
 
             return tickets
 

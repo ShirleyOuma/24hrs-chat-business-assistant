@@ -119,7 +119,10 @@
         
     </style>
 </head>
-<body>
+{% extends "base.html" %}
+{% block title %}Assistant {% endblock %}
+
+{% block content %}
     <div id="chat-container">
         <h2>Multilingual AI Chatbot Test</h2>
         <div id="chat-body">
@@ -141,107 +144,9 @@
             
         </div>
     </div>
+  
+{% endblock %}
 
-    <script>
-        const chat = document.getElementById("chat");
-        const input = document.getElementById("input");
-        const sendBtn = document.getElementById("send");
+{% block scripts %}
 
-        // Connect WebSocket (through NGINX proxy)
-        const clientId = localStorage.getItem("client_id") || crypto.randomUUID();
-        localStorage.setItem("client_id", clientId);
-
-        const ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${clientId}`, [], {
-        headers: {
-            "x-client-id": clientId
-        }
-        });
-
-        ws.onopen = () => {
-            addMessage("System", "Connected to AI WebSocket!");
-        };
-
-        ws.onmessage = (event) => {
-            addMessage("Bot", event.data);
-        };
-
-        ws.onerror = (err) => {
-            addMessage("System", "WebSocket error: " + err.message);
-            console.error("WebSocket error:", err);
-        };
-
-        ws.onclose = () => {
-            addMessage("System", "WebSocket connection closed.");
-        };
-
-        // Send message safely
-        function sendMessage(msg) {
-            if (ws.readyState === WebSocket.OPEN) {
-                ws.send(msg);
-                addMessage("You", msg);
-            } else {
-                addMessage("System", "WebSocket not connected yet!");
-            }
-        }
-
-        sendBtn.addEventListener("click", () => {
-            const msg = input.value.trim();
-            if (msg) {
-                sendMessage(msg);
-                input.value = "";
-            }
-        });
-
-        input.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") sendBtn.click();
-        });
-
-        
-
-
-        function addMessage(sender, text) {
-            const divContainer = document.createElement("div");
-            const div = document.createElement("div");
-            div.className = sender.toLowerCase() + " message";
-
-            const iconDivContainer = document.createElement("div");
-            const iconDiv = document.createElement("div");
-
-            if(sender.toLowerCase() === "system"){
-                divContainer.className = "message-container sys";
-                div.textContent = text + " " + sender;
-                divContainer.appendChild(div)
-            }
-
-            else if(sender.toLowerCase() === "bot"){
-                iconDivContainer.className = "message-icon-container bt";
-                iconDiv.className = "message-icon";
-                iconDiv.textContent = sender
-
-                divContainer.className = "message-container bt";
-                div.textContent = text + "  :" + sender;
-
-                iconDivContainer.appendChild(iconDiv)
-                divContainer.appendChild(div)
-                divContainer.appendChild(iconDivContainer)
-
-            }
-
-            else{
-                iconDivContainer.className = "message-icon-container cl";
-                iconDiv.className = "message-icon";
-                iconDiv.textContent = sender
-
-                divContainer.className = "message-container cl";
-                div.textContent = sender + ": " + text;
-                
-                iconDivContainer.appendChild(iconDiv)
-                divContainer.appendChild(iconDivContainer)
-                divContainer.appendChild(div)
-            }
-            chat.appendChild(divContainer);
-            chat.scrollTop = chat.scrollHeight;
-        }
-    </script>
-</body>
-</html>
+{% endblock %}

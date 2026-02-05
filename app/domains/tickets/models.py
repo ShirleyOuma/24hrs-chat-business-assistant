@@ -28,6 +28,10 @@ class Ticket(Base):
     status = Column(String, default="open")
     assigned_to = Column(String, nullable=True)
     last_message = Column(String, nullable=True)
+    
+    # agent_id = Column(JSON)
+    # locked = Column(JSON)
+    # locked_at=Column(DateTime, default=datetime.utcnow)
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
