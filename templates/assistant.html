@@ -2,69 +2,246 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>WBS Chatbot</title>
+    <title>Chatbot Test</title>
     <style>
-        body { font-family: Arial; margin: 20px; }
-        #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
-        #msg { width: 80%; padding: 5px; }
-        button { padding: 5px 10px; }
-        .user { color: blue; }
-        .bot { color: green; }
-        pre { background: #f4f4f4; padding: 10px; }
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; display: flex; flex-direction: column; justify-content: center; align-items: start; }
+        #input { border: none; width: 100%; padding: 8px; }
+        #input:focus { border: none; outline: none; width: 100%; padding: 8px; }
+        #chat-container { width: 60vw;}
+        #chat-body {padding: 1em; border: 1px solid #ccc; padding: 10px; height: 500px; width: 100%; background: #fff; display: flex; flex-direction: column; justify-items: start; row-gap: 0.5em; }
+        #chat { padding: 0; height: 100%; width: 100%;  overflow-y: auto; display: flex; flex-direction: column; row-gap: 0.5em; }
+        
+        .chat-toolbar-container {position: relative; width: 100%; min-height: 60px; }
+        .chat-toolbar {position: absolute; left: 0;bottom: 0; border: 1px solid #ccc; border-radius: 55px; display: flex; justify-content: space-between;  column-gap: 1em; align-items: center; width: 100%; padding: 0.5em 0.5em; background: #ffffff;}
+        .chat-toolbar-buttons { display: flex; justify-content: start; align-items: center; column-gap: 0.5em;}
+        .chat-btn { padding: 13px 17px; border:none,; transition: all 800s ease-in-out; }
+        .chat-btn:hover { outline: 1px solid #c1c1c1; box-shadow: 2px 2px 5px rgba(0,0,0,0.3); cursor:pointer ; }
+        .chat-btn-rounded { border-radius: 1em;}
+        .chat-btn-round { border-radius: 50%;}
+        .chat-btn-light { color: #313131; background-color: #ffffff;}
+        .chat-btn-dark { color: #f1f1f1;  background-color: #313131;}
+        .chat-btn-primary { color: #f1f1f1; background-color: #003462; }
+        .chat-btn-secondary { color: #313131; background-color: #f1f1f1; }
+        .chat-btn-error { color: #f1f1f1; background-color: rgb(255, 34, 0); }
+        .chat-btn-info { color: #f1f1f1; background-color: #0282c2; }
+        .chat-btn-warning { color: #313131; background-color: rgb(255, 187, 0)}
+        .message-container{ 
+            display: flex;
+            justify-content: start;
+            align-items: start;
+            column-gap: 0.5em;
+            padding: 0 1em 0 1em; 
+            height: auto;  
+            width: 100%; 
+                }
+        .message-container.sys { 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #717171; 
+            margin: 5px 0; 
+            font-size: 10px; 
+            padding: 0 1em; 
+            margin-bottom: 1em;
+            height: auto;  
+            width: auto; 
+                }
+        .message-container.bt { 
+            display: flex;  
+            justify-content: end;
+            align-items: start;
+            margin: 5px 0; 
+            padding: 1em; 
+                }
+        .message-container.cl { 
+            display: flex;
+            justify-items: start;
+            align-items: start;
+            margin: 5px 0; 
+            padding: 1em;  
+                }
+        .message-icon-container {
+            width: 45px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #c1c1c1;
+            border-radius: 0.5em; 
+            box-shadow:
+                2px 2px 5px rgba(0,0,0,0.3),
+                -2px -2px 5px rgba(255,255,255,0.8);
+        }
+        .message-icon-container.bt{
+            color: #f1f1f1;
+            background: #013752; 
+            box-shadow:
+                2px 2px 5px rgba(0,0,0,0.3),
+                -2px -2px 5px rgba(255,255,255,0.8);
+        }
+        .message-icon-container .cl{
+            color: #013752;
+            background: #f1f1f1; 
+            box-shadow:
+                2px 2px 5px rgba(0,0,0,0.3),
+                -2px -2px 5px rgba(255,255,255,0.8);
+        }
+        .message-icon{
+            font-size: 11px;
+            font-weight: 700;
+            width: auto;
+            height: auto;
+        }
+        
+        .message { 
+            color: #414141; 
+            background: #f1f1f1; 
+            margin: 5px 0; 
+            font-size: 13px; 
+            line-height: 25px;
+            padding: 1em; 
+            height: auto; 
+            min-width: auto;
+            max-width: 40vw; 
+            border-radius: 0.5em;  
+            display: flex; 
+            justify-content: start;
+            color: #013752;
+            border: 1px solid #c1c1c1;
+            background-color: #ffffff;
+            border-radius: 0.5em; 
+            box-shadow:
+                1px 1px 2px rgba(0,0,0,0.2),
+                -1px -1px 4px rgba(255,255,255,0.4);}
+        
+        .bot { text-wrap: initial; text-wrap-style: auto; color: #f1f1f1; background: #013752 ; margin: 5px 0; font-size: 13px; line-height: 25px; padding: 1em; height: auto;  border-radius: 0.5em; display: flex; justify-content: end;  }
+        .system { color: #626262; background: #f1f1f1; margin: 5px 0; font-size: 11px; font-weight: 500; padding: 0 1em; height: auto; border-radius: 0.5em; text-align: center;  display: flex; justify-content: center;}
+        
     </style>
 </head>
 <body>
-    <h1>WBS Chatbot</h1>
-    <div id="chat"></div>
-    <input id="msg" placeholder="Type a question..." />
-    <button onclick="sendMessage()">Send</button>
-
-    <h3>Analytics</h3>
-    <pre id="analytics"></pre>
+    <div id="chat-container">
+        <h2>Multilingual AI Chatbot Test</h2>
+        <div id="chat-body">
+            
+            <div id="chat"></div>
+    
+            <div class="chat-toolbar-container">
+                <div class="chat-toolbar">
+                    <div class="chat-toolbar-buttons">
+                        <button id="upload" class="chat-btn chat-btn-light chat-btn-round">+</button>
+                    </div>
+                    <input type="text" id="input" placeholder="Type a message..." />
+                    <div class="chat-toolbar-buttons">
+                        <button id="mic" class="chat-btn chat-btn-light chat-btn-round">m</button>
+                        <button id="send" class="chat-btn chat-btn-dark chat-btn-round">s</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
 
     <script>
-        let ws;
-        const CLIENT_ID = "1010101012";
-        const chatBox = document.getElementById("chat");
-        const analyticsBox = document.getElementById("analytics");
+        const chat = document.getElementById("chat");
+        const input = document.getElementById("input");
+        const sendBtn = document.getElementById("send");
 
-        function connect() {
+        // Connect WebSocket (through NGINX proxy)
+        const clientId = localStorage.getItem("client_id") || crypto.randomUUID();
+        localStorage.setItem("client_id", clientId);
 
-            client_id = CLIENT_ID
-            ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${client_id}`);
-
-            ws.onopen = () => appendMessage("Connected to chatbot", "bot");
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-
-                appendMessage("You: " + (data.analysis.original || ""), "user");
-                appendMessage("Bot: " + (data.reply || ""), "bot");
-
-                analyticsBox.textContent = JSON.stringify(data.analytics, null, 2);
-            };
-            ws.onclose = () => {
-                appendMessage("Disconnected. Reconnecting in 2s...", "bot");
-                setTimeout(connect, 2000);
-            };
+        const ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${clientId}`, [], {
+        headers: {
+            "x-client-id": clientId
         }
+        });
 
-        function appendMessage(msg, cls) {
-            const p = document.createElement("div");
-            p.textContent = msg;
-            p.className = cls;
-            chatBox.appendChild(p);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
+        ws.onopen = () => {
+            addMessage("System", "Connected to AI WebSocket!");
+        };
 
-        function sendMessage() {
-            const input = document.getElementById("msg");
-            if (input.value.trim() !== "") {
-                ws.send(input.value.trim());
-                input.value = "";
+        ws.onmessage = (event) => {
+            addMessage("Bot", event.data);
+        };
+
+        ws.onerror = (err) => {
+            addMessage("System", "WebSocket error: " + err.message);
+            console.error("WebSocket error:", err);
+        };
+
+        ws.onclose = () => {
+            addMessage("System", "WebSocket connection closed.");
+        };
+
+        // Send message safely
+        function sendMessage(msg) {
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(msg);
+                addMessage("You", msg);
+            } else {
+                addMessage("System", "WebSocket not connected yet!");
             }
         }
 
-        connect();
+        sendBtn.addEventListener("click", () => {
+            const msg = input.value.trim();
+            if (msg) {
+                sendMessage(msg);
+                input.value = "";
+            }
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendBtn.click();
+        });
+
+        
+
+
+        function addMessage(sender, text) {
+            const divContainer = document.createElement("div");
+            const div = document.createElement("div");
+            div.className = sender.toLowerCase() + " message";
+
+            const iconDivContainer = document.createElement("div");
+            const iconDiv = document.createElement("div");
+
+            if(sender.toLowerCase() === "system"){
+                divContainer.className = "message-container sys";
+                div.textContent = text + " " + sender;
+                divContainer.appendChild(div)
+            }
+
+            else if(sender.toLowerCase() === "bot"){
+                iconDivContainer.className = "message-icon-container bt";
+                iconDiv.className = "message-icon";
+                iconDiv.textContent = sender
+
+                divContainer.className = "message-container bt";
+                div.textContent = text + "  :" + sender;
+
+                iconDivContainer.appendChild(iconDiv)
+                divContainer.appendChild(div)
+                divContainer.appendChild(iconDivContainer)
+
+            }
+
+            else{
+                iconDivContainer.className = "message-icon-container cl";
+                iconDiv.className = "message-icon";
+                iconDiv.textContent = sender
+
+                divContainer.className = "message-container cl";
+                div.textContent = sender + ": " + text;
+                
+                iconDivContainer.appendChild(iconDiv)
+                divContainer.appendChild(iconDivContainer)
+                divContainer.appendChild(div)
+            }
+            chat.appendChild(divContainer);
+            chat.scrollTop = chat.scrollHeight;
+        }
     </script>
 </body>
 </html>
