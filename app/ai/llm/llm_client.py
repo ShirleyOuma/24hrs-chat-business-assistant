@@ -2,7 +2,6 @@ import os
 import requests
 import json
 import openai
-import traceback
 
 from app.ai.utils import map_message_to_domain
 from app.ai.intents.prompt_builder import build_prompt as init_prompt
@@ -96,7 +95,6 @@ def run_llm_main(prompt) -> str:
             elif provider == "ollama":
                 return run_llm.call_gpt_4o_mini(prompt)
         except Exception as e:
-            traceback.print_exc()
             print(f"[LLM Fallback] ERROR: {provider} failed: {e}")
             # continue
 
@@ -139,7 +137,6 @@ def _call_ollama(prompt: str, model: str = "llama2") -> str:
 
     except Exception as e:
         print("[AI ERROR] Ollama", e)
-        traceback.print_exc()
         return ""
 
 

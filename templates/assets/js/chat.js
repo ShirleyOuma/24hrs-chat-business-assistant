@@ -151,10 +151,6 @@ const { session, userData } = getSession();
 
 const AGENT_ID = session.user_id ? session.user_id : null;
 
-
-console.log({ session, userData });
-console.log(session.user_id);
-
 let activeTicketId = null;
 let ws = null;
 

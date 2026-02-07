@@ -1,7 +1,3 @@
-
-
-import traceback
-
 from typing import Optional, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -195,7 +191,6 @@ class ChatService:
                 response = run_llm_main(prompt)
             except Exception as e:
                 print(f"[WS]ERROR: process_reply: {e}")
-                traceback.print_exc()
                 response = "Sorry, I'm having trouble generating a response. Please try again later."
 
             return response

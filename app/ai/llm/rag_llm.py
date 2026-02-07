@@ -1,5 +1,3 @@
-import traceback
-
 from app.core.rag.utils import build_rag_query
 # from app.domains.chat.services import process_reply
 
@@ -58,7 +56,6 @@ async def handle_rag_llm(
         # analytics.log_message(client_id, "user", user_input)
         # analytics.log_rag_query(client_id, user_input, [rag_context], success=bool(rag_context))
     except Exception as e:
-        traceback.print_exc()
         raise e
 
     

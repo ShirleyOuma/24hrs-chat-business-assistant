@@ -21,7 +21,7 @@ from app.core.auth.jwt import verify_password
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
-@router.get("/all", summary="List users with pagination and filters")
+@router.get("/all/admin", summary="List users with pagination and filters")
 async def list_users(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -51,7 +51,7 @@ async def list_users(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/get", summary="Get user by ID")
+@router.get("/get/admin", summary="Get user by ID")
 async def get_user(
     user_id: UUID,
     db: AsyncSession = Depends(get_db),
@@ -66,7 +66,22 @@ async def get_user(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
-@router.get("/get-all", summary="List users with filters and pagination")
+@router.get("/get/profile", summary="Get user by ID")
+async def get_user(
+    user_id: UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    print(f"[user_id] {user_id}")
+    service = UserService(db)
+
+    try:
+        user = await service.get_user(user_id)
+        return api_response(data=user)
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+@router.get("/get-all/admin", summary="List users with filters and pagination")
 async def list_users(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -95,7 +110,7 @@ async def list_users(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/new", status_code=status.HTTP_201_CREATED, summary="Create user")
+@router.post("/new/admin", status_code=status.HTTP_201_CREATED, summary="Create user")
 async def create_user(
     payload: UserContext,
     db: AsyncSession = Depends(get_db),
@@ -120,6 +135,37 @@ async def create_user(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.put(
+    "/admin",
+    summary="Update user",
+    status_code=status.HTTP_200_OK,
+)
+
+@router.put(
+    "/admin",
+    summary="Update user",
+    status_code=status.HTTP_200_OK,
+)
+async def update_user(
+    user_id: UUID = Query(..., description="User ID"),
+    payload: UserContext = Body(...),
+    db: AsyncSession = Depends(get_db),
+):
+    service = UserService(db)
+
+    try:
+        user = await service.update_user(user_id, payload)
+        return api_response(
+            data=user,
+            message="User updated successfully",
+        )
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+        
 @router.put(
     "/",
     summary="Update user",
@@ -200,7 +246,7 @@ async def toggle_user_active(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.patch(
-    "/toggle-active/list",
+    "/toggle-active/list/admin",
     summary="Toggle active status for multiple users"
 )
 async def toggle_users_active(
@@ -242,7 +288,7 @@ async def delete_users(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete(
-    "/all",
+    "/all/admin",
     summary="Delete multiple users"
 )
 async def delete_users(

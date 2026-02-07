@@ -1,25 +1,21 @@
-# app/core/exceptions/api.py
-from app.core.exceptions.base import ChatBotBaseException
+from fastapi import HTTPException
+from app.core.exception_handlers.base import BaseChatbotException
 
-class APIException(ChatBotBaseException):
-    """ General API Exception """
-    def __init__(self, message="API Error", code=400):
-        super().__init__(message=message, code=code)
+class APIExceptionHandler(BaseChatbotException):
+    def __init__(self, error: Exception):
+        self.original_error = error
 
-class AuthException(APIException):
-    def __init__(self, message="Authentication Failed"):
-        super().__init__(message=message, code=401)
+        if isinstance(error, HTTPException):
+            self.status_code = error.status_code
+            self.message = error.detail
+        elif isinstance(error, PermissionError):
+            self.status_code = 403
+            self.message = "Permission denied"
+        elif isinstance(error, ValueError):
+            self.status_code = 400
+            self.message = "Invalid request data"
+        else:
+            self.status_code = 500
+            self.message = "API error occurred"
 
-class RestrictedAccessException(APIException):
-    def __init__(self, message="Access Restricted"):
-        super().__init__(message=message, code=403)
-
-class ValidationException(APIException):
-    """ Request validation or schema errors """
-    def __init__(self, message="Validation Error"):
-        super().__init__(message=message, code=422)
-
-class WebSocketException(APIException):
-    """ Websocket-specific errors """
-    def __init__(self, message="WebSocket Error"):
-        super().__init__(message=message, code=400)
+        super().__init__(error)

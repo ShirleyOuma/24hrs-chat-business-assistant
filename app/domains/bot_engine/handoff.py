@@ -1,4 +1,3 @@
-import traceback
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Type 
 
@@ -81,5 +80,4 @@ class HandoffLogic:
             return ticket
         
         except Exception as e:
-            # traceback.print_exc()
             raise e

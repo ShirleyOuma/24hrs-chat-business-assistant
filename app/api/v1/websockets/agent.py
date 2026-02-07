@@ -1,6 +1,5 @@
 import time
 import asyncio
-import traceback
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -125,5 +124,4 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
         conn_agent_manager.disconnect(agent_id)
 
     except Exception:
-        traceback.print_exc()
         conn_agent_manager.disconnect(agent_id)

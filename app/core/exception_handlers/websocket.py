@@ -1,3 +1,4 @@
+# Example: 
 # app/core/websocket/managers/client.py
 # from app.core.exceptions.ws_handler import safe_ws_operation
 
@@ -16,6 +17,31 @@
 #             # Safe receive
 #             return await safe_ws_operation(ws, ws.receive_text)
 #         return None
+
+
+# EXAMPLE:
+# @router.websocket("/ws/chat/{client_id}")
+# async def chat_ws(WS: WebSocket, client_id):
+#     await ws_client_conn_manager.connect(client_id=client_id, websocket=WS)
+
+#     try:
+#         while True:
+#             # Safe receive
+#             user_input = await ws_client_conn_manager.receive(client_id)
+#             if not user_input:
+#                 continue
+
+#             # ... handle user_input ...
+            
+#             # Safe send example:
+#             await ws_client_conn_manager.send(
+#                 client_id,
+#                 {"message": f"Received: {user_input}"}
+#             )
+
+#     except WebSocketDisconnect:
+#         await ws_client_conn_manager.disconnect(client_id)
+#         print(f"[WS] Client disconnected: {client_id}")
 
 
 # app/core/exceptions/ws_handler.py

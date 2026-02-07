@@ -4,13 +4,12 @@ from datetime import timedelta, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.analytics.services import AnalyticsManager
+from app.core.exception_handlers.main import handle_Service_exception
 from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_manager
 
 from .models import Ticket, TicketQueue, Agent
 from .repository import TicketRepository, QueueRepository, AgentRepository
-from .schemas import TicketAssign, TicketCreate, TicketUpdate, TicketQueryParams, TicketQueryParams_agent
-
-response: dict
+from .schemas import TicketAssign, TicketAssign, TicketCreate, TicketUpdate, TicketQueryParams, TicketQueryParams_agent
 
 class TicketService:
     def __init__(self, db: AsyncSession):
@@ -26,7 +25,7 @@ class TicketService:
     # -------------------------
     # Assign Ticket
     # -------------------------
-    async def assign_ticket(self, params: TicketAssign ):
+    async def assign_ticket(self, params: TicketAssign ) -> TicketAssign:
 
         try:
             
@@ -35,10 +34,9 @@ class TicketService:
                 # # raise Conflict("Ticket already locked")
                 # raise AssertionError("Ticket already locked !")
 
-            ticket = await self.ticket_repo.get_by_id(ticket_id= params.ticket_id)
+            ticket = await self.ticket_repo.get_by_id(ticket_id=params.ticket_id)
 
-            if ticket.assigned_to == str(agent_id):
-
+            if ticket.assigned_to == params.agent_id:
                 # raise Conflict("Ticket already assigned")
                 raise AssertionError("Ticket already assigned !")
 
@@ -47,61 +45,89 @@ class TicketService:
                     agent_id= params.agent_id,
                     status="open"
             )
+            print(f"{payload}")
 
             return True
 
-        except AssertionError as e:
-            raise e
-
         except Exception as e:
-            raise e
-
-    # -------------------------
-    # Transfer Ticket
-    # -------------------------
-    async def transfer_ticket(self, params: TicketAssign ):
-
-        try:
-
-            ticket = await self.ticket_repo.get_by_id(ticket_id= params.ticket_id)
-
-            payload = await self.ticket_repo.update_agent(
-                    ticket_id= params.ticket_id,
-                    agent_id= params.agent_id,
-                    status="open"
-            )
-            
-            return True
-
-        except AssertionError as e:
-            raise e
-
-        except Exception as e:
-            raise e
+            handle_Service_exception(e, "ASSIGN TICKET")
 
     # -------------------------
     # Transferred Ticket
     # -------------------------
-    async def transfer_ticket(ticket_id, to_agent):
-        ticket = await self.ticket_repo.get_by_id(ticket_id)
+    async def transfer_ticket(self, params: TicketAssign):
 
-        ticket.assigned_to = to_agent
-        ticket.status = "assigned"
-        ticket.locked_at = datetime.utcnow()
+        try:
+            ticket = await self.ticket_repo.get_by_id(ticket_id=params.ticket_id)
 
-        await self.ticket_repo.update(ticket_id=ticket.id, data=ticket)
+            if not ticket:
+                raise AssertionError("ticket does not exist")
 
-        # Notify old agent
-        await conn_agent_manager.send_to_agent(
-            ticket.previous_agent,
-            {"type": "system", "text": "Ticket transferred"}
-        )
+            if ticket.assigned_to == params.agent_id:
+                # raise Conflict("Ticket already assigned")
+                raise AssertionError("Ticket already assigned !")
 
-        # Notify new agent
-        await conn_agent_manager.send_to_agent(
-            to_agent,
-            {"type": "system", "text": f"New ticket {ticket.id} assigned"}
-        )
+            ticket_updated = await self.ticket_repo.update_agent(
+                        ticket_id= params.ticket_id,
+                        agent_id= params.agent_id,
+                        status="open",
+                        priority="high"
+            )
+
+            # Notify old agent
+            await ws_agent_conn_manager.send(
+                agent_id=  ticket.assigned_to,
+                message={"type": "system", "text": "Ticket transferred"}
+            )
+
+            # Notify new agent
+            await ws_agent_conn_manager.send(
+                agent_id=  params.agent_id,
+                message={"type": "system", "text": f"New ticket {ticket.id} assigned"}
+            )
+
+        except Exception as e:
+            handle_Service_exception(e, "TRANSFER TICKET")
+
+
+    # -------------------------
+    # Transferred Ticket
+    # -------------------------
+    async def transfer_ticket(self, params: TicketAssign):
+
+        try:
+
+            ticket = await self.ticket_repo.get_by_id(ticket_id=params.ticket_id)
+
+            if not ticket:
+                raise AssertionError("ticket does not exist")
+
+            if ticket.assigned_to == params.agent_id:
+                # raise Conflict("Ticket already assigned")
+                raise AssertionError("Ticket already assigned !")
+
+            ticket_updated = await self.ticket_repo.update_agent(
+                        ticket_id= params.ticket_id,
+                        agent_id= params.agent_id,
+                        status="open",
+                        priority="high"
+            )
+
+            # Notify old agent
+            await ws_agent_conn_manager.send(
+                agent_id=  ticket.assigned_to,
+                message={"type": "system", "text": "Ticket transferred"}
+            )
+
+            # Notify new agent
+            await ws_agent_conn_manager.send(
+                agent_id=  params.agent_id,
+                message={"type": "system", "text": f"New ticket {ticket.id} assigned"}
+            )
+
+        except Exception as e:
+            handle_Service_exception(e, "TRANSFER TICKET")
+
 
     # -------------------------
     # Create Ticket
@@ -132,8 +158,8 @@ class TicketService:
             return ticket
 
         except Exception as e:
-            raise Exception(False, "Failed to create ticket", str(e))
-    
+            handle_Service_exception(e, service="CREATE TICKET")
+
     # -------------------------
     # Update Ticket
     # -------------------------
@@ -147,8 +173,7 @@ class TicketService:
             return ticket
 
         except Exception as e:
-            raise Exception(False, "Failed to update ticket", str(e))
-            # raise e
+            handle_Service_exception(e, "UPDATE TICKET")
 
     # -------------------------
     # List Tickets
@@ -169,7 +194,7 @@ class TicketService:
             return tickets
 
         except Exception as e:
-            raise Exception(False, "Failed to create ticket list", str(e))
+            handle_Service_exception(e, "LIST TICKETS")
 
     # -------------------------
     # List Tickets
@@ -181,7 +206,7 @@ class TicketService:
             return tickets
 
         except Exception as e:
-            raise Exception(False, "Failed to create ticket list", str(e))
+            handle_Service_exception(e, "GET TICKET BY ID")
 
     
     async def get_ticket_by_ids(self, params: TicketQueryParams_agent) -> Ticket:
@@ -200,8 +225,9 @@ class TicketService:
 
             return tickets
 
+
         except Exception as e:
-            raise Exception(False, "Failed to create ticket list", str(e))
+            handle_Service_exception(e, "GET TICKETS BY IDS")
 
 
     # ===========================================================================================
@@ -306,16 +332,21 @@ class TicketService:
                         await service.escalate_overdue_tickets()
         """
         
-        now = datetime.utcnow()
 
-        tickets = await self.repo.get_open_tickets()
+        try:
+            now = datetime.utcnow()
 
-        for ticket in tickets:
-            queue = await self.repo.get_queue(ticket.queue_id)
-            if not queue:
-                continue
+            tickets = await self.repo.get_open_tickets()
 
-            if (now - ticket.created_at).total_seconds() > queue.sla_minutes * 60:
-                ticket.priority = 1
+            for ticket in tickets:
+                queue = await self.repo.get_queue(ticket.queue_id)
+                if not queue:
+                    continue
 
-        await self.db.commit()
+                if (now - ticket.created_at).total_seconds() > queue.sla_minutes * 60:
+                    ticket.priority = 1
+
+            await self.db.commit()
+
+        except Exception as e:
+            handle_Service_exception(e, "ESCALATE OVERDUE TICKETS")

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from typing import Dict
 from app.core.settings import settings
-
+from app.domains.auth.schemas import AccessTokenObj, RefreshTokenObj
 JWT_SECRET = settings.JWT_SECRET
 JWT_ALGORITHM = settings.JWT_ALGORITHM
 ACCESS_TOKEN_TTL = settings.ACCESS_TOKEN_TTL # minutes
@@ -37,7 +37,7 @@ async def create_refresh_token(session_id: str) -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
-async def decode_token(token: str, expected_type: str = "access") -> Dict:
+def decode_token(token: str, expected_type: str = "access") -> Dict:
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
 
@@ -49,7 +49,12 @@ async def decode_token(token: str, expected_type: str = "access") -> Dict:
             raise HTTPException(status_code=401, detail="Token has expired")
 
         print("Token Decoded Successfully")
-        return payload
+
+        if (expected_type == "access"):
+            return payload
+
+        else:
+            return payload
         
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token has expired")

@@ -1,10 +1,11 @@
+import uuid
 from pydantic import BaseModel
+from datetime import datetime
 
 from sqlalchemy import Column, String, Boolean, Integer, Float, DateTime, JSON
-from datetime import datetime
-from app.db.base import Base
-import uuid
 from sqlalchemy.dialects.postgresql import UUID
+
+from app.db.base import Base
 
 class Ticket(Base):
     """
@@ -28,10 +29,13 @@ class Ticket(Base):
     status = Column(String, default="open")
     assigned_to = Column(String, nullable=True)
     last_message = Column(String, nullable=True)
+
     
+    # expires_in = Column(Float)
     # agent_id = Column(JSON)
     # locked = Column(JSON)
     # locked_at=Column(DateTime, default=datetime.utcnow)
+    # session_token = Column(String, nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

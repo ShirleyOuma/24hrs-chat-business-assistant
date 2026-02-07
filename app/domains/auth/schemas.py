@@ -1,6 +1,6 @@
 
 from datetime import datetime
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import  List
 from uuid import UUID
 
@@ -29,6 +29,22 @@ class SessionResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class AccessTokenObj(BaseModel):
+    sub: str
+    role: str
+    sid: str
+    type: str = "access"
+    permissions: dict
+    iat: datetime = Field(default_factory=datetime.utcnow)
+    exp: datetime
+
+
+class RefreshTokenObj(BaseModel):
+    sid: str
+    type: str = "refresh"
+    iat: datetime = Field(default_factory=datetime.utcnow)
+    exp: datetime
 
 
 class TokenResponse(BaseModel):

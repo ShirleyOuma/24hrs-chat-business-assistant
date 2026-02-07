@@ -23,7 +23,7 @@ from app.api.v1.websockets.client import router as  ws_client_router
 # from app.api.v1.endpoints import chat
 # from app.api.v1.websockets import agent, client
 
-from app.core.auth.middleware import AuthMiddleware
+from app.core.middleware.auth import AuthMiddleware
 
 # -----------------------------
 # Lifespan context
