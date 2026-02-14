@@ -11,4 +11,5 @@ __pycache__/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.db.venv/ 
+.git2/ 
