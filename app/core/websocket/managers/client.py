@@ -1,18 +1,26 @@
 # websocket/connection_manager.py
+import os
 import json
 import time
 import redis.asyncio as redis
+
+
 
 from fastapi import WebSocket, WebSocketDisconnect
 from typing import Dict, Optional
 
 from app.db.redis_cache.client import redis_client
 
-
+HEARTBEAT_TTL = int(os.getenv("HEARTBEAT_TTL", 60))
 redis_client: Optional[redis.Redis] = None
 
 try:
-    redis_client = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=REDIS_DB, decode_responses=True)
+    redis_client = redis.Redis(
+        host=os.getenv("REDIS_HOST", "localhost"),
+        port=int(os.getenv("REDIS_PORT", 6379)),
+        db=int(os.getenv("REDIS_DB", 0)),
+        decode_responses=True
+    )
     if not redis_client.ping():
         print("[Redis] Warning: Redis ping failed, using local memory only")
         redis_client = None
@@ -38,7 +46,6 @@ class ConnectionManager:
     # -----------------------------
     async def connect(self, client_id: str, websocket: WebSocket):
         try:
-            await websocket.accept()
             self.active_connections.setdefault(client_id, {})
             self.active_connections[client_id] = websocket
 
@@ -65,7 +72,7 @@ class ConnectionManager:
     # -----------------------------
     # Check if connected
     # -----------------------------
-    async def is_connected(self, client_id: str) -> bool:
+    async def is_connected(self, client_id: str, ticket_id: str = None) -> bool:
         if self.redis_available() and ticket_id:
             try:
                 exists = await redis_client.exists(f"ws:client:{client_id}")
@@ -130,7 +137,7 @@ class ConnectionManager:
         for ticket_id, ws in list(self.active_connections.get(client_id, {}).items()):
             try:
                 await ws.send_json(message)
-            except Exception:
+            except Exception as e:
                 await self.disconnect(client_id, ticket_id)
 
         if self.redis_available():

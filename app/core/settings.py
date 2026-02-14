@@ -1,47 +1,10 @@
 import os
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings
+from typing import Optional
 
 
-load_dotenv(".env.dev")
-
-# -------------------------
-# Fetch DB vars
-# Database configuration
-# -------------------------
-ENV = os.getenv("ENV")
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST")
-DB_PORT = os.getenv("DB_PORT")
-DB_NAME = os.getenv("DB_NAME")
-
-
-JWT_SECRET: str = ""
-JWT_ALGORITHM: str = ""
-
-REDIS_CONN: dict = {}
-
-if ENV == "dev":
-    REDIS_CONN = {
-        "REDIS_HOST": os.getenv("REDIS_HOST", "127.0.0.1"),
-        "REDIS_PORT": int(os.getenv("REDIS_PORT", 6379)),
-        "REDIS_PASSWORD": os.getenv("REDIS_PASSWORD") or None,
-    }
-    
-    JWT_SECRET: str = "CHANGE_ME"
-    JWT_ALGORITHM: str = "HS256"
-
-else:
-    REDIS_CONN = {
-        "REDIS_HOST": os.getenv("REDIS_HOST", "127.0.0.1"),
-        "REDIS_PORT": int(os.getenv("REDIS_PORT", 6379)),
-        "REDIS_PASSWORD": os.getenv("REDIS_PASSWORD") or None,
-    }
-
-    JWT_SECRET = os.getenv("JWT_SECRET")
-    JWT_ALGORITHM = os.getenv("JWT_ALGORITHM")
-
+load_dotenv()
 
 
 class Settings(BaseSettings):
@@ -49,14 +12,23 @@ class Settings(BaseSettings):
     # App
     APP_NAME: str = "AI Chatbot"
     DEBUG: bool = True
+    ENV: str = "dev"
+    
+    # -------------------Database Configuration-------------------
+    
+    DB_USER: str
+    DB_PASSWORD: str
+    DB_HOST: str
+    DB_PORT: str
+    DB_NAME: str
 
     # Database
-    DATABASE_URL: str = f"postgresql+asyncpg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-    REDIS_CONN: dict = REDIS_CONN
-    HEARTBEAT_TTL: int = 30
+    @property
+    def DATABASE_URL(self) -> str:
+        return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
     # Auth / JWT
-    JWT_SECRET: str = "CHANGE_ME"
+    JWT_SECRET: str 
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_TTL: int = 15  # minutes
     REFRESH_TOKEN_TTL: int = 60 * 24 * 30  # 30 days in minutes
@@ -76,19 +48,34 @@ class Settings(BaseSettings):
     # -------------------------
     # Knowledge base 
     # -------------------------
-    BUSINESS_JSON_PATH: str = "knowledge/business_data.json"
-    VECTOR_STORE_PATH: str = "knowledge/embeddings/vector_store"
+    BUSINESS_JSON_PATH: str 
+    VECTOR_STORE_PATH: str 
 
     
     # -------------------------
     # LLM Ollama
     # -------------------------
-    OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
-    OLLAMA_URL: str = "http://127.0.0.1:11434"  # ✅ FIXED
+    USE_LLM: bool = True
+    LLM_PROVIDER: str 
+    HF_API_TOKEN: Optional[str] = None
+    HF_MODEL_NAME: str = "mistralai/Mistral-7B-Instruct-v0.2"
+    HF_EMBED_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    
+    # OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
+    # OLLAMA_URL: str
+    # OLLAMA_IP: str = "localhost"
+    # OLLAMA_PORT: int = 11434
+    # MODEL_NAME: str
+    # MODEL_MM_NAME: Optional[str] = None
+    
+    
+    REDIS_URL: str = "redis://localhost:6379"
 
 
     class Config:
-        env_file = ".env"  # you can override values via .env
+        env_file = ".env"
+        case_sensitive = False
+        env_file_encoding = 'utf-8'
 
 # -------------------------
 # Create global settings instance

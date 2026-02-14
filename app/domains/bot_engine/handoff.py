@@ -1,18 +1,21 @@
+import traceback
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Type 
 
 from app.domains.tickets.services import TicketService
 from app.domains.analytics.services import AnalyticsManager
 from app.domains.tickets.schemas import TicketCreate
+from app.domains.chat.schemas import ConversationStage
 
 class HandoffLogic:
     def __init__(
         self, 
         db: AsyncSession, 
-    ):
+        analytics = AnalyticsManager, 
+        ticket_services=TicketService
+        ):
         self.db = db
-        self.analytics = AnalyticsManager(db)
-        self.ticket_services = TicketService(db)
+        self.analytics = analytics
+        self.ticket_services = ticket_services(db)
 
     # Initialize AnalyticsManager instance
     async def agent_human_handoff(
@@ -23,61 +26,81 @@ class HandoffLogic:
         confidence,
     ):
         """
-            - Create Ticket
-            - Confirm Message 
-
-            Logs: 
-                - Create Ticket
-                - Agent Handoff
-
-            Args:
-                session_state (SessionState): _description_
-                client_id (UUID): _description_
-                websocket (class): _description_
-                confidence (float): _description_
-
-            Raises:
-                e: Exception
-
+        Handle human agent handoff with online/offline logic.
+        Creates ticket and sends appropriate response.
         """
         try:
-            # ---------------------------------
-            # Create Ticket
-            # ---------------------------------
-            ticketPayload = TicketCreate(
-                client_id=client_id,
-                intent="human_handoff",
-                slots=session_state.collected_slots,
-                language=session_state.language,
-                confidence=10
-            )
-
-            ticket = await self.ticket_services.create_ticket(payload=ticketPayload)
-
-            if ticket.id:
-
-                # ---------------------------------
-                # "Confirm Message"
-                # ---------------------------------
-                # await conn_manager_client.send(client_id, ticket_status(
-                #     ticket_id=ticket.id,
-                #     status="created",
-                #     message="🎫 Your support ticket has been created."
-                # ))
-                await websocket.send(client_id, message="🎫 Your support ticket has been created.")
+            is_online = self._is_business_online()
             
+            if is_online:
+                # ONLINE - Create ticket immediately
+                print("[HANDOFF] Business online - creating ticket...")
+                
+                ticketPayload = TicketCreate(
+                    client_id=client_id,
+                    intent="human_handoff",
+                    slots=session_state.collected_slots or {},
+                    language=session_state.language or "en",
+                    confidence=confidence or 1.0
+                )
 
-            # ---------------------------------
-            # Log Analytics --- 
-            # ---------------------------------
+                ticket = await self.ticket_services.create_ticket(payload=ticketPayload)
+
+                if ticket.id:
+                    print(f"[HANDOFF] ✅ Ticket {ticket.id} created")
+                    
+                    # Multilingual success messages
+                    responses = {
+                        "en": "✅ Connected! An agent will join this chat shortly. Please hold on.",
+                        "sw": "✅ Umeunganishwa! Agent atajiunga hivi karibuni.",
+                        "fr": "✅ Connecté! Un agent va rejoindre.",
+                        "es": "✅ ¡Conectado! Un agente se unirá pronto.",
+                        "ar": "✅ متصل! سينضم وكيل قريباً."
+                    }
+                    
+                    response = responses.get(session_state.language, responses["en"])
+                    
+                    # Send response
+                    await websocket.send(client_id, message=response)
+                    
+                return ticket
             
-            # - Ticket Creation
-            # self.analytics.log_ticket_creation(ticket.id, client_id, "human_handoff", {}, session_state.language) 
-
-            # # - Agent Handoff
-            # self.analytics.log_handoff_trigger(client_id, reason="human_handoff_no_slots")
-
-            return ticket
-        
+            else:
+                # OFFLINE - Would need lead capture (handled elsewhere)
+                print("[HANDOFF] Business offline - lead capture needed")
+                
+                
+                session_state.conversation_stage = ConversationStage.LEAD_CAPTURE_NAME
+                session_state.inquiry_topic = "human_handoff_offline"
+                
+                offline_msg = {
+                    "en": "We're currently offline. Our hours are Monday-Friday 9 AM - 6 PM. May I have your name?",
+                    "sw": "Hatupo mtandaoni. Saa za kazi: Jumatatu-Ijumaa 9 AM - 6 PM. Jina lako?",
+                }
+                
+                response = offline_msg.get(session_state.language, offline_msg["en"])
+                await websocket.send(client_id, message=response)
+                
+                return None
+                
         except Exception as e:
+            print(f"[HANDOFF] ❌ Error: {e}")
+            traceback.print_exc()
+            
+            # Send error message
+            await websocket.send(client_id, message="I'm having trouble connecting you. Please call +254 700 123456.")
             raise e
+    
+    def _is_business_online(self) -> bool:
+        """Check if business is currently open (9 AM - 6 PM Mon-Fri)"""
+        from datetime import datetime
+        now = datetime.now()
+        current_day = now.strftime('%A').lower()
+        
+        # Weekend check
+        if current_day in ['saturday', 'sunday']:
+            return False
+        
+        # Hour check (9 AM - 6 PM)
+        hour = now.hour
+        return 9 <= hour < 18

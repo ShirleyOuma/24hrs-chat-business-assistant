@@ -33,28 +33,25 @@ class LanguageLogic:
         websocket=None,
         client_id=None
     ) -> str:
-        """
-        Detect language of user input and return ISO 639-1 code.
-
-        Args:
-            user_input (str): user input text
-            session_state (Session, optional):Chat Session.
-            websocket (websocket, optional): _description_. Defaults to None.
-            client_id (uuid4, optional): client id. Defaults to None.
-
-        Returns:
-            str: Language code "en"
-        """
         text_lower = user_input.strip().lower()
 
         # Check greetings map first
         if text_lower in GREETING_LANG_MAP:
             return GREETING_LANG_MAP[text_lower]
 
-        # Use first available SpaCy model (fallback)
+        # Get current session language
+        current_lang = "en"
+        if session_state and hasattr(session_state, "language"):
+            current_lang = session_state.language or "en"
+
+        # If input is very short (1-2 words), keep session language
+        if len(user_input.strip().split()) <= 2:
+            return current_lang
+
+        # Use SpaCy model to detect language
         nlp_model = next(iter(LANG_MODELS.values()), None)
         if not nlp_model:
-            return "en"  # fallback
+            return current_lang
 
         try:
             doc = nlp_model(user_input)
@@ -62,12 +59,16 @@ class LanguageLogic:
             lang = lang_info.get("language", "en")
             score = lang_info.get("score", 0)
 
-            if lang in LANG_MODELS and score > 0.5:
+            # Only switch language if confidence is HIGH (>0.85)
+            if lang in LANG_MODELS and score > 0.85:
                 return lang
-            return "en"
+            
+            # Otherwise keep current session language
+            return current_lang
+
         except Exception as e:
             print(f"[detect_language error] {e}")
-            return "en"
+            return current_lang
 
     # -------------------------
     # Preprocess text

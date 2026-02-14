@@ -1,4 +1,4 @@
-from app.core.rag.embeddings import _embeddings
+from app.core.rag.embeddings import local_embeddings as _embeddings
 from app.core.rag.vector_store import store
 
 def retrieve_context(query: str, language: str, top_k=3) -> str:

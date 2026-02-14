@@ -1,6 +1,7 @@
 {
   "business": {
     "name": "TechNova Solutions",
+    "type": "Technology Company",
     "head_office_location": "Nairobi, Kenya",
     "branch_locations": [
       "Mombasa, Kenya",
@@ -19,6 +20,7 @@
     },
     "contact": {
       "email": "info@technova.co.ke",
+      "support_email": "support@technova.co.ke",
       "phone": "+254 700 123456",
       "website": "https://www.technova.co.ke",
       "social_media": {
@@ -45,12 +47,14 @@
       {
         "name": "TechNova Laptop",
         "description": "High-performance laptops for professionals and students.",
-        "price_range": "USD 800 - 2000"
+        "price_range": "USD 800 - 2000",
+        "features": ["Intel/AMD processors", "16GB RAM", "SSD storage", "1-year warranty"]
       },
       {
         "name": "TechNova Tablet",
         "description": "Portable tablets with long battery life for personal and business use.",
-        "price_range": "USD 300 - 900"
+        "price_range": "USD 300 - 900",
+        "features": ["10-12 inch display", "All-day battery", "Lightweight design"]
       },
       {
         "name": "TechNova Accessories",
@@ -61,37 +65,153 @@
     "services": [
       {
         "name": "IT Consulting",
-        "description": "Professional IT consulting for businesses of all sizes."
+        "description": "Professional IT consulting for businesses of all sizes.",
+        "duration": "Varies by project"
       },
       {
         "name": "Device Repair",
-        "description": "Laptop, tablet, and accessory repair services."
+        "description": "Laptop, tablet, and accessory repair services.",
+        "duration": "1-3 business days"
       },
       {
         "name": "Support & Maintenance",
-        "description": "24/7 support and maintenance contracts for businesses."
+        "description": "24/7 support and maintenance contracts for businesses.",
+        "availability": "24/7"
       }
     ],
     "faqs": [
       {
-        "question": "What are your business hours?",
-        "answer": "Our offices are open Monday to Friday from 9 AM to 6 PM, Saturday 10 AM to 2 PM, and closed on Sundays."
+        "id": "FAQ-001",
+        "category": "Business Hours & Availability",
+        "question": "What are your operating hours?",
+        "answer": "We're open Monday-Friday from 9 AM to 6 PM, and Saturday from 10 AM to 2 PM. We're closed on Sundays.",
+        "variations": [
+          "What time do you operate?",
+          "When are you open?",
+          "Are you open today?",
+          "What time do you close?"
+        ]
       },
       {
-        "question": "How can I contact support?",
-        "answer": "You can reach support via email at support@technova.co.ke or call +254 700 123456."
+        "id": "FAQ-002",
+        "category": "Business Hours & Availability",
+        "question": "Are you open on holidays?",
+        "answer": "We're closed on major holidays including Mashujaa Day, Christmas, and New Year's Day. We have reduced hours on Easter and Jamuhuri Day. Please visit our website or call ahead for specific holiday schedules.",
+        "variations": [
+          "What are your holiday hours?",
+          "Will you be open on Christmas?",
+          "Do you work on public holidays?"
+        ]
       },
       {
-        "question": "Do you offer discounts?",
-        "answer": "Yes, we offer volume discounts for businesses and special seasonal promotions."
+        "id": "FAQ-003",
+        "category": "Business Hours & Availability",
+        "question": "What if I need assistance outside business hours?",
+        "answer": "For urgent matters outside business hours, please leave a message and we'll respond within 2 hours during weekdays, or by the next business day on weekends. Our AI chatbot is available 24/7 to answer common questions.",
+        "variations": [
+          "Do you have emergency services?",
+          "Can I reach you after hours?",
+          "Emergency contact"
+        ]
       },
       {
-        "question": "What is your refund policy?",
-        "answer": "We offer a 30-day return or exchange policy on all products, subject to terms and conditions."
-      },
-      {
+        "id": "FAQ-004",
+        "category": "Location & Contact",
         "question": "Where are you located?",
-        "answer": "Our head office is in Nairobi, with branches in Mombasa, Kisumu, and Dar es Salaam."
+        "answer": "Our head office is located at Moi Avenue, Imenti Building, Fifth Floor No. 26, Nairobi. We're in the blue building next to the Fire Station. We also have branches in Mombasa, Kisumu, and Dar es Salaam.",
+        "variations": [
+          "What's your address?",
+          "How do I find you?",
+          "Office locations"
+        ]
+      },
+      {
+        "id": "FAQ-005",
+        "category": "Location & Contact",
+        "question": "How can I contact you?",
+        "answer": "You can reach us at +254 700 123456 or email info@technova.co.ke for general inquiries, or support@technova.co.ke for technical support. We respond to emails within 24 hours during business days.",
+        "variations": [
+          "What's your phone number?",
+          "How do I reach you?",
+          "Contact information"
+        ]
+      },
+      {
+        "id": "FAQ-006",
+        "category": "Payment & Pricing",
+        "question": "What payment methods do you accept?",
+        "answer": "We accept cash, all major credit cards (Visa and Mastercard), and digital payments including M-Pesa, PayPal, Apple Pay, and Google Pay. We do not accept checks.",
+        "variations": [
+          "Do you take credit cards?",
+          "Can I pay with M-Pesa?",
+          "Payment options"
+        ]
+      },
+      {
+        "id": "FAQ-007",
+        "category": "Payment & Pricing",
+        "question": "How much does it cost?",
+        "answer": "Our pricing varies based on the service and product specifications. Basic services start at KSh 1,000. For a personalized quote, I can connect you with our team or you can schedule a free consultation.",
+        "variations": [
+          "What are your prices?",
+          "Can you give me a quote?",
+          "Pricing information"
+        ]
+      },
+      {
+        "id": "FAQ-008",
+        "category": "Payment & Pricing",
+        "question": "Do you have any discounts?",
+        "answer": "We offer a 10% discount for first-time customers and a referral program where both you and your referral get 15% off. Visit our website for seasonal promotions!",
+        "variations": [
+          "Are there any promotions?",
+          "Do you offer deals?",
+          "Discount codes"
+        ]
+      },
+      {
+        "id": "FAQ-009",
+        "category": "Policies",
+        "question": "What's your cancellation policy?",
+        "answer": "We require 24 hours cancellation notice. Cancellations with less than 24 hours' notice may be charged a KSh 200 fee. You can cancel by phone, email, or through our online portal.",
+        "variations": [
+          "Can I cancel my appointment?",
+          "Do you charge for cancellations?",
+          "How do I cancel?"
+        ]
+      },
+      {
+        "id": "FAQ-010",
+        "category": "Policies",
+        "question": "What's your return policy?",
+        "answer": "We accept returns within 15 days with original receipt. Items must be unused and in original condition. Refunds are processed within 5-7 business days to your original payment method.",
+        "variations": [
+          "Can I get a refund?",
+          "How do I return something?",
+          "Exchange policy"
+        ]
+      },
+      {
+        "id": "FAQ-011",
+        "category": "Services",
+        "question": "What services do you offer?",
+        "answer": "We offer IT Consulting for businesses of all sizes, Device Repair services for laptops and tablets, and 24/7 Support & Maintenance contracts. All our services are provided by certified technicians.",
+        "variations": [
+          "Tell me about your services",
+          "What can you help me with?",
+          "Service offerings"
+        ]
+      },
+      {
+        "id": "FAQ-012",
+        "category": "Products",
+        "question": "Do you have laptops in stock?",
+        "answer": "We carry a range of TechNova Laptops starting from USD 800. For current inventory and specific models, I recommend speaking with our team who can check real-time availability. Would you like me to connect you?",
+        "variations": [
+          "What laptops do you have?",
+          "Product availability",
+          "Do you have tablets?"
+        ]
       }
     ],
     "certifications": [
@@ -100,10 +220,11 @@
       "Cisco Networking Certification"
     ],
     "unique_selling_points": [
-      "24/7 customer support",
+      "24/7 AI-powered customer support",
       "Certified and experienced technicians",
       "Fast delivery and setup services",
-      "Custom IT solutions for small and large businesses"
+      "Custom IT solutions for small and large businesses",
+      "Multi-location presence across East Africa"
     ],
     "target_market": [
       "SMEs",
@@ -115,6 +236,13 @@
       "Expand to Uganda and Rwanda in 2027",
       "Launch TechNova Cloud Services by 2026",
       "Introduce AI-powered IT support platform"
-    ]
+    ],
+    "response_time_guidelines": {
+      "faq": "Immediate (< 2 seconds)",
+      "service_inquiry": "Immediate (< 2 seconds)",
+      "human_handler_online": "5-10 minutes",
+      "lead_capture_offline": "Within 24 hours",
+      "urgent_requests": "Within an hour of opening"
+    }
   }
 }

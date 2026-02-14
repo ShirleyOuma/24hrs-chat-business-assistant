@@ -1,4 +1,7 @@
-from typing import Dict
+import traceback
+
+from pydantic import BaseModel
+from typing import Dict, Optional
 
 from fastapi import APIRouter, Request, Depends
 from fastapi.templating import Jinja2Templates
@@ -16,7 +19,7 @@ def websocket_test(request: Request):
 
 @router.get("/assistant")
 def chat_page(request: Request):
-    return templates.TemplateResponse("assistant.html", {"request": request})
+    return templates.TemplateResponse("client_chat.html", {"request": request})
 
 @router.get("/login")
 def chat_page(request: Request):
@@ -32,8 +35,8 @@ def chat_page(request: Request):
 
 @router.get("/dashboard/users")
 def chat_page(request: Request, user=Depends(get_current_user_from_cookie)):
-    return templates.TemplateResponse("test_admin_chat.html", {"request": request})
+    return templates.TemplateResponse("chat.html", {"request": request})
 
 @router.get("/dashboard/analytics")
 def chat_page(request: Request, user=Depends(get_current_user_from_cookie)):
-    return templates.TemplateResponse("test_admin_chat.html", {"request": request})
+    return templates.TemplateResponse("chat.html", {"request": request})

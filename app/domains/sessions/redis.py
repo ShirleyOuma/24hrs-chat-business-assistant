@@ -4,6 +4,14 @@ import time
 import uuid
 import redis.asyncio as redis
 from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
+
+
+ 
+def datetime_serializer(obj):
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    raise TypeError(f"Type {type(obj)} not serializable")
 
 # -----------------------
 # Configuration
@@ -34,6 +42,7 @@ class RedisServices:
     - session lifecycle tracking
     - distributed session locking (multi-agent safe)
     """
+ 
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -101,7 +110,7 @@ class RedisServices:
                 await redis_client.setex(
                     f"chat:session:{client_id}",
                     SESSION_TTL,
-                    json.dumps(state),
+                    json.dumps(state, default=datetime_serializer)
                 )
                 return
             except Exception as e:
@@ -114,14 +123,25 @@ class RedisServices:
     # Load session
     # =====================================================
 
+    
     async def load_session(self, client_id: str) -> dict | None:
-        """
-        Load session state.
-        """
+        """Load session state."""
         if REDIS_AVAILABLE and redis_client:
             try:
                 raw = await redis_client.get(f"chat:session:{client_id}")
-                return json.loads(raw) if raw else None
+                if raw:
+                    data = json.loads(raw)
+                    # Convert datetime strings back to datetime objects
+                    if "last_intent_at" in data and isinstance(data["last_intent_at"], str):
+                        data["last_intent_at"] = datetime.fromisoformat(data["last_intent_at"])
+                        
+                    if "language" not in data or not data["language"]:
+                        data["language"] = "en"
+                        
+                    if "detected_language" not in data or not data["detected_language"]:
+                        data["detected_language"] = "en"
+                    return data
+                return None
             except Exception as e:
                 print(f"[WARN] Redis load failed: {e}")
 
@@ -177,24 +197,19 @@ class RedisServices:
         self._in_memory_store.pop(client_id, None)
 
 
-    # =====================================================
-    # Tickets
-    # =====================================================
-    async def add_agent_to_ticket(self, ticket_id: str, agent_id: str):
-        await redis_client.sadd(f"chat:ticket:agents:{ticket_id}", agent_id)
+# 🧪 How to use this safely (example)
+# lock = await redis_service.acquire_session_lock(client_id)
 
-    async def add_client_to_ticket(self, ticket_id: str, client_id: str):
-        await redis_client.sadd(f"chat:ticket:clients:{ticket_id}", client_id)
+# if not lock:
+#     # Another agent is already handling this session
+#     return
 
-    async def has_client(self, ticket_id: str) -> bool:
-        return await redis_client.scard(f"chat:ticket:clients:{ticket_id}") > 0
+# try:
+#     await redis_service.mark_agent_started(client_id)
 
-    async def get_agents(self, ticket_id: str) -> set[str]:
-        return await redis_client.smembers(f"chat:ticket:agents:{ticket_id}")
-    
-    async def acquire_ticket_lock(self, ticket_id: str, agent_id: str) -> bool:
-        key = f"ticket:lock:{ticket_id}"
-        return await redis.set(key, agent_id, nx=True, ex=300)
+#     # do agent work...
 
-    async def release_ticket_lock(self, ticket_id: str):
-        await redis.delete(f"ticket:lock:{ticket_id}")
+#     await redis_service.mark_agent_finished(client_id)
+
+# finally:
+#     await redis_service.release_session_lock(client_id, lock)

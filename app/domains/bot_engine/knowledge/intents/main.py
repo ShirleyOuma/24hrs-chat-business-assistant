@@ -1,6 +1,6 @@
 from app.db.sessions import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
-from sample_data.intents import INTENTS
+from sample_data.intents import INTENTS, INTENT_SLOTS
 from app.db.sessions import get_db
 from typing import Optional, List, Dict
 
@@ -14,7 +14,7 @@ class IntentsData:
         self.db = db
         # self.repo = 
 
-    async def get_intents_async() -> List[Dict]:
+    async def get_intents_async(self) -> List[Dict]:
         """
         Return intents as JSON-serializable list
         """
@@ -22,7 +22,7 @@ class IntentsData:
         # return await self.repo._get_from_db()
         return INTENTS
 
-    async def get_slots() -> List[Dict]:
+    async def get_slots_async(self) -> List[Dict]:
         # Todo 🔹  Later:
         # return await self.repo._get_from_db()
         return INTENT_SLOTS
@@ -37,7 +37,7 @@ def get_intents() -> List[Dict]:
     return INTENTS
 
 
-async def get_slots() -> List[Dict]:
+def get_slots() -> List[Dict]:
     # Todo 🔹  Later:
     # return await self.repo._get_from_db()
     return INTENT_SLOTS

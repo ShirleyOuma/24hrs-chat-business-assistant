@@ -1,4 +1,5 @@
 import re
+import json
 from typing import Optional, Any, List, Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timedelta
@@ -36,17 +37,17 @@ class SlotsLogic:
         self.analytics = analytics
         self.slots_logic_greetings = SlotsLogicGreetings(db=db, analytics=analytics)
        
-    def process_greetings_response(self, user_text, slots) -> str:
+    def process_greetings_response(self, user_text, slots, language: str = "en") -> str:
         print(f"[Slots] {slots}")
-        
+
         # 1️⃣ Rank slots based on user text
         ranked_slots = self.slots_logic_greetings.handles_greeting(user_text, slots)
 
         # 2️⃣ Extract slot values (dict) from user input
         slot_values = self.slots_logic_greetings.extract_greeting_slot_values(user_text, ranked_slots)
 
-        # 3️⃣ Build response
-        response = self.slots_logic_greetings.build_response(slot_values)
+        # 3️⃣ Build response WITH LANGUAGE
+        response = self.slots_logic_greetings.build_response(slot_values, language)
 
         return response
     
@@ -70,7 +71,7 @@ class SlotsLogic:
             websocket,
             client_id,
         ) -> bool:
-            redis = RedisServices(db=db)
+            redis = RedisServices(db=self.db)
             session_state.collected_slots[session_state.current_slot] = user_input
 
             if session_state.pending_slots:
@@ -190,17 +191,39 @@ class SlotsLogicGreetings:
     # -------------------------------------------------
     # Response builder (pure & deterministic)
     # -------------------------------------------------
-    def build_response(self, slot_values: dict) -> str:
-        time_of_day = slot_values.get("time_of_day")
+    def build_response(self, slot_values: dict, language: str = "en") -> str:
+        """Build greeting response in the detected language - SIMPLIFIED"""
+        from sample_data.language import get_translation
+        
         user_name = slot_values.get("user_name")
-        politeness = slot_values.get("politeness", "casual")
 
-        greeting = self.TIME_GREETINGS.get(time_of_day, "Hello")
+        # Simple, time-agnostic greetings
+        greetings = {
+            "en": "Hello",
+            "sw": "Habari",
+            "fr": "Bonjour",
+            "ar": "مرحبا",
+            "es": "Hola"
+        }
+        
+        greeting = greetings.get(language, "Hello")
 
+        # Add user name if provided
         if user_name:
             greeting = f"{greeting}, {user_name}"
-
-        return greeting + (" 👋" if politeness == "casual" else ".")
+        
+        # Add welcome message
+        welcome_messages = {
+            "en": "! Thank you for reaching out! I'm here to help you with any enquiry or connect you to our team. How can I assist you today?",
+            "sw": "! Asante kwa kuwasiliana! Niko hapa kukusaidia na hoja yoyote. Ninaweza kukusaidia vipi leo?",
+            "fr": "! Merci de nous avoir contacté! Je suis là pour vous aider. Comment puis-je vous aider?",
+            "ar": "! شكرا للتواصل معنا! أنا هنا لمساعدتك. كيف يمكنني مساعدتك؟",
+            "es": "! ¡Gracias por contactarnos! Estoy aquí para ayudarte. ¿Cómo puedo asistirte?"
+        }
+        
+        welcome = welcome_messages.get(language, welcome_messages["en"])
+        
+        return greeting + welcome
 
 class slots_logic_handoff:
 
@@ -252,13 +275,17 @@ class slots_logic_handoff:
     # Handoff Handler
     # -------------------------------------------------
     async def handle_human_handoff(
+        self,
         user_text: str,
         slots: list[dict],
-        HandoffLogic,
-        session_state: SessionState
-    ):
-        # 1️⃣ Extract anything useful (optional)
-        slot_values = extract_handoff_slot_values(user_text, slots)
+        handoff_logic,  # Instance of HandoffLogic
+        session_state: SessionState,
+        websocket,  # Add websocket parameter
+    ) -> str:
+        """Handle immediate escalation to human agent."""
+    
+        # 1️⃣ Extract any useful info
+        slot_values = self.extract_handoff_slot_values(user_text, slots)
 
         # 2️⃣ Store context for the human agent
         session_state.handoff_context = {
@@ -267,16 +294,16 @@ class slots_logic_handoff:
             "intent": "human_handoff"
         }
 
-        # 3️⃣ IMMEDIATE escalation (no conditions)
-        await self.HandoffLogic.agent_human_handoff(
-                session_state=session_state,
-                client_id=session_state.client_id,
-                websocket_manager=WebSocket,
-                confidence=confidence
-            )
+        # 3️⃣ IMMEDIATE escalation
+        await handoff_logic.agent_human_handoff(
+            session_state=session_state,
+            client_id=session_state.client_id,
+            websocket_manager=websocket,
+            confidence=1.0  # Full confidence - user explicitly asked
+        )
 
         # 4️⃣ User confirmation message
-        return "👤 I’m connecting you to a human agent now. Please hold on."
+        return "🙋 I'm connecting you to a human agent now. Please hold on."
 
 class slots_confirmation_logic:
     def __init__(
@@ -372,7 +399,7 @@ class slots_confirmation_logic:
                     "confirmation_rejected",
                     {"action": action}
                 )
-                return "Alright, cancelled 👍"
+                return "Alright, cancelled ✅"
 
             return "Please answer with yes or no."
 

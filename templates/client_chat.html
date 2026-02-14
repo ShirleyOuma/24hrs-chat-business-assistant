@@ -14,7 +14,7 @@
         .chat-toolbar-container {position: relative; width: 100%; min-height: 60px; }
         .chat-toolbar {position: absolute; left: 0;bottom: 0; border: 1px solid #ccc; border-radius: 55px; display: flex; justify-content: space-between;  column-gap: 1em; align-items: center; width: 100%; padding: 0.5em 0.5em; background: #ffffff;}
         .chat-toolbar-buttons { display: flex; justify-content: start; align-items: center; column-gap: 0.5em;}
-        .chat-btn { padding: 13px 17px; border:none,; transition: all 800s ease-in-out; }
+        .chat-btn { padding: 10px 15px; border:none; transition: all 0.2s ease-in-out; min-width: fit-content; }
         .chat-btn:hover { outline: 1px solid #c1c1c1; box-shadow: 2px 2px 5px rgba(0,0,0,0.3); cursor:pointer ; }
         .chat-btn-rounded { border-radius: 1em;}
         .chat-btn-round { border-radius: 50%;}
@@ -133,8 +133,8 @@
                     </div>
                     <input type="text" id="input" placeholder="Type a message..." />
                     <div class="chat-toolbar-buttons">
-                        <button id="mic" class="chat-btn chat-btn-light chat-btn-round">m</button>
-                        <button id="send" class="chat-btn chat-btn-dark chat-btn-round">s</button>
+                        <button id="mic" class="chat-btn chat-btn-light chat-btn-rounded">send</button>
+                        <button id="send" class="chat-btn chat-btn-dark chat-btn-rounded">➣</button>
                     </div>
                 </div>
             </div>

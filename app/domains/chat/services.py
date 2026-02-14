@@ -1,3 +1,7 @@
+
+
+import traceback
+
 from typing import Optional, Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,7 +21,8 @@ from app.domains.bot_engine.intent import IntentLogic, ConversationGuard
 from app.domains.bot_engine.slots import SlotsLogic, slots_confirmation_logic
 from app.domains.bot_engine.handoff import HandoffLogic
 from app.domains.accounts.repository import AccountsRepository
-from app.domains.chat.schemas import SessionState
+from app.domains.chat.schemas import SessionState, ConversationStage
+from app.domains.sessions.redis import RedisServices
 
 # -------------------------
 # Constants/Settings
@@ -36,107 +41,181 @@ class ChatService:
         self.CONFIDENCE_FALLBACK = 0
         self.intent = IntentLogic(db)
         self.conversation_guard = ConversationGuard()
+        self.slots = SlotsLogic(db)
         self.repo = AccountsRepository(db)
         self.handoffLogic = HandoffLogic(db)
-        self.slots = SlotsLogic(db, analytics)
-        self.slots_confirmation = slots_confirmation_logic(db, analytics)
+        self.slots_confirmation = slots_confirmation_logic(db=db)
         
-    async def handles_reply(self,  client_id: str, user_text: str, session_state: SessionState, language: str, WebSocket):
-            """
-            Intent priority order (important)
-
-            Place confirmation above smalltalk & greeting:
+    async def handles_reply(self, client_id: str, user_text: str, session_state: SessionState, language: str, WebSocket):
+        """
+        Intent priority order (important)
+        
+        Place confirmation above smalltalk & greeting:
+        
+            - confirmation_response
+            - human_handoff
+            - greeting
+            - faq
+            - fallback
+        """
+        try:
+            intent, confidence, slots = self.intent.detect_and_prepare_intent(
+                user_input=user_text,
+                session_state=session_state,
+                language=session_state.language
+            )
             
-                - confirmation_response
+            print(f"[DEBUG] Intent: {intent}, Confidence: {confidence}") 
+            
+            session_state.pending_slots = slots
+            session_state.intent_slots = slots
 
-                - human_handoff
-                
-                - greeting
-
-                - faq
-
-                - fallback
-
-            Args:
-                client_id (str): _description_
-                user_text (str): _description_
-                session_state (SessionState): _description_
-                language (str): _description_
-                WebSocket (_type_): _description_
-
-            Raises:
-                e: _description_
-
-            Returns:
-                _type_: _description_
-            """
-            try:
-                intent, confidence, slots = self.intent.detect_and_prepare_intent(
+            # ---------------------------------
+            # 1️⃣ CONFIRMATION RESPONSE
+            # ---------------------------------
+            if intent == "confirmation_response":
+                # Let intent handler manage this based on conversation stage
+                response = await self.intent.handle_intent_response(
+                    intent=intent,
+                    confidence=confidence,
+                    slots=slots,
                     user_input=user_text,
-                    session_state=session_state,
-                    language=session_state.language
+                    session_state=session_state
                 )
-                print(f"[WS] Intent: {intent, confidence, slots}")
-                
-                session_state.pending_slots=slots
-                session_state.intent_slots=slots
+                if response:
+                    await WebSocket.send(client_id=client_id, message=response)
+                    redis = RedisServices(db=self.db)
+                    await redis.save_session(client_id, session_state.to_dict())
+                return
 
-                # if session_state.intent_slots == slots:
-                if intent == "confirmation_response":
-                    await self.slots_confirmation.evaluate(
+            # ---------------------------------
+            # 2️⃣ HUMAN HANDOFF
+            # ---------------------------------
+            if intent == "human_handoff":
+                # Reset conversation stage ← ADD THIS
+                session_state.conversation_stage = ConversationStage.GENERAL
+                
+                await self.handoffLogic.agent_human_handoff(
+                    session_state=session_state,
+                    client_id=client_id,
+                    websocket=WebSocket,
+                    confidence=confidence,
+                )
+                return  
+
+            # ---------------------------------
+            # 3️⃣ GREETING
+            # ---------------------------------
+            if intent == "greeting":
+                # IMPORTANT: Detect language BEFORE generating response
+                from sample_data.language import LanguageDetector, LANG_MAP
+                
+                detected_lang = LanguageDetector.detect(user_text)
+                
+                # Update session language
+                detected_lang = LanguageDetector.detect(user_text)
+                # Only switch language if input is 3+ words OR not switching back to English
+                if detected_lang != session_state.detected_language:
+                    if len(user_text.split()) >= 3 or detected_lang != "en":
+                        session_state.detected_language = detected_lang
+                        session_state.language = detected_lang
+                        print(f"[LANGUAGE] Switched to: {LANG_MAP.get(detected_lang, detected_lang)}")
+                    else:
+                        detected_lang = session_state.detected_language or "en"
+                
+                # Reset conversation stage
+                session_state.conversation_stage = ConversationStage.GENERAL
+                session_state.fallback_count = 0
+                
+                # Conversation Guard
+                guard_response = self.conversation_guard.evaluate(
+                    session_state=session_state,
+                    intent=intent,
+                    slot_values=slots
+                )
+
+                if guard_response:
+                    self.conversation_guard.update_state(
                         session_state=session_state,
                         intent=intent,
-                        intent_config=intent_config,
-                        slot_values=slot_values,
+                        slot_values=slots
                     )
+                    await WebSocket.send(client_id=client_id, message=guard_response)        
+                    return
 
-                # ---------------------------------
-                # Human handoff
-                # ---------------------------------
-                if intent == "human_handoff":
-                    await self.handoffLogic.agent_human_handoff(
-                        session_state=session_state,
-                        client_id=client_id,
-                        websocket=WebSocket,
-                        confidence=confidence,
-                    )
+                # Generate greeting response in detected language
+                response = self.slots.process_greetings_response(user_text, slots, detected_lang)
+                await WebSocket.send(client_id=client_id, message=response)
 
-                # ---------------------------------
-                # Greeting
-                # ---------------------------------
-                if intent == "greeting":
-                    # Conversation Guard
-                    guard_response = self.conversation_guard.evaluate(session_state=session_state, intent=intent, slot_values=slots)
+                # Update Session
+                self.conversation_guard.update_state(session_state, intent, slots)
 
-                    if guard_response:
-                        self.conversation_guard.update_state(session_state=session_state, intent=intent, slot_values=slots)
-                        return await WebSocket.send(client_id=client_id, message=guard_response)
+                # Ask next slot if needed
+                if session_state.pending_slots:
+                    next_slot = session_state.pending_slots.pop(0)
+                    session_state.current_slot = next_slot
+                    question = next_slot.get("question", "Please provide a value.")
+                    await WebSocket.send(client_id=client_id, message=question)
 
-                    response = self.slots.process_greetings_response(user_text, slots)
-                    await WebSocket.send(client_id=client_id, message=response)
+                return
 
-                    # ---------------------------------
-                    # Update Session
-                    # ---------------------------------
-                    self.conversation_guard.update_state(session_state, intent, slots)
+            # ---------------------------------
+            # 4️⃣ ALL OTHER INTENTS (FAQ, services, etc.)
+            # ---------------------------------
+            # Check conversation guard
+            guard_response = self.conversation_guard.evaluate(
+                session_state=session_state, 
+                intent=intent, 
+                slot_values=slots
+            )
 
+            if guard_response:
+                self.conversation_guard.update_state(
+                    session_state=session_state, 
+                    intent=intent, 
+                    slot_values=slots
+                )
+                await WebSocket.send(client_id=client_id, message=guard_response)
+                return
 
-                    # ---------------------------------
-                    # Ask next slot if needed
-                    # ---------------------------------
-                    if session_state.pending_slots:
-                        next_slot = session_state.pending_slots.pop(0)  # dict
-                        session_state.current_slot = next_slot
+            # Generate response using the intent handler
+            if intent == "out_of_scope" and session_state.conversation_stage not in [
+                ConversationStage.GENERAL
+            ]:
+                effective_intent = "out_of_scope"
+            else:
+                effective_intent = intent
 
-                        # Access question directly
-                        question = next_slot.get("question", "Please provide a value.")
-                        await WebSocket.send(client_id=client_id, message=question)
-
-                        return
+            response = await self.intent.handle_intent_response(
+                intent=effective_intent,
+                confidence=confidence,
+                slots=slots,
+                user_input=user_text,
+                session_state=session_state
+            )
+            
+            print(f"[DEBUG] Generated response: {response}")
+            
+            if response:
+                print(f"[DEBUG] Sending response to WebSocket")  
+                await WebSocket.send(client_id=client_id, message=response)
                 
-            except Exception as e:
-                print(f"[WS]ERROR: process_reply: {e}")
-                raise e
+                redis = RedisServices(db=self.db)
+                await redis.save_session(client_id, session_state.to_dict())
+                
+                # Update conversation state
+                self.conversation_guard.update_state(session_state, intent, slots)
+            else:
+                print(f"[DEBUG] No response generated, using fallback")
+                # Fallback if no response generated
+                fallback = "I'm not sure how to help with that. Would you like me to connect you with our team?"
+                await WebSocket.send(client_id=client_id, message=fallback)
+
+        except Exception as e:
+            print(f"[ERROR] handles_reply failed: {e}")
+            import traceback
+            traceback.print_exc()
+            raise e
             
     async def process_reply(
         self,
@@ -190,7 +269,8 @@ class ChatService:
             try:
                 response = run_llm_main(prompt)
             except Exception as e:
-                print(f"[WS]ERROR: process_reply: {e}")
+                print("[LLM ERROR]", e)
+                traceback.print_exc()
                 response = "Sorry, I'm having trouble generating a response. Please try again later."
 
             return response

@@ -2,7 +2,7 @@
 import os
 import json
 from pathlib import Path
-from langchain.vectorstores import FAISS
+from langchain_community.vectorstores import FAISS
 from app.core.rag.embeddings import local_embeddings 
 from app.core.settings import settings
 
@@ -48,6 +48,7 @@ class RAGEngine:
             self.db = FAISS.load_local(
                 VECTOR_STORE_PATH,
                 embeddings=self.embeddings,
+                allow_dangerous_deserialization=True
             )
             return
 
