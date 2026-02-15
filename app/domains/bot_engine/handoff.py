@@ -76,6 +76,9 @@ class HandoffLogic:
                 offline_msg = {
                     "en": "We're currently offline. Our hours are Monday-Friday 9 AM - 6 PM. May I have your name?",
                     "sw": "Hatupo mtandaoni. Saa za kazi: Jumatatu-Ijumaa 9 AM - 6 PM. Jina lako?",
+                    "fr": "Nous sommes hors ligne. Nos heures: Lundi-Vendredi 9h - 18h. Puis-je avoir votre nom?",
+                    "ar": "نحن غير متصلين. ساعات العمل: الإثنين-الجمعة 9 صباحاً - 6 مساءً. هل يمكنني الحصول على اسمك؟",
+                    "es": "Estamos fuera de línea. Horario: Lunes-Viernes 9 AM - 6 PM. ¿Puedo tener su nombre?"
                 }
                 
                 response = offline_msg.get(session_state.language, offline_msg["en"])

@@ -95,11 +95,13 @@ class IntentLogic:
 
         # Lock language during multi-turn conversations
         # ALWAYS detect language (don't lock during conversations)
-        if len(user_input.split()) >= 3:
-            new_lang = LanguageDetector.detect(user_input)
-            if new_lang != detected_lang and new_lang != "en":
-                detected_lang = new_lang
-                print(f"[LANGUAGE] Switched to: {LANG_MAP.get(detected_lang, detected_lang)}") 
+        new_lang = LanguageDetector.detect(user_input)
+        if new_lang != detected_lang and new_lang != "en":
+            detected_lang = new_lang
+            print(f"[LANGUAGE] Switched to: {LANG_MAP.get(detected_lang, detected_lang)}")
+        elif new_lang == "en" and len(user_input.split()) >= 5:
+            detected_lang = new_lang
+            print(f"[LANGUAGE] Switched to: english") 
 
         if detected_lang != session_state.detected_language:
             session_state.detected_language = detected_lang
@@ -278,6 +280,11 @@ class IntentLogic:
             )
             return service_response
 
+        # Try general knowledge before fallback
+        general_response = await self._handle_faq_intent(intent, user_input, detected_lang, session_state)
+        if general_response:
+            return general_response
+            
         # FALLBACK
         return self._handle_fallback(session_state, detected_lang, tone)
 
@@ -690,7 +697,7 @@ class IntentLogic:
         
         business_context = context_map.get(intent, "")
         if not business_context:
-            return None
+            business_context = f"You are an AI assistant for {self.business_data.get('name', 'our business')}."
         
         # Language instructions
         lang_inst = {
@@ -701,16 +708,19 @@ class IntentLogic:
             "ar": "أجب باللغة العربية المهنية"
         }.get(detected_lang, "Answer in professional English")
         
-        prompt = f"""Business Information: {business_context}
+        prompt = f"""You are a friendly and intelligent AI assistant for a business. You help customers with both business-related questions and general knowledge questions.
+
+Business Information: {business_context}
 
 User Question: {user_input}
 
 Instructions:
 - {lang_inst}
 - Be concise (2-3 sentences max)
-- Use ONLY the business information provided
-- Be helpful and professional
-- Do NOT make up information
+- If the question is about the business, use the business information provided
+- If the question is general knowledge, answer it helpfully and accurately
+- Be friendly, helpful and professional
+- Never make up business-specific information like prices or contacts
 
 Answer:"""
         
@@ -771,8 +781,8 @@ Answer:"""
 class ConversationGuard:
     def __init__(
         self,
-        repeat_window_seconds: int = 15,
-        max_repeats: int = 2,
+        repeat_window_seconds: int = 5,
+        max_repeats: int = 5,
     ):
         self.repeat_window_seconds = repeat_window_seconds
         self.max_repeats = max_repeats

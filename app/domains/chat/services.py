@@ -112,17 +112,13 @@ class ChatService:
                 
                 detected_lang = LanguageDetector.detect(user_text)
                 
-                # Update session language
-                detected_lang = LanguageDetector.detect(user_text)
-                # Only switch language if input is 3+ words OR not switching back to English
-                if detected_lang != session_state.detected_language:
-                    if len(user_text.split()) >= 3 or detected_lang != "en":
-                        session_state.detected_language = detected_lang
-                        session_state.language = detected_lang
-                        print(f"[LANGUAGE] Switched to: {LANG_MAP.get(detected_lang, detected_lang)}")
-                    else:
-                        detected_lang = session_state.detected_language or "en"
+                # On greeting, ALWAYS reset language - greetings are clear language signals
+                session_state.detected_language = detected_lang
+                session_state.language = detected_lang
                 
+                if detected_lang != "en":
+                    print(f"[LANGUAGE] Switched to: {LANG_MAP.get(detected_lang, detected_lang)}")
+                            
                 # Reset conversation stage
                 session_state.conversation_stage = ConversationStage.GENERAL
                 session_state.fallback_count = 0
