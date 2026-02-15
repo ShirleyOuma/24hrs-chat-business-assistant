@@ -106,7 +106,13 @@ class LanguageDetector:
         french_phrases = [
             "bonjour", "bonsoir", "merci beaucoup", "s'il vous plaît",
             "excusez-moi", "pardon", "au revoir", "comment allez-vous",
-            "je veux", "j'ai besoin", "pouvez-vous", "quel est"
+            "je veux", "j'ai besoin", "pouvez-vous", "quel est",
+            "vous êtes", "vous avez", "où êtes", "où sont", "où se",
+            "quels services", "quelles sont", "quel est", "quelle est",
+            "comment", "combien", "pourquoi", "qu'est-ce",
+            "je suis", "nous sommes", "ils sont", "c'est", "est-ce",
+            "notre", "votre", "notre équipe", "nos services",
+            "merci", "s'il", "avec", "pour", "dans", "sur", "par"
         ]
         
         for phrase in french_phrases:
