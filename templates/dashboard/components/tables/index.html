@@ -6,13 +6,13 @@
         <div class="db-toolbar-left">
 
             <!-- Table Bulk Input -->
-            <button class="db-icon-button btn-md btn-contained btn-light db-dropdown-toggle">
+            <button disabled class="db-icon-button btn-md btn-contained btn-light db-dropdown-toggle">
                 <i class="fa fa-circle-plus" aria-hidden="true"></i>
             </button>
 
             <!-- Table Bulk Input -->
             <div id="db-tb-txt-filter-btn" class="db-form-group db-form-group-input">
-                <select id="db-txt-search-input" placeholder="Enter username" class="db-form-control md">
+                <select id="db-txt-search-input" placeholder="Enter username" class="db-form-control sm">
                     <option value=""> option 1</option>
                     <option value=""> option 2</option>
                     <option value=""> option 3</option>
@@ -34,19 +34,17 @@
 
         </div>
 
-        <div class="db-toolbar-left">
+        <div class="db-toolbar-right">
 
-            <div id="db-tb-txt-filter-btn" class="db-btn btn-md btn-rounded btn-contained">
-                <span class="icon">
-                    <i class="fa fa-search" aria-hidden="true"></i>
-                </span>
+            <div id="db-tb-txt-filter-btn" class="db-icon-button btn-md btn-contained btn-light">
+                <i class="fa fa-search" aria-hidden="true"></i>
             </div>
 
             <!-- Table Filter -->
             <div class="db-form-group db-form-group-input">
 
                 <input type="text" id="db-tb-txt-filter-input" placeholder="filter table. . . ."
-                    class="db-form-control" />
+                    class="db-form-control sm" />
 
                 <div id="db-tb-txt-filter-clr-btn" class="db-btn btn-md btn-rounded btn-contained">
                     <span class="icon">
@@ -54,6 +52,10 @@
                     </span>
                 </div>
 
+            </div>
+
+            <div id="db-tb-txt-filter-clr-btn-m" class="db-icon-button btn-md btn-link btn-error">
+                <i class="fa fa-trash" aria-hidden="true"></i>
             </div>
 
             <!--TOOLBAR-->

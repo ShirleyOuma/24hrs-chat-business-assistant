@@ -76,26 +76,26 @@
 }
 
 
-.db-form-control .lg{
-
+.db-form-control.lg{
+    max-height: 40px;
     font-size: var(--db-font-h5);
 
 }
 
-.db-form-control.md{
-
+.db-form-control.md {
+    max-height: 40px;
     font-size: var(--db-font-h6);
 
 }
 
 .db-form-control.sm{
-
+    max-height: 35px;
     font-size: var(--db-font-small);
 
 }
 
 .db-form-control.xs{
-
+    max-height: 30px;
     font-size: var(--db-font-small);
 
 }

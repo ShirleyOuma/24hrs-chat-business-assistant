@@ -1,0 +1,16 @@
+<script>
+    document.getElementById("deleteBtn").addEventListener("click", async () => {
+
+        const confirmed = await confirmDialog(
+            "Are you sure you want to delete this record?",
+            { title: "Delete Confirmation" }
+        );
+
+        if (confirmed) {
+            console.log("Record deleted");
+        } else {
+            console.log("Action cancelled");
+        }
+
+    });
+</script>

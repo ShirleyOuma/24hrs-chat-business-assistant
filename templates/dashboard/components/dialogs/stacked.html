@@ -1,0 +1,26 @@
+<script>
+document.getElementById("openDialogBtn").addEventListener("click", () => {
+
+  const first = new Dialog({
+    title: "First Dialog",
+    content: `<button id="openSecond">Open Second</button>`
+  });
+
+  first.open();
+
+  setTimeout(() => {
+    document.getElementById("openSecond")?.addEventListener("click", () => {
+
+      const second = new Dialog({
+        title: "Second Dialog",
+        content: "<p>This dialog stacks above the first.</p>",
+        size: "sm",
+        animation: "slide"
+      });
+
+      second.open();
+    });
+  }, 100);
+});
+
+</script>

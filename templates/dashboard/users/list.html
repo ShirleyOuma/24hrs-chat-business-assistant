@@ -57,10 +57,12 @@
 
 <!-- Table Logic  -->
 
+<script src="{{ url_for('assets', path='dashboard/js/business-logic/tickets.js') }}" defer></script>
 <script src="{{ url_for('assets', path='dashboard/js/components/tables.js') }}" defer></script>
+<script src="{{ url_for('assets', path='dashboard/js/components/dialog.js') }}" defer></script>
 
 <script>
-
+ 
   /** GET TABLE DATA  **/
   const dummyData = [
     { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },

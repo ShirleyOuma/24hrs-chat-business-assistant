@@ -467,8 +467,6 @@
     --border-top-bottom: var(--border-width) var(--border-style) var(--border-color);
     --border-left-right: var(--border-width) var(--border-style) var(--border-color);
 
-
-    /* ✅ 1️⃣ Global Variables (Add to :root) */
     /* ---------------------------
             Title Variables
          --------------------------- */
@@ -482,6 +480,36 @@
     monospace;
     --title-font-display: 'Georgia',
     serif;
+
+    /* ✅ 1️⃣ Dialog */
+    /* ---------------------------
+            Title Variables
+         --------------------------- */
+    --z-dialog-base: 1000;
+    --dialog-transition: 250ms cubic-bezier(.4,0,.2,1);
+
+    /* Z-index scale */
+    --z-overlay: 900;
+    --z-dialog: 1000;
+
+    /* Dialog Sizes */
+    --dialog-sm: 400px;
+    --dialog-md: 600px;
+    --dialog-lg: 900px;
+
+    /* Dialog Layout */
+    --dialog-radius: 12px;
+    --dialog-padding: 1.25rem;
+
+    /* Colors */
+    --dialog-bg: #ffffff;
+    --dialog-overlay: rgba(0, 0, 0, 0.55);
+
+    /* Shadow */
+    --dialog-shadow: 0 20px 60px rgba(0,0,0,.25);
+
+    /* Animation */
+    --dialog-transition: 280ms cubic-bezier(.4,0,.2,1);
 
     /* Colors */
     --title-primary: #2563eb;

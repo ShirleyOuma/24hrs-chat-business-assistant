@@ -210,7 +210,7 @@ function updateTicketStatus(body) {
  */
 function listTickets(filters = {}) {
   try {
-    return ticketsApi.list(params);
+    return ticketsApi.list(filters);
   } catch (err) {
     console.error(err.response);
     throw err;
@@ -247,7 +247,6 @@ function getTicketsByIds(params = {}) {
     throw err;
   }
 }
-alert("test")
 
 /**
  * ==============================================
@@ -263,3 +262,7 @@ const ticketServices = {
   getById: getTicketsById,
   getByIds: getTicketsByIds
 };
+
+document.addEventListener("DOMContentLoaded", async () =>  {
+  ticketServices.assign({intent:"billing"})
+})

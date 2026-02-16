@@ -403,14 +403,14 @@ class TableHandler {
         if (this.currentPage >= totalPages) return;
 
         this.currentPage++;
-        this._updateTableAfterPageChange();
+        // this._updateTableAfterPageChange();
     }
 
     previousPage() {
         if (this.currentPage <= 1) return;
 
         this.currentPage--;
-        this._updateTableAfterPageChange();
+        // this._updateTableAfterPageChange();
     }
 
     jumpToPage(pageNumber) {
@@ -441,9 +441,9 @@ class TableHandler {
         }
 
         // Client-side mode
-        // this.renderPage();
-        // this.renderPagination();
-        // this._updateNavButtons();
+        this.renderPage();
+        this.renderPagination();
+        this._updateNavButtons();
 
         // Update external page info
         if (typeof this.updatePageInfo === "function") {
