@@ -1,0 +1,109 @@
+/* ---------------------------
+   Global Pill Variables
+--------------------------- */
+:root {
+    --pill-font-family: 'Roboto', sans-serif;
+    --pill-radius: 50px;
+    --pill-transition: all 0.3s ease;
+
+    --pill-bg-light: #f3f4f6;
+    --pill-text-light: #374151;
+}
+
+/* ---------------------------
+   Base Pill
+--------------------------- */
+.db-pill {
+    font-family: var(--pill-font-family);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--pill-radius);
+    border: none;
+    cursor: pointer;
+    transition: var(--pill-transition);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Default Style */
+.db-pill {
+    background-color: var(--pill-bg-light);
+    color: var(--pill-text-light);
+}
+
+/* ---------------------------
+   Pill Sizes
+--------------------------- */
+.db-pill.pill-xs { padding: 4px 8px; font-size: 12px; }
+.db-pill.pill-sm { padding: 6px 12px; font-size: 13px; }
+.db-pill.pill-md { padding: 8px 16px; font-size: 14px; }
+.db-pill.pill-lg { padding: 10px 20px; font-size: 16px; }
+
+/* ---------------------------
+   Pill Variants (Contained)
+--------------------------- */
+.db-pill.pill-primary { background: var(--btn-primary); color: #fff; }
+.db-pill.pill-error { background: var(--btn-error); color: #fff; }
+.db-pill.pill-info { background: var(--btn-info); color: #fff; }
+.db-pill.pill-alt { background: var(--btn-alt); color: var(--btn-text); }
+.db-pill.pill-accent { background: var(--btn-accent); color: #fff; }
+.db-pill.pill-success { background: var(--btn-success); color: #fff; }
+.db-pill.pill-default { background: var(--btn-bg); color: var(--db-color-text); }
+
+/* ---------------------------
+   Outlined Pills
+--------------------------- */
+.db-pill.pill-outlined {
+    background: transparent;
+    border: 2px solid currentColor;
+}
+
+.db-pill.pill-outlined.pill-primary { color: var(--btn-primary); border-color: var(--btn-primary); }
+.db-pill.pill-outlined.pill-error { color: var(--btn-error); border-color: var(--btn-error); }
+.db-pill.pill-outlined.pill-info { color: var(--btn-info); border-color: var(--btn-info); }
+.db-pill.pill-outlined.pill-success { color: var(--btn-success); border-color: var(--btn-success); }
+
+/* ---------------------------
+   Soft Pills (Light Background)
+--------------------------- */
+.db-pill.pill-soft.pill-primary {
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--btn-primary);
+}
+.db-pill.pill-soft.pill-success {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--btn-success);
+}
+.db-pill.pill-soft.pill-error {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--btn-error);
+}
+
+/* ---------------------------
+   Hover Effects
+--------------------------- */
+.db-pill:hover {
+    opacity: 0.9;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}
+
+/* ---------------------------
+   Active / Selectable State
+--------------------------- */
+.db-pill.active {
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
+    transform: scale(0.98);
+}
+
+/* ---------------------------
+   Disabled State
+--------------------------- */
+.db-pill:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+}

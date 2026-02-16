@@ -1,12 +1,19 @@
 import re
-from typing import Optional, Any, List, Dict
+from typing import Optional, Any, List, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timedelta
 
+# -------------------------
+# CORE
+# -------------------------
+from app.db.sessions import get_db
+
+# -------------------------
+# DOMAIN
+# -------------------------
 from app.domains.sessions.redis import RedisServices
+from app.core.session_state_manager.session import SessionState
 from app.domains.analytics.services import AnalyticsManager
-from app.domains.chat.schemas import SessionState
-from app.domains.bot_engine.handoff import HandoffLogic
 
 TIME_GREETINGS = {
     "morning": "Good morning",
@@ -15,75 +22,350 @@ TIME_GREETINGS = {
     "night": "Good evening",
     }
 
+
+# ---------------------------------------
+# Slot Flow Class State: SlotObj
+# ---------------------------------------
 class SlotObj:
+    """
+    Represents a single data point required by an intent.
+    """
+
     def __init__(
         self,
         name: str,
         type: str,
-        required: bool,
-        questions: Optional[List[str]] = None,
-        values: Optional[List[str]] = None
+        required: bool = True,
+        questions: list[str] | None = None,
+        values: list[str] | None = None,
+        confirmation_required: bool = False,
+        condition: dict | None = None,
     ):
+        """
+        condition example:
+        {
+            "depends_on": "urgency",
+            "value": "high"
+        }
+        """
         self.name = name
         self.type = type
         self.required = required
         self.questions = questions or []
         self.values = values or []
+        self.confirmation_required = confirmation_required
+        self.condition = condition
 
-class SlotsLogic:
-    def __init__(self, db: AsyncSession, analytics: Optional[Any] = None):
+# ---------------------------------------
+# Slot Flow: SlotsLogic
+# ---------------------------------------
+class SlotFlowEngine:
+    """
+    Drives slot-based conversations with conditional logic,
+    iteration, and confirmation support.
+    
+    🧠 Example: Enterprise Handoff Flow
+        handoff_slots = [
+            SlotObj(
+                name="urgency",
+                type="enum",
+                values=["low", "medium", "high"],
+                questions=["Is this urgent?"],
+            ),
+            SlotObj(
+                name="topic",
+                type="text",
+                required=False,
+                questions=["What is this regarding?"],
+                condition={"depends_on": "urgency", "value": "high"},
+            ),
+            SlotObj(
+                name="user_name",
+                type="text",
+                questions=["May I have your name?"],
+            ),
+        ]
+    """
+
+    def __init__(self, db: Optional[AsyncSession] = None, analytics: Optional[AnalyticsManager] = None):
         self.db = db
         self.analytics = analytics
-        self.slots_logic_greetings = SlotsLogicGreetings(db=db, analytics=analytics)
-       
-    def process_greetings_response(self, user_text, slots) -> str:
-        print(f"[Slots] {slots}")
-        
-        # 1️⃣ Rank slots based on user text
-        ranked_slots = self.slots_logic_greetings.handles_greeting(user_text, slots)
 
-        # 2️⃣ Extract slot values (dict) from user input
-        slot_values = self.slots_logic_greetings.extract_greeting_slot_values(user_text, ranked_slots)
+    # ---------------------------------------------------------
+    # START FLOW
+    # ---------------------------------------------------------
+    def start(
+        self,
+        session_state,
+        intent: str,
+        slot_definitions: list[SlotObj],
+    ) -> str:
+        session_state.active_intent = intent
+        session_state.slot_flow = slot_definitions
+        session_state.current_step = 0
+        session_state.slot_results = {}
+        session_state.flow_completed = False
 
-        # 3️⃣ Build response
-        response = self.slots_logic_greetings.build_response(slot_values)
+        return self._ask_next_slot(session_state)
 
-        return response
-    
-    def extract_slots_from_text(self, user_text: str, expected_slots: list[str], language: str = "en") -> dict:
+    # ---------------------------------------------------------
+    # HANDLE USER INPUT
+    # ---------------------------------------------------------
+    def handle_input(self, session_state, user_text: str) -> str | None:
         """
-        Uses LLM to extract slot values from user input text.
-        Returns a dict of {slot_name: value} for any detected slots.
+        Returns response or None if flow finished.
         """
-        slots_list = "\n".join(f"- {slot}" for slot in expected_slots)
-    
-        try:
-            slots = json.loads(slots_list)
-            return slots
-        except Exception:
-            return {}
+
+        slot = self._current_slot(session_state)
+
+        if not slot:
+            session_state.flow_completed = True
+            return None
+
+        # Extract value
+        value = self._extract_value(slot, user_text)
+        session_state.slot_results[slot.name] = value
+
+        # Optional confirmation
+        if slot.confirmation_required:
+            session_state.awaiting_confirmation = {
+                "slot": slot.name,
+                "value": value,
+            }
+            return f"Just to confirm, {slot.name} is **{value}**, correct?"
+
+        session_state.current_step += 1
+        return self._ask_next_slot(session_state)
+
+    # ---------------------------------------------------------
+    # CONFIRMATION HANDLING
+    # ---------------------------------------------------------
+    def handle_confirmation(
+        self,
+        session_state,
+        confirmation: str,
+    ) -> str:
+        pending = session_state.awaiting_confirmation
+        session_state.awaiting_confirmation = None
+
+        if confirmation == "yes":
+            session_state.current_step += 1
+            return self._ask_next_slot(session_state)
+
+        if confirmation == "no":
+            # Repeat same slot
+            return self._ask_current_slot(session_state)
+
+        return "Please answer yes or no."
+
+    # ---------------------------------------------------------
+    # SLOT QUESTIONING
+    # ---------------------------------------------------------
+    def _ask_next_slot(self, session_state) -> str | None:
+        while True:
+            slot = self._current_slot(session_state)
+
+            if not slot:
+                session_state.flow_completed = True
+                return None
+
+            # Conditional slot check
+            if slot.condition and not self._check_condition(
+                slot.condition,
+                session_state.slot_results,
+            ):
+                session_state.current_step += 1
+                continue
+
+            return self._ask_current_slot(session_state)
+
+    def _ask_current_slot(self, session_state) -> str:
+        slot = self._current_slot(session_state)
+        session_state.awaiting_slot = True
+
+        question = slot.questions[0] if slot.questions else f"Please provide {slot.name}"
+        return question
+
+    # ---------------------------------------------------------
+    # UTILITIES
+    # ---------------------------------------------------------
+    def _current_slot(self, session_state) -> SlotObj | None:
+        if session_state.current_step >= len(session_state.slot_flow):
+            return None
+        return session_state.slot_flow[session_state.current_step]
+
+    def _extract_value(self, slot: SlotObj, text: str) -> str:
+        """
+        Deterministic extraction.
+        LLM optional.
+        """
+        text = text.lower()
+
+        if slot.type == "enum":
+            for v in slot.values:
+                if v in text:
+                    return v
+
+        return text.strip()
+
+    def _check_condition(self, condition: dict, results: dict) -> bool:
+        return results.get(condition["depends_on"]) == condition["value"]
+
+    # ---------------------------------------------------------
+    # BULK SLOT EXTRACTION (Pre-Fill From Text)
+    # ---------------------------------------------------------
+    def extract_values_from_text(
+        self,
+        user_text: str,
+        expected_slots: list[str],
+        language: str = "en",
+    ) -> dict:
+        """
+        Extracts slot values from free-form text before slot flow starts.
+
+        This method is deterministic by default.
+        Can later be replaced with LLM-based structured extraction.
+        """
+
+        results = {}
+        text = user_text.lower()
+
+        for slot_name in expected_slots:
+
+            # Basic deterministic patterns
+            if slot_name == "user_name":
+                import re
+                match = re.search(r"(my name is|i am|i'm)\s+(\w+)", text)
+                if match:
+                    results["user_name"] = match.group(2).capitalize()
+
+            elif slot_name == "time_of_day":
+                for v in ["morning", "afternoon", "evening", "night"]:
+                    if v in text:
+                        results["time_of_day"] = v
+
+            elif slot_name == "language":
+                for v in ["english", "swahili", "french", "arabic"]:
+                    if v in text:
+                        results["language"] = v
+
+        return results
+
+
+# ---------------------------------------
+# Slot Flow: SlotsLogic
+# ---------------------------------------
+class SlotsLogic:
+    """
+    Central slot manager.
+
+    Responsibilities:
+    - manage slot continuation
+    - handle skip / back / repeat
+    - persist state
+    """
+
+    def __init__(self, db: Optional[AsyncSession] = None):
+        self.db = db
+        self.analytics = AnalyticsManager(db) or None
+        self.greetings = SlotsLogicGreetings(db, analytics=self.analytics)
 
     async def handle_slot_continuation(
-            self,
-            user_input,
-            session_state,
-            websocket,
-            client_id,
-        ) -> bool:
-            redis = RedisServices(db=db)
-            session_state.collected_slots[session_state.current_slot] = user_input
+        self,
+        user_input: str,
+        session_state: SessionState,
+        websocket,
+        client_id,
+    ) -> bool:
+        """
+        Returns True if slot flow continues,
+        False if slot collection is complete.
+        """
 
-            if session_state.pending_slots:
-                next_slot = session_state.pending_slots.pop(0)
-                session_state.current_slot = next_slot
-                await websocket.send_text(
-                    session_state.intent_slots[next_slot]["question"]
+        # 🔁 BACK
+        if user_input.lower() in ("back", "go back"):
+            if session_state.menu_stack:
+                session_state.pending_slots.insert(
+                    0, session_state.current_slot
                 )
-                redis.save_session(client_id, session_state.to_dict())
+                session_state.current_slot = session_state.menu_stack.pop()
+                await websocket.send_text(
+                    session_state.intent_slots[session_state.current_slot]["question"]
+                )
                 return True
 
-            return False
+        # ⏭️ SKIP
+        if user_input.lower() in ("skip", "next"):
+            session_state.pending_slots.pop(0)
+            return True
 
+        # ✅ NORMAL COLLECTION
+        session_state.collected_slots[session_state.current_slot] = user_input
+
+        if session_state.pending_slots:
+            session_state.menu_stack.append(session_state.current_slot)
+            next_slot = session_state.pending_slots.pop(0)
+            session_state.current_slot = next_slot
+
+            await websocket.send_text(
+                session_state.intent_slots[next_slot]["question"]
+            )
+            return True
+
+        return False
+
+    # -------------------------------------------------
+    # Greeting Slot Processing (Orchestration Layer)
+    # -------------------------------------------------
+    def process_greetings_response(
+            self,
+            user_text: str,
+            session_state: SessionState,
+        ) -> str:
+            """
+            High-level greeting processor.
+
+            Responsibilities:
+            - Rank greeting slots
+            - Extract slot values
+            - Persist values into session_state
+            - Build deterministic response
+            """
+
+
+            if not slots:
+                return "Hello."
+
+            # 1️⃣ Get slot definitions from session
+            slots = list(session_state.slots.values())
+
+            # 2️⃣ Rank slots based on relevance
+            ranked_slots = self.greetings.handles_greeting(
+                user_text=user_text,
+                slots=slots,
+            )
+
+            # 3️⃣ Extract slot values
+            extracted_values = self.greetings.extract_greeting_slot_values(
+                user_text=user_text,
+                slots=ranked_slots,
+            )
+
+            # 4️⃣ Persist to session state
+            session_state.collected_slots.update(extracted_values)
+
+            # 5️⃣ Build response using ToneEngine-enforced tone
+            response = self.greetings.build_response(
+                slot_values=session_state.collected_slots,
+                session_state=session_state,
+            )
+
+            return response
+
+
+# ---------------------------------------
+# Slot Flow: Slots Logic Greetings
+# ---------------------------------------
 class SlotsLogicGreetings:
 
     def __init__(
@@ -190,18 +472,29 @@ class SlotsLogicGreetings:
     # -------------------------------------------------
     # Response builder (pure & deterministic)
     # -------------------------------------------------
-    def build_response(self, slot_values: dict) -> str:
-        time_of_day = slot_values.get("time_of_day")
+    def build_response(self, slot_values: dict, session_state) -> str:
+        """
+        Build a deterministic greeting response.
+        Tone is enforced by ToneEngine, not guessed.
+        """
+
         user_name = slot_values.get("user_name")
-        politeness = slot_values.get("politeness", "casual")
+        time_of_day = slot_values.get("time_of_day")
 
         greeting = self.TIME_GREETINGS.get(time_of_day, "Hello")
 
         if user_name:
             greeting = f"{greeting}, {user_name}"
 
-        return greeting + (" 👋" if politeness == "casual" else ".")
+        # 🎛️ Tone enforcement
+        if session_state.tone == "casual":
+            return greeting + " 👋"
 
+        return greeting + "."
+
+# ---------------------------------------
+# Slot Flow: Slots Logic Handoff
+# ---------------------------------------
 class slots_logic_handoff:
 
     def __init__(
@@ -268,16 +561,19 @@ class slots_logic_handoff:
         }
 
         # 3️⃣ IMMEDIATE escalation (no conditions)
-        await self.HandoffLogic.agent_human_handoff(
-                session_state=session_state,
-                client_id=session_state.client_id,
-                websocket_manager=WebSocket,
-                confidence=confidence
-            )
+        # await self.HandoffLogic.agent_human_handoff(
+        #         session_state=session_state,
+        #         client_id=session_state.client_id,
+        #         websocket_manager=WebSocket,
+        #         confidence=confidence
+        #     )
 
         # 4️⃣ User confirmation message
         return "👤 I’m connecting you to a human agent now. Please hold on."
 
+# ---------------------------------------
+# Slot Flow: Slots Confirmation Logic
+# ---------------------------------------
 class slots_confirmation_logic:
     def __init__(
             self,

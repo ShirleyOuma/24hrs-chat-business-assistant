@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot Test</title>
+</head>
+{% extends "base.html" %}
+{% block title %}Assistant {% endblock %}
+
+
+<!-- Page-specific styles (override in child templates) -->
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('assets', path='assistant/css/chat.css') }}">
+<link rel="stylesheet" href="{{ url_for('assets', path='assistant/css/chat-btn.css') }}">
+{% endblock %}
+
+
+{% block content %}
+
+<div id="chat-container">
+    <h2>Multilingual AI Chatbot Test</h2>
+    <div id="chat-body">
+
+        <div id="chat"></div>
+
+        <div class="chat-toolbar-container">
+
+            <!-- <input type="text" id="input" class="txt-input txt-lg" placeholder="Type a message..." /> -->
+
+            <!-- Center -->
+            <div class="chat-toolbar">
+
+                <!-- Left -->
+                <div class="chat-toolbar-buttons">
+
+                    <button id="shw-txt-editor" class="chat-btn chat-btn-light chat-btn-round">
+                        <i class="fa fa-chevron-up" aria-hidden="true"></i>
+                        <!-- <i class="fa fa-keyboard" aria-hidden="true"></i> -->
+                    </button>
+
+                    <button id="upload" class="chat-btn chat-btn-md chat-btn-sm chat-btn-light chat-btn-round">
+                        <i class="fa fa-plus" aria-hidden="true"></i>
+                    </button>
+
+                </div>
+
+                <!-- Center -->
+                <input type="text" id="input" class="txt-input txt-lg" placeholder="Type a message..." />
+
+                <!-- Right -->
+                <div class="chat-toolbar-buttons">
+
+                    <button id="mic" class="chat-btn chat-btn-md chat-btn-light chat-btn-round">
+                        <i class="fa fa-microphone" aria-hidden="true"></i>
+                    </button>
+
+                    <button id="send" class="chat-btn chat-btn-md  chat-btn-dark chat-btn-round">
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+    <script>
+        const chat = document.getElementById("chat");
+        const input = document.getElementById("input");
+        const sendBtn = document.getElementById("send");
+
+        // -----------------------------
+        // Client ID
+        // -----------------------------
+        const clientId = localStorage.getItem("client_id") || crypto.randomUUID();
+        localStorage.setItem("client_id", clientId);
+
+        let ws = null;
+        let reconnectTimeout = null;
+
+        // -----------------------------
+        // Connect WebSocket
+        // -----------------------------
+        function connect() {
+            ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${clientId}`);
+
+            ws.onopen = () => {
+                addSystemMessage({
+                    type: "success",
+                    message: "Connected to AI WebSocket"
+                });
+            };
+
+            ws.onmessage = (event) => {
+                handleIncomingMessage(event.data);
+            };
+
+            ws.onerror = () => {
+                addSystemMessage({
+                    type: "error",
+                    message: "WebSocket error occurred"
+                });
+            };
+
+            ws.onclose = () => {
+                addSystemMessage({
+                    type: "warning",
+                    message: "Connection closed. Reconnecting..."
+                });
+
+                reconnectTimeout = setTimeout(connect, 3000);
+            };
+        }
+
+        connect();
+
+        // -----------------------------
+        // Handle Incoming Messages
+        // -----------------------------
+        function handleIncomingMessage(rawData) {
+            try {
+                const data = JSON.parse(rawData);
+
+                // System message
+                if (data.event === "system_message") {
+                    addSystemMessage(data);
+                    return;
+                }
+
+                // Bot message (structured)
+                if (data.event === "bot_message") {
+                    addMessage("Bot", data.message);
+                    return;
+                }
+
+                // Unknown structured message fallback
+                addMessage("Bot", data.message || rawData);
+
+            } catch {
+                // Plain text fallback
+                addMessage("Bot", rawData);
+            }
+        }
+
+        // -----------------------------
+        // Send Message
+        // -----------------------------
+        function sendMessage(msg) {
+            if (!msg) return;
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(msg);
+                addMessage("You", msg);
+            } else {
+                addSystemMessage({
+                    type: "error",
+                    message: "WebSocket not connected"
+                });
+            }
+        }
+
+        sendBtn.addEventListener("click", () => {
+            const msg = input.value.trim();
+            if (msg) {
+                sendMessage(msg);
+                input.value = "";
+            }
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendBtn.click();
+        });
+
+        // -----------------------------
+        // Message Renderer
+        // -----------------------------
+        function addMessage(sender, text) {
+            const divContainer = document.createElement("div");
+            const div = document.createElement("div");
+            const iconDivContainer = document.createElement("div");
+            const iconDiv = document.createElement("div");
+
+            div.className = sender.toLowerCase() + " message";
+
+            if (sender.toLowerCase() === "bot") {
+
+                iconDivContainer.className = "message-icon-container bt";
+                iconDiv.className = "message-icon";
+                iconDiv.textContent = "AI";
+
+                divContainer.className = "message-container bt";
+                div.textContent = text;
+
+                iconDivContainer.appendChild(iconDiv);
+                divContainer.appendChild(div);
+                divContainer.appendChild(iconDivContainer);
+
+            } else if (sender.toLowerCase() === "you") {
+
+                iconDivContainer.className = "message-icon-container cl";
+                iconDiv.className = "message-icon";
+                iconDiv.textContent = "You";
+
+                divContainer.className = "message-container cl";
+                div.textContent = text;
+
+                iconDivContainer.appendChild(iconDiv);
+                divContainer.appendChild(iconDivContainer);
+                divContainer.appendChild(div);
+
+            }
+
+            chat.appendChild(divContainer);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // -----------------------------
+        // System Message Renderer
+        // -----------------------------
+        function addSystemMessage(data) {
+            const divContainer = document.createElement("div");
+            const div = document.createElement("div");
+
+            divContainer.className = "message-container sys";
+            div.className = "system message";
+
+            let icon = "ℹ️";
+            if (data.type === "error") icon = "❌";
+            if (data.type === "warning") icon = "⚠️";
+            if (data.type === "success") icon = "✅";
+
+            div.textContent = `${icon} ${data.message}`;
+
+            divContainer.appendChild(div);
+            chat.appendChild(divContainer);
+            chat.scrollTop = chat.scrollHeight;
+        }
+    
+    </script>
+
+{% endblock %}

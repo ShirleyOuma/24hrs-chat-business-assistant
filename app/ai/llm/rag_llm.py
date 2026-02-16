@@ -1,8 +1,5 @@
 from app.core.rag.utils import build_rag_query
-# from app.domains.chat.services import process_reply
-
 from app.db.sessions import get_db
-from app.domains.chat.services import ChatService
 
 # -------------------------
 # Analytics
@@ -24,7 +21,7 @@ async def handle_rag_llm(
         # Init Analytics Manager 
         # analytics = AnalyticsManager(db=_db)
         
-        chatServices = ChatService(db=_db)
+        # chatServices = ChatService(db=_db)
 
         rag_query = build_rag_query(
             intent=session_state.last_intent,
@@ -35,15 +32,15 @@ async def handle_rag_llm(
         rag_context = rag_engine.retrieve(rag_query, 3)
         print(f"[RAG LLM] rag_context: {rag_context}")
 
-        response = await chatServices.process_reply(
-            user_text=user_input,
-            language=session_state.language,
-            session_id=client_id,
-            session_state=session_state,
-            slot_summary=session_state.collected_slots,
-            memory=session_state.memory,
-            rag_context=rag_context
-        )
+        # response = await chatServices.process_reply(
+        #     user_text=user_input,
+        #     language=session_state.language,
+        #     session_id=client_id,
+        #     session_state=session_state,
+        #     slot_summary=session_state.collected_slots,
+        #     memory=session_state.memory,
+        #     rag_context=rag_context
+        # )
         print(f"[RAG LLM] Response: {response}")
 
         await websocket.send(response)

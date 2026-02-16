@@ -1,0 +1,103 @@
+/* ============================= */
+/* DB CARD ROOT */
+/* ============================= */
+
+:root {
+    --db-card-bg: #ffffff;
+    --db-card-radius: 12px;
+    --db-card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    --db-card-border: 1px solid #e5e7eb;
+    --db-card-padding: 1rem;
+    --db-card-header-bg: #f9fafb;
+    --db-card-footer-bg: #f9fafb;
+}
+
+
+/* ============================= */
+/* MAIN CARD */
+/* ============================= */
+
+.db-card {
+    background: var(--db-card-bg);
+    border: var(--db-card-border);
+    border-radius: var(--db-card-radius);
+    box-shadow: var(--db-card-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: 100%;
+}
+
+
+/* ============================= */
+/* HEADER */
+/* ============================= */
+
+.db-card-header {
+    padding: var(--db-card-padding);
+    background: var(--db-card-header-bg);
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: start;
+}
+
+.db-card-header .db-sidebar-brand{
+    padding: 0;
+}
+
+
+/* ============================= */
+/* BODY */
+/* ============================= */
+
+.db-card-body {
+    padding: var(--db-card-padding);
+    flex: 1;
+}
+
+
+/* ============================= */
+/* FOOTER */
+/* ============================= */
+
+.db-card-footer {
+    padding: var(--db-card-padding);
+    background: var(--db-card-footer-bg);
+    border-top: 1px solid #e5e7eb;
+}
+
+/* 🧩 Utility Classes (Optional Add-Ons)
+You can combine these with .db-card. */
+/* 📏 Card Sizes */
+.db-card--sm { max-width: 300px; }
+.db-card--md { max-width: 500px; }
+.db-card--lg { max-width: 800px; }
+.db-card--full { width: 100%; }
+🎨 Card Variants
+.db-card--primary {
+    border: 1px solid #2563eb;
+}
+
+.db-card--success {
+    border: 1px solid #16a34a;
+}
+
+.db-card--danger {
+    border: 1px solid #dc2626;
+}
+🧊 No Shadow Variant
+.db-card--flat {
+    box-shadow: none;
+}
+🔁 Hover Effect
+.db-card--hover:hover {
+    transform: translateY(-4px);
+    transition: 0.2s ease;
+}
+📦 Grid Layout for Multiple Cards
+.db-cards {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}

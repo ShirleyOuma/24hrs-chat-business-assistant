@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -137,14 +137,21 @@ class RoleRepository:
     # ---------------------
     # LIST PERMISSIONS FOR A ROLE
     # ---------------------
-    async def list_permissions(self, role_id: uuid.UUID) -> list[Permission]:
+    async def list_permissions(
+        self, 
+        role_id: uuid.UUID,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> list[Permission]:
         try:
-            stmt = select(Role).where(Role.id == role_id)
-            result = await self.db.execute(stmt)
-            role = result.unique().scalar_one_or_none()
-            if not role:
-                return []
-            return role.permissions
+            res = await paginate(
+                session=self.db,
+                model=Role,
+                filters=[Role.id == role_id],
+                page=page,
+                page_size=page_size,
+            )
+            return res
         except SQLAlchemyError as e:
             raise RuntimeError(f"Database error: {str(e)}")
 
@@ -170,11 +177,17 @@ class PermissionRepository:
     # ---------------------
     # GET ALL ROLES
     # ---------------------
-    async def get_all(self) -> list[Role]:
+    async def get_all(self, page: Optional[int] = 1, page_size: Optional[int] = 20,) -> list[Role]:
         try:
-            stmt = select(Role)
-            result = await self.db.execute(stmt)
-            return result.unique().scalars().all()
+            res = await paginate(
+                session=self.db,
+                model=Role,
+                page=page,
+                page_size=page_size,
+            )
+            
+            return res
+
         except SQLAlchemyError as e:
             raise RuntimeError(f"Database error: {str(e)}")
 
@@ -183,9 +196,14 @@ class PermissionRepository:
     # -------------------------
     async def get_all(self) -> list[Permission]:
         try:
-            stmt = select(Permission)
-            result = await self.db.execute(stmt)
-            return result.scalars().all()
+            
+            return await paginate(
+                session=self.db,
+                model=Permission,
+                page=page,
+                page_size=page_size,
+            )
+            
         except SQLAlchemyError as e:
             raise RuntimeError(f"Database error: {str(e)}")
 

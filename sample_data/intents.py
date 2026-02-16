@@ -1,293 +1,129 @@
+SYSTEM_INTENTS = [
+                      {
+                        "tag": "greeting",
+                        "purpose": "Welcome the user and initiate conversation context.",
+                        "tone_control": "Resolved by ToneEngine",
+                        "slots": [
+                          {"name": "user_name", "type": "string", "required": False, "description": "User's name for personalization."},
+                          {"name": "language", "type": "enum", "values": ["en", "es", "fr", "de", "sw", "zh"], "required": False, "description": "Preferred language."},
+                          {"name": "time_of_day", "type": "enum", "values": ["morning", "afternoon", "evening", "night"], "required": False, "description": "Contextual greeting based on time."}
+                        ],
+                        "conditional_steps": "Optional handoff prompt if user requests human agent or fallback occurs.",
+                        "enterprise_notes": "Entry point for conversation. Locks tone for brand consistency. Supports multilingual greetings."
+                      },
+                      {
+                        "tag": "salutation",
+                        "purpose": "Lightweight or casual greeting variant.",
+                        "tone_control": "Uses session tone",
+                        "slots": [],
+                        "conditional_steps": "Triggered after greeting or in informal contexts.",
+                        "enterprise_notes": "Quick UX alternative. Reuses session tone."
+                      },
+                      {
+                        "tag": "language_selection",
+                        "purpose": "Set or update user preferred language.",
+                        "tone_control": "Neutral",
+                        "slots": [
+                          {"name": "language", "type": "enum", "values": ["en", "es", "fr", "de", "sw", "zh"], "required": True, "description": "User-selected language."}
+                        ],
+                        "conditional_steps": "May prompt user to confirm selection before tone enforcement.",
+                        "enterprise_notes": "Supports multilingual deployment. Integrates with ToneEngine for tone adaptation."
+                      },
+                      {
+                        "tag": "tone_resolution",
+                        "purpose": "Resolve and lock conversation tone.",
+                        "tone_control": "Primary owner",
+                        "slots": [
+                          {"name": "explicit_tone", "type": "enum", "values": ["formal", "informal", "friendly", "empathetic"], "required": False, "description": "User-selected tone."},
+                          {"name": "inferred_tone", "type": "enum", "values": ["formal", "informal", "friendly", "empathetic"], "required": False, "description": "System-inferred tone."}
+                        ],
+                        "conditional_steps": "One-time execution to lock session tone.",
+                        "enterprise_notes": "Overrides user input if business policy dictates tone. Ensures brand consistency."
+                      },
+                      {
+                        "tag": "confirmation_response",
+                        "purpose": "Yes / No / Other responses for workflows and approvals.",
+                        "tone_control": "Inherits session tone",
+                        "slots": [
+                          {"name": "confirmation", "type": "enum", "values": ["yes", "no", "other"], "required": True, "description": "User confirmation response."}
+                        ],
+                        "conditional_steps": "Conditional routing for workflows, approvals, or iterative multi-step forms.",
+                        "enterprise_notes": "Supports decision branching and approval flows. Triggers follow-ups if negative or unclear."
+                      },
+                      {
+                        "tag": "repeat_previous",
+                        "purpose": "Go back one step in a multi-step workflow.",
+                        "tone_control": "Inherits session tone",
+                        "slots": [],
+                        "conditional_steps": "Step-based iteration. Returns to previous slot or workflow stage.",
+                        "enterprise_notes": "Enables user to correct previous input. Useful in multi-step forms."
+                      },
+                      {
+                        "tag": "skip_step",
+                        "purpose": "Skip optional step in multi-step workflows.",
+                        "tone_control": "Inherits session tone",
+                        "slots": [],
+                        "conditional_steps": "Step-based. Marks optional slot as skipped.",
+                        "enterprise_notes": "Improves UX. Ensures workflow continues without blocking user."
+                      },
+                      {
+                        "tag": "help",
+                        "purpose": "Explain system features or provide assistance.",
+                        "tone_control": "Supportive",
+                        "slots": [
+                          {"name": "topic", "type": "string", "required": False, "description": "Topic or area for help request."}
+                        ],
+                        "conditional_steps": "Optional follow-ups based on context or topic.",
+                        "enterprise_notes": "Context-aware help. Can provide guidance for workflows, slots, or system usage."
+                      },
+                      {
+                        "tag": "fallback",
+                        "purpose": "Handle unrecognized or unknown inputs.",
+                        "tone_control": "Neutral",
+                        "slots": [],
+                        "conditional_steps": "Retry user input or escalate to human handoff.",
+                        "enterprise_notes": "Safe default intent. Ensures conversation never breaks."
+                      },
+                      {
+                        "tag": "human_handoff",
+                        "purpose": "Escalate conversation to a human agent.",
+                        "tone_control": "Empathetic / Formal",
+                        "slots": [
+                          {"name": "urgency", "type": "enum", "values": ["low", "medium", "high"], "required": False, "description": "Escalation priority."},
+                          {"name": "topic", "type": "string", "required": False, "description": "Subject of the escalation."},
+                          {"name": "contact", "type": "string", "required": False, "description": "User contact info if required by agent."}
+                        ],
+                        "conditional_steps": "Triggered on fallback, low confidence, or critical intent detection.",
+                        "enterprise_notes": "SLA-aware escalation. Creates tickets, sends notifications, and logs analytics."
+                      },
+                      {
+                        "tag": "satisfaction_check",
+                        "purpose": "Confirm user satisfaction post-service or workflow.",
+                        "tone_control": "Dynamic override allowed",
+                        "slots": [
+                          {"name": "satisfaction", "type": "enum", "values": ["satisfied", "unsatisfied"], "required": True, "description": "User satisfaction status."},
+                          {"name": "reason", "type": "string", "required": False, "description": "Reason for dissatisfaction."},
+                          {"name": "next_action", "type": "enum", "values": ["survey", "service_followup", "human_handoff", "goodbye"], "required": False, "description": "Next action based on satisfaction."}
+                        ],
+                        "conditional_steps": "Iterative loop until resolution. May trigger survey, service follow-up, or handoff.",
+                        "enterprise_notes": "Ensures quality control and compliance. Integral to enterprise feedback mechanisms."
+                      },
+                      {
+                        "tag": "goodbye",
+                        "purpose": "End conversation politely and brand-safe.",
+                        "tone_control": "Inherits session tone",
+                        "slots": [],
+                        "conditional_steps": "Final message, may trigger follow-up survey or closing analytics.",
+                        "enterprise_notes": "Closes conversation cleanly. Ensures consistent tone and branding."
+                      }
+                    ]
 
-INTENTS = [
-    {
-      "tag": "greeting",
-      "domain": "system",
-      "patterns": [
-        "hi",
-        "hello",
-        "hey",
-        "good morning",
-        "good afternoon",
-        "good evening",
-        "hola",
-        "bonjour",
-        "habari",
-        "hey there",
-        "what's up"
-      ],
-      "response_type": "llm",
-      "prompt_template": "dynamic_welcome",
-      "requires_rag": False,
-      "requires_confirmation": True,
-      "confirmation": {
-        "action": "human_handoff",
-        "question": "Would you like me to connect you to a human agent?"
-      },
-      "slots": [
-        {
-          "name": "default",
-          "type": "string",
-          "required": False,
-          "question": "How may i help you today ?  "
-        },
-        {
-          "name": "time_of_day",
-          "type": "enum",
-          "values": ["morning", "afternoon", "evening", "night"],
-          "required": False,
-          "question": "How may i help you at this time ? "
-        },
-        {
-          "name": "language",
-          "type": "string",
-          "required": False
-        },
-        {
-          "name": "user_name",
-          "type": "string",
-          "required": False,
-          "question": "and how may i help you today ? "
-        },
-        {
-          "name": "politeness",
-          "type": "enum",
-          "values": ["casual", "formal"],
-          "required": False
-        }
-      ]
-    },
-    
-    {
-      "tag": "goodbye",
-      "domain": "system",
-      "patterns": ["bye", "goodbye", "see you", "thanks"],
-      "response_type": "static",
-      "response": "Thank you for contacting TechNova Solutions. Have a great day!"
-    },
-    
-    {
-      "tag": "confirmation_response",
-      "confidence": 0.25,
-      "examples": [
-        "yes",
-        "yeah",
-        "yep",
-        "sure",
-        "ok",
-        "okay",
-        "no",
-        "nope",
-        "nah",
-        "not really",
-        "cancel",
-        "maybe",
-        "later",
-        "i don't know",
-        "what do you mean"
-      ],
-      "slots": {
-        "confirmation": {
-          "type": "enum",
-          "values": ["yes", "no", "other"]
-        }
-      }
-    },
+DATA_COLLECTION_INTENTS=[]
+CONDITIONAL_AND_MULTI_STEP_INTENTS=[]
+BUSINESS_DOMAIN_INTENTS=[]
+BUSINESS_DOMAIN_INTENTS=[]
+SUPPORT_AND_TRUST_INTENTS=[]
 
-    {
-      "tag": "human_handoff",
-      "domain": "system",
-      "patterns": [
-        "I want to speak to a human",
-        "Can I talk to an agent?",
-        "Connect me with support",
-        "I need help from a person",
-        "This is too complicated, I need a human"
-      ],
-      "response_type": "direct",  
-      "requires_rag": False,
-      "prompt_template": "dynamic_handoff",
-      "slots": [
-        {
-          "name": "urgency",
-          "type": "enum",
-          "values": ["low", "medium", "high"],
-          "required": False,
-          "question": "How urgent is your request?"
-        },
-        {
-          "name": "topic",
-          "type": "string",
-          "required": False,
-          "question": "What is the topic or issue you want help with?"
-        },
-        {
-          "name": "user_name",
-          "type": "string",
-          "required": False,
-          "question": "Can I have your name to connect you with the agent?"
-        }
-      ]
-    },
-
-
-    {
-      "tag": "company_overview",
-      "domain": "business_info",
-      "patterns": ["about technova", "who are you", "company info"],
-      "response_type": "static",
-      "requires_rag": False,
-      "response": "TechNova Solutions is a technology company founded in 2015, headquartered in Nairobi, Kenya, providing innovative IT products and services across East Africa."
-    },
-
-    {
-      "tag": "business_hours",
-      "domain": "business_info",
-      "patterns": ["business hours", "when are you open", "working hours"],
-      "response_type": "static",
-      "response": "We are open Monday to Friday from 9:00 AM to 6:00 PM, Saturday 10:00 AM to 2:00 PM, and closed on Sundays."
-    },
-
-    {
-      "tag": "locations",
-      "domain": "business_info",
-      "patterns": ["where are you located", "branches", "office locations"],
-      "response_type": "static",
-      "response": "Our head office is in Nairobi, with branches in Mombasa, Kisumu, and Dar es Salaam."
-    },
-
-    {
-      "tag": "contact_information",
-      "domain": "business_info",
-      "patterns": ["contact", "email", "phone number", "reach you"],
-      "response_type": "static",
-      "response": "You can contact us via email at info@technova.co.ke or call +254 700 123456."
-    },
-
-    {
-      "tag": "leadership_team",
-      "domain": "business_info",
-      "patterns": ["management", "team", "who is the ceo"],
-      "response_type": "static",
-      "response": "TechNova Solutions is led by Paul Barasa (CEO), Jane Mwangi (CTO), and David Otieno (Head of Customer Support)."
-    },
-
-    {
-      "tag": "list_products",
-      "domain": "products",
-      "patterns": ["products", "what do you sell", "devices"],
-      "response_type": "static",
-      "response": "We offer TechNova Laptops, Tablets, and a wide range of accessories including chargers, keyboards, mice, and laptop bags."
-    },
-
-    {
-      "tag": "product_pricing",
-      "domain": "products",
-      "patterns": ["price", "cost", "how much"],
-      "response_type": "static",
-      "response": "Laptop prices range from USD 800–2000, tablets from USD 300–900, and accessories from USD 20–150."
-    },
-
-    {
-      "tag": "list_services",
-      "domain": "services",
-      "patterns": ["services", "what services do you offer"],
-      "response_type": "static",
-      "response": "We offer IT Consulting, Device Repair, and 24/7 Support & Maintenance services."
-    },
-
-    {
-      "tag": "service_booking",
-      "domain": "services",
-      "confidence": 0.45,
-      "slots": [
-        {
-          "name": "service",
-          "question": "Which service would you like?"
-        },
-        {
-          "name": "date",
-          "question": "When would you like to schedule it?"
-        },
-        {
-          "name": "contact",
-          "question": "How can we contact you?"
-        }
-      ],
-      "completion_message": "✅ Your service request has been submitted."
-    },
-    
-    {
-      "tag": "customer_support",
-      "domain": "support",
-      "patterns": ["support", "help", "technical issue"],
-      "response_type": "static",
-      "response": "Our support team is available 24/7. Email support@technova.co.ke or call +254 700 123456."
-    },
-
-    {
-      "tag": "refund_policy",
-      "domain": "support",
-      "patterns": ["refund", "return policy"],
-      "response_type": "static",
-      "response": "We offer a 30-day return or exchange policy on all products, subject to terms and conditions."
-    },
-
-    {
-      "tag": "discounts",
-      "domain": "sales",
-      "patterns": ["discounts", "offers", "promotions"],
-      "response_type": "static",
-      "response": "We offer volume discounts for businesses and special seasonal promotions."
-    },
-    
-    {
-      "tag": "certifications",
-      "domain": "trust",
-      "patterns": ["certifications", "accreditation", "partners"],
-      "response_type": "static",
-      "response": "We are ISO 9001:2015 certified and a Microsoft Certified Partner with Cisco Networking Certification."
-    },
-    
-    {
-      "tag": "why_choose_us",
-      "domain": "trust",
-      "patterns": ["why technova", "why choose you"],
-      "response_type": "static",
-      "response": "Our strengths include 24/7 support, certified technicians, fast delivery, and custom IT solutions for businesses of all sizes."
-    },
-    
-    {
-      "tag": "future_plans",
-      "domain": "future",
-      "patterns": ["future plans", "what's next", "roadmap"],
-      "response_type": "static",
-      "response": "We plan to expand to Uganda and Rwanda by 2027, launch TechNova Cloud Services by 2026, and introduce an AI-powered IT support platform."
-    },
-    
-    {
-      "tag": "technical_issue",
-      "domain": "support",
-      "requires_handoff": True,
-      "priority": "high",
-      "slots": [
-        {
-          "name": "issue_type",
-          "question": "What problem are you experiencing?"
-        },
-        {
-          "name": "device",
-          "question": "Which device are you using?"
-        },
-        {
-          "name": "contact",
-          "question": "How can we contact you?"
-        }
-      ]
-    }
-
-
-  ]
 
 
 INTENT_SLOTS = {

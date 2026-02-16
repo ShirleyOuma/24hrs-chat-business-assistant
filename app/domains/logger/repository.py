@@ -1,7 +1,8 @@
 # app/domains/audit/repository.py
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.domains.audit.models import AuditLog
+
+from .models import AuditLog
 
 
 class AuditRepository:

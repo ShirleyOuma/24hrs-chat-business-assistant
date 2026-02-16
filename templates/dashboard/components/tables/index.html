@@ -1,0 +1,165 @@
+<div class="db-table-container">
+
+    <!-- Table header -->
+    <header class="db-toolbar db-toolbar-md db-toolbar-elevated border-bottom border-md">
+
+        <div class="db-toolbar-left">
+
+            <!-- Table Bulk Input -->
+            <button class="db-icon-button btn-md btn-contained btn-light db-dropdown-toggle">
+                <i class="fa fa-circle-plus" aria-hidden="true"></i>
+            </button>
+
+            <!-- Table Bulk Input -->
+            <div id="db-tb-txt-filter-btn" class="db-form-group db-form-group-input">
+                <select id="db-txt-search-input" placeholder="Enter username" class="db-form-control md">
+                    <option value=""> option 1</option>
+                    <option value=""> option 2</option>
+                    <option value=""> option 3</option>
+                    <option value=""> option 4</option>
+                    <option value=""> option 5</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="db-toolbar-center d-none">
+
+            <!-- Table Title -->
+            <div class="db-sidebar-brand db-brand-xs">
+                <div class="db-sidebar-brand-text">
+                    table
+                </div>
+            </div>
+
+        </div>
+
+        <div class="db-toolbar-left">
+
+            <div id="db-tb-txt-filter-btn" class="db-btn btn-md btn-rounded btn-contained">
+                <span class="icon">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                </span>
+            </div>
+
+            <!-- Table Filter -->
+            <div class="db-form-group db-form-group-input">
+
+                <input type="text" id="db-tb-txt-filter-input" placeholder="filter table. . . ."
+                    class="db-form-control" />
+
+                <div id="db-tb-txt-filter-clr-btn" class="db-btn btn-md btn-rounded btn-contained">
+                    <span class="icon">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </span>
+                </div>
+
+            </div>
+
+            <!--TOOLBAR-->
+            <div class="db-dropdown">
+
+                <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+                    <i class="fa fa-ellipsis-v"></i>
+                </button>
+
+                <ul class="db-dropdown-menu db-dropdown-md db-dropdown-left db-dropdown-bottom db-dropdown-solid">
+                    <li><button class="db-dropdown-item"><i class="fa fa-file-pdf"></i> pdf</button></li>
+                    <li><button class="db-dropdown-item"><i class="fa fa-file-excel"></i> excel</button></li>
+                    <li><button class="db-dropdown-item"><i class="fa fa-print" aria-hidden="true"></i> print</button>
+                    </li>
+                </ul>
+
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Table Container -->
+    <div class="db-table-scroll">
+        <table id="db-main-table" class="db-table db-table--data-table db-table--hover-rows">
+
+            <thead class="db-tb-head">
+                <tr class="db-tb-row">
+                <tr class="db-tb-row">
+                    <th class="db-tb-cell db-tb-cell--sticky cell-link">User</th>
+                    <th class="db-tb-cell cell-link">Email</th>
+                    <th class="db-tb-cell cell-link">Role</th>
+                    <th class="db-tb-cell cell-link">Status</th>
+                    <th class="db-tb-cell cell-link">Revenue</th>
+                    <th class="db-tb-cell cell-link">Created</th>
+                    <th class="db-tb-cell">
+                        tools
+                    </th>
+                </tr>
+                </tr>
+            </thead>
+
+            <tbody class="db-tb-body">
+                <tr class="db-tb-row">
+                    <th class="db-tb-cell">
+                        <button class="db-btn btn-md btn-rounded btn-contained btn-primary">
+                            <i class="fa fa-pencil" aria-hidden="true"></i>
+                        </button>
+                        <button class="db-btn btn-md btn-rounded btn-contained btn-error">
+                            <i class="fa fa-trash" aria-hidden="true"></i>
+                        </button>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+    <!-- Table Footer  -->
+    <footer class="">
+        <div class="db-table-footer-bar db-toolbar db-toolbar-sm db-toolbar-elevated border-bottom border-md">
+
+            <!-- Table Data Info  -->
+            <div class="db-toolbar-left">
+
+                <!-- Current page -->
+                <span>
+                    <div class="db-form-group db-form-group-input">
+
+                        <input type="number" id="db-tb-txt-jump-to" placeholder="1" class="db-form-control" />
+
+                    </div>
+                </span>
+
+                of
+
+                <!-- Total pages -->
+                <div  id="db-tb-pages" class="db-pill pill-sm pill-primary">
+                    0
+                </div>
+
+            </div>
+
+            <!-- Table Pagination  -->
+            <div id="db-tb-pagination-container">
+                
+                <div  id="db-tb-curr-pg"  class="db-pill pill-sm  pill-primary">
+                    0
+                </div>
+
+                of 
+                
+                <div id="db-tb-tt-pgs" class="db-pill pill-sm  pill-primary">
+                    0
+                </div>
+
+            </div>
+
+            <!-- Table Footer Prev and next  navigation -->
+            <div class="db-toolbar-right">
+                <button id="db-tb-prv-btn" class="db-btn btn-sm btn-contained btn-light btn-md db-rounded">
+                    <i class="fa fa-long-arrow-left" aria-hidden="true"></i>
+                </button>
+                <button id="db-tb-nxt-btn" class="db-btn btn-sm btn-contained btn-light btn-md db-rounded">
+                    <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+</div>

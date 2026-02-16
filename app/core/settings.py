@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 load_dotenv(".env.dev")
@@ -86,9 +86,16 @@ class Settings(BaseSettings):
     OLLAMA_EMBED_MODEL: str = "nomic-embed-text"
     OLLAMA_URL: str = "http://127.0.0.1:11434"  # ✅ FIXED
 
+    # ---------------------------
+    # Pydantic v2 config
+    # ---------------------------
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore",  # ignore unknown env vars
+    )
 
-    class Config:
-        env_file = ".env"  # you can override values via .env
 
 # -------------------------
 # Create global settings instance

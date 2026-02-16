@@ -5,11 +5,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.analytics.services import AnalyticsManager
 from app.core.exception_handlers.main import handle_Service_exception
-from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_manager
+from app.core.websocket.managers.agent import conn_manager as conn_manager_agent
+from app.core.websocket.managers.client import conn_manager as conn_manager_client
 
 from .models import Ticket, TicketQueue, Agent
 from .repository import TicketRepository, QueueRepository, AgentRepository
 from .schemas import TicketAssign, TicketAssign, TicketCreate, TicketUpdate, TicketQueryParams, TicketQueryParams_agent
+from app.utils.helpers import api_response
+
 
 class TicketService:
     def __init__(self, db: AsyncSession):
@@ -25,7 +28,7 @@ class TicketService:
     # -------------------------
     # Assign Ticket
     # -------------------------
-    async def assign_ticket(self, params: TicketAssign ) -> TicketAssign:
+    async def assign_ticket(self, params: TicketAssign ) -> api_response:
 
         try:
             
@@ -40,14 +43,26 @@ class TicketService:
                 # raise Conflict("Ticket already assigned")
                 raise AssertionError("Ticket already assigned !")
 
-            payload = await self.ticket_repo.update_agent(
+            ticket = await self.ticket_repo.update_agent(
                     ticket_id= params.ticket_id,
                     agent_id= params.agent_id,
                     status="open"
             )
-            print(f"{payload}")
 
-            return True
+            if conn_manager_client:
+                # Notify new agent
+                await conn_manager_client.send(
+                    client_id=  params.agent_id,
+                    message={"type": "system", "text": f"Ticket {ticket.id} assigned to agent successfully"}
+                )
+
+                return api_response(
+                    data=ticket,
+                    message="Ticket Assigned successfully",
+                    status_code=201
+                )
+            else:
+                RuntimeError("sorry unable to assign ticket")
 
         except Exception as e:
             handle_Service_exception(e, "ASSIGN TICKET")
@@ -68,66 +83,30 @@ class TicketService:
                 raise AssertionError("Ticket already assigned !")
 
             ticket_updated = await self.ticket_repo.update_agent(
-                        ticket_id= params.ticket_id,
-                        agent_id= params.agent_id,
-                        status="open",
-                        priority="high"
+                    ticket_id= params.ticket_id,
+                    agent_id= params.agent_id,
+                    status="open",
+                    priority="high"
             )
 
-            # Notify old agent
-            await ws_agent_conn_manager.send(
-                agent_id=  ticket.assigned_to,
-                message={"type": "system", "text": "Ticket transferred"}
-            )
+            if conn_manager_agent:
+                # Notify old agent
+                await conn_manager_agent.send(
+                    agent_id=  ticket.assigned_to,
+                    message={"type": "system", "text": "Ticket transferred"}
+                )
 
-            # Notify new agent
-            await ws_agent_conn_manager.send(
-                agent_id=  params.agent_id,
-                message={"type": "system", "text": f"New ticket {ticket.id} assigned"}
-            )
+                # Notify new agent
+                await conn_manager_agent.send(
+                    agent_id=  params.agent_id,
+                    message={"type": "system", "text": f"New ticket {ticket.id} assigned"}
+                )
+
+            else:
+                raise RuntimeError("Error Unable To Assign Ticket !")
 
         except Exception as e:
             handle_Service_exception(e, "TRANSFER TICKET")
-
-
-    # -------------------------
-    # Transferred Ticket
-    # -------------------------
-    async def transfer_ticket(self, params: TicketAssign):
-
-        try:
-
-            ticket = await self.ticket_repo.get_by_id(ticket_id=params.ticket_id)
-
-            if not ticket:
-                raise AssertionError("ticket does not exist")
-
-            if ticket.assigned_to == params.agent_id:
-                # raise Conflict("Ticket already assigned")
-                raise AssertionError("Ticket already assigned !")
-
-            ticket_updated = await self.ticket_repo.update_agent(
-                        ticket_id= params.ticket_id,
-                        agent_id= params.agent_id,
-                        status="open",
-                        priority="high"
-            )
-
-            # Notify old agent
-            await ws_agent_conn_manager.send(
-                agent_id=  ticket.assigned_to,
-                message={"type": "system", "text": "Ticket transferred"}
-            )
-
-            # Notify new agent
-            await ws_agent_conn_manager.send(
-                agent_id=  params.agent_id,
-                message={"type": "system", "text": f"New ticket {ticket.id} assigned"}
-            )
-
-        except Exception as e:
-            handle_Service_exception(e, "TRANSFER TICKET")
-
 
     # -------------------------
     # Create Ticket
@@ -155,7 +134,11 @@ class TicketService:
                 "assigned_to": assigned_to,
             })
 
-            return ticket
+            return api_response(
+                data=ticket,
+                message="Ticket created successfully",
+                status_code=201
+            )
 
         except Exception as e:
             handle_Service_exception(e, service="CREATE TICKET")
@@ -168,9 +151,13 @@ class TicketService:
             ticket = await self.ticket_repo.update(
                 ticket_id,
                 payload.model_dump(exclude_unset=True),
-            )
+            ) 
 
-            return ticket
+            return api_response(
+                data=ticket,
+                message="Ticket Updated Successfully",
+                status_code=201
+            )
 
         except Exception as e:
             handle_Service_exception(e, "UPDATE TICKET")
@@ -191,7 +178,12 @@ class TicketService:
                 sort_order=params.sort_order,
             )
 
-            return tickets
+            return api_response(
+                data=tickets,
+                message="Ticket List Retrieved successfully",
+                # total=number(res),
+                status_code=201
+            )
 
         except Exception as e:
             handle_Service_exception(e, "LIST TICKETS")
@@ -201,14 +193,17 @@ class TicketService:
     # -------------------------
     async def get_ticket_by_id(self, tk_id: UUID) -> Ticket:
         try:
-            tickets = await self.ticket_repo.get_by_id(ticket_id=tk_id)
-
-            return tickets
+            ticket = await self.ticket_repo.get_by_id(ticket_id=tk_id)
+            
+            return api_response(
+                data=tickets,
+                message="Ticket List Retrieved successfully",
+                status_code=201
+            )
 
         except Exception as e:
             handle_Service_exception(e, "GET TICKET BY ID")
 
-    
     async def get_ticket_by_ids(self, params: TicketQueryParams_agent) -> Ticket:
         try:
 
@@ -222,9 +217,13 @@ class TicketService:
                         sort_by=params.sort_by,
                         sort_order=params.sort_order,
                     )
-
-            return tickets
-
+                    
+            return api_response(
+                data=tickets,
+                message="Ticket List Retrieved Successfully",
+                # total=number(res),
+                status_code=201
+            )
 
         except Exception as e:
             handle_Service_exception(e, "GET TICKETS BY IDS")
@@ -242,10 +241,16 @@ class TicketService:
             ticket.assigned_to = queue.auto_assign
             ticket.status = "assigned"
 
+            return ServiceResponse(
+                    data = tickets,
+                    message="ticket Assigned to Queue Successfully",
+                    status_code=201
+                ) 
+
     # -------------------------
     # Assign least-loaded agent
     # -------------------------
-    async def assign_agent(self, ticket):
+    async def assign_agent(self, ticket) -> api_response:
         agents = await self.agent_repo.get_available_agents(ticket.queue_id)
 
         if agents:
@@ -255,6 +260,11 @@ class TicketService:
             ticket.status = "assigned"
             await self.db.commit()
             return agent
+                     
+            return api_response(
+                message="Agent Assigned to Ticket Successfully",
+                status_code=201
+            )
 
         return None
 
@@ -268,26 +278,32 @@ class TicketService:
         message: str | None = None,
         assigned_to: str | None = None,
     ):
-        ticket = await self.repo.get_by_id(ticket_id)
-        if not ticket:
-            raise ValueError("Ticket not found")
+        try:
+            ticket = await self.repo.get_by_id(ticket_id)
+            if not ticket:
+                raise ValueError("Ticket not found")
 
-        ticket.status = status
-        ticket.last_message = message
+            ticket.status = status
+            ticket.last_message = message
 
-        if assigned_to:
-            ticket.assigned_to = assigned_to
+            if assigned_to:
+                ticket.assigned_to = assigned_to
 
-        await self.db.commit()
-        await self.db.refresh(ticket)
+            await self.db.commit()
+            await self.db.refresh(ticket)
 
-        # 🔔 Push WebSocket update
-        await WSManager.send(
-            ticket.client_id,
-            format_ticket_update(ticket),
-        )
+            if websocket_client:
+                # 🔔 Push WebSocket update
+                await websocket_client.send(
+                    ticket.client_id,
+                    format_ticket_update(ticket),
+            )
 
-        return ticket
+            else:
+                raise RuntimeError("No websocket client !")
+
+        except Exception as e:
+            handle_Service_exception(e, "TRANSFER TICKET")
 
     # ===========================================================================================
     # BACKGROUND SERVICES 
@@ -297,20 +313,32 @@ class TicketService:
     # Background service
     # -------------------------
     async def recover_abandoned_tickets():
-        threshold = datetime.utcnow()() - timedelta(minutes=5)
+        try:
+            threshold = datetime.utcnow()() - timedelta(minutes=5)
 
-        tickets = await repo.find(
-            status="assigned",
-            last_activity_at__lt=threshold
-        )
+            tickets = await repo.find(
+                status="assigned",
+                last_activity_at__lt=threshold
+            )
 
-        for t in tickets:
-            t.status = "open"
-            t.assigned_to = None
-            t.locked_at = None
+            for t in tickets:
+                t.status = "open"
+                t.assigned_to = None
+                t.locked_at = None
 
-            await redis.delete(f"ticket:lock:{t.id}")
-            await repo.save(t)
+                await redis.delete(f"ticket:lock:{t.id}")
+                await repo.save(t)
+              
+                return api_response(
+                    data=tickets,
+                    message="Agent Assigned to Ticket Successfully",
+                    status_code=201
+                )
+            
+
+        except Exception as e:
+            handle_Service_exception(e, "TRANSFER TICKET")
+        
 
     # -------------------------
     # SLA escalation (cron)
@@ -331,8 +359,6 @@ class TicketService:
                         service = TicketService(db)
                         await service.escalate_overdue_tickets()
         """
-        
-
         try:
             now = datetime.utcnow()
 
@@ -347,6 +373,12 @@ class TicketService:
                     ticket.priority = 1
 
             await self.db.commit()
+
+            return api_response(
+                data=tickets,
+                message="ticket Status Escalated Successfully",
+                status_code=201
+                )
 
         except Exception as e:
             handle_Service_exception(e, "ESCALATE OVERDUE TICKETS")

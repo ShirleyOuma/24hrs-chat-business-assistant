@@ -4,10 +4,6 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import DeclarativeMeta
 import math
 
-
-# -------------------------
-# Generic async paginator
-# -------------------------
 # -------------------------
 # Generic async paginator
 # -------------------------
@@ -39,9 +35,23 @@ async def paginate(
     total_result = await session.execute(count_query)
     total = total_result.scalar_one()
 
-    return items, total
+    return items, page, total, page_size
 
 
+from pydantic import BaseModel
+from typing import Generic, TypeVar, Optional
+from pydantic.generics import GenericModel
+
+T = TypeVar("T")
+
+class ApiResponse(GenericModel, Generic[T]):
+    data: Optional[Any] = None,
+    message: str = "Success",
+    error: Optional[str] = None,
+    page: Optional[int] = None,
+    page_size: Optional[int] = None,
+    total: Optional[int] = None,
+    status_code: int = 200
 
 # -------------------------
 # Standard API response helper

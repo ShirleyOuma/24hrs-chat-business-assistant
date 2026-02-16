@@ -1,0 +1,229 @@
+{% extends "base_dash.html" %}
+{% block title %}Users {% endblock %}
+
+{% block content %}
+<!-- Sidebar block: can be overridden in child templates -->
+{% include "dashboard/components/tables/index.html" %}
+{% endblock %}
+
+
+{% block scripts %}
+<!-- WEB Socket -->]
+<!--
+      
+    CONTEXT:
+    -----------
+      + Data
+      + Authorization & SECURITY
+      + Authorization
+
+    -----------  
+      + Websockets
+
+      + Ticket List:
+        - All 
+        - Priority
+        - Unassigned
+        - Paused
+
+      + Assigned Ticket List
+
+      + Chat Component
+      
+    ACTIONS:
+    -----------
+      + Table Actions
+      + Load Tickets
+      + Assigned Ticket
+      + Transfer Ticket
+      + Pause Ticket
+      + Websocket:
+        + Send Message
+          + audio
+          + Text
+          + Media
+          + FIle
+        + Receive Message
+
+  -->
+
+
+<!--   
+    ACTIONS:
+    ----------------------------------------------------------------------------------
+      + Table Actions
+    ----------------------------------------------------------------------------------
+ -->
+
+<!-- Table Logic  -->
+
+<script src="{{ url_for('assets', path='dashboard/js/components/tables.js') }}" defer></script>
+
+<script>
+
+  /** GET TABLE DATA  **/
+  const dummyData = [
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+    { user: "John Doe", email: "john@email.com", role: "Admin", status: "Active", revenue: "$2,300", created: "Jan 12" },
+    { user: "Jane Smith", email: "jane@email.com", role: "Manager", status: "Inactive", revenue: "$1,500", created: "Feb 1" },
+    { user: "Bob Lee", email: "bob@email.com", role: "User", status: "Active", revenue: "$900", created: "Mar 3" },
+    { user: "Alice Wong", email: "alice@email.com", role: "Admin", status: "Pending", revenue: "$3,400", created: "Jan 18" },
+    { user: "David Kim", email: "david@email.com", role: "User", status: "Active", revenue: "$2,000", created: "Feb 12" },
+    { user: "Eva Green", email: "eva@email.com", role: "User", status: "Active", revenue: "$4,100", created: "Mar 10" },
+  ];
+
+  document.addEventListener("DOMContentLoaded", () => {
+
+    /** -------------------------------- TABLE ELEMENTS: FILTERS -------------------------------- **/
+    const searchInput = document.getElementById("db-tb-txt-filter-input");
+    const searchBtn = document.getElementById("db-tb-txt-filter-btn");
+    const searchClrBtn = document.getElementById("db-tb-txt-filter-clr-btn");
+    const ttPgs = document.getElementById("db-tb-tt-pgs");
+    const curPgs = document.getElementById("db-tb-curr-pg");
+    const pages = document.getElementById("db-tb-pages");
+
+
+    /** -------------------------------- TABLE ELEMENTS: PAGINATION -------------------------------- **/
+    const nxtBtn = document.getElementById("db-tb-nxt-btn");
+    const prvBtn = document.getElementById("db-tb-prv-btn");
+    const pageNumTxt = document.getElementById("db-tb-txt-jump-to");
+
+    /** -------------------------------- TABLE MANAGER -------------------------------- **/
+    const tableHandler = new TableHandler(
+      document.querySelector("#db-main-table"),
+      { paginationSize: 6 }
+    );
+
+    tableHandler.populateTable(dummyData);
+    tableHandler.enableRowSelection();
+
+    /** -------------------------------- FILTER ACTIONS -------------------------------- **/
+
+    function searchInputErr() {
+      searchInput.classList.add("error");
+    }
+
+    // Live Search
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+
+        if (searchInput.classList.contains("error")) {
+          searchInput.classList.remove("error");
+        }
+
+        tableHandler.filterRows(e.target.value);
+      });
+    }
+
+    // Search Button
+    if (searchBtn) {
+      searchBtn.addEventListener("click", () => {
+
+        const value = searchInput.value.trim();
+
+        if (value) {
+          tableHandler.filterRows(value);
+        } else {
+          searchInputErr();
+        }
+
+      });
+    }
+
+    // Clear Filters
+    if (searchClrBtn) {
+      searchClrBtn.addEventListener("click", () => {
+        tableHandler.clearFilters();
+        searchInput.value = "";
+      });
+    }
+
+    /** -------------------------------- PAGINATION -------------------------------- **/
+    ttPgs.innerHTML = dummyData.length;
+    pages.innerHTML = tableHandler.getPageInfo().totalPages;
+    curPgs.innerHTML = tableHandler.getPageInfo().rowsPerPage;
+    tableHandler.updatePageInfo = (info) => {
+      ttPgs.innerHTML = ttPgs ? `${dummyData.length}` : 0;
+      curPgs.innerHTML = ttPgs ? `${info.rowsPerPage}` : 0;
+      pages.innerHTML = ttPgs ? `${info.totalPages}` : 0;
+
+      // Optionally disable/enable buttons too (redundant if _updateNavButtons handles it)
+      tableHandler.prevBtn.disabled = !info.canGoPrevious;
+      tableHandler.nextBtn.disabled = !info.canGoNext;
+
+    };
+
+    if (nxtBtn) {
+      nxtBtn.addEventListener("click", () => {
+        tableHandler.nextPage();
+      });
+    }
+
+    if (prvBtn) {
+      prvBtn.addEventListener("click", () => {
+        tableHandler.previousPage();
+      });
+    }
+
+    if (pageNumTxt) {
+      pageNumTxt.addEventListener("change", (e) => {
+        const page = parseInt(e.target.value, 10);
+
+        if (!isNaN(page)) {
+          tableHandler.jumpToPage(page);
+        }
+      });
+    }
+
+  });
+
+</script>
+
+{% endblock %}

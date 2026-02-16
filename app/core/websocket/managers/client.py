@@ -1,13 +1,14 @@
 # websocket/connection_manager.py
 import json
 import time
+from datetime import datetime, timezone
 import redis.asyncio as redis
 
 from fastapi import WebSocket, WebSocketDisconnect
-from typing import Dict, Optional
+from typing import Dict, Optional, Any
 
+from .types import SystemMessageType
 from app.db.redis_cache.client import redis_client
-
 
 redis_client: Optional[redis.Redis] = None
 
@@ -122,6 +123,41 @@ class ConnectionManager:
         except Exception as e:
             print(f"[CONN_CLIENT] receive failed: {e}")
             raise
+
+    # -------------------------------
+    # System Message Sender
+    # -------------------------------
+    async def send_system_message(
+        self,
+        client_id: str,
+        message: str,
+        message_type: SystemMessageType = SystemMessageType.INFO,
+        metadata: Optional[Dict[str, Any]] = None,
+        ):
+            """
+            Send structured system message to client.
+            """
+
+            payload = {
+                "event": "system_message",
+                "type": message_type.value,
+                "message": message,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "metadata": metadata or {},
+            }
+
+            # # Track in history
+            # self.track_event(
+            #     event_type="system_message",
+            #     details=payload
+            # )
+
+            # Send via websocket
+            await conn_manager.send(
+                client_id=client_id,
+                message=payload
+            )
+
 
     # -----------------------------
     # Broadcast to all tickets of a client

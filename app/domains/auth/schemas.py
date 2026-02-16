@@ -1,7 +1,7 @@
 
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field
-from typing import  List
+from typing import  List, Optional
 from uuid import UUID
 
 class RolePermissionAssign(BaseModel):
@@ -49,10 +49,9 @@ class RefreshTokenObj(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     expires_in: int  # seconds
-
+    refresh_token: Optional[str]
 
 class LoginResponse(BaseModel):
     user: UserResponse

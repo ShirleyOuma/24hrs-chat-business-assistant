@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block styles %}
+
+{% endblock %}
+
+
+{% block content %}
+<form form id="loginForm" class="db-login-form">
+  <div class="db-form-container db-card">
+    
+    <div class="db-card-header">
+
+      <div class="db-sidebar-brand db-brand-md">
+  
+          <button disabled id="db-sb-collapse-btn" class="db-collapse-btn db-collapse-btn-lg db-icon-button btn-md btn-link">
+              <span class="icon">
+                  <i class="fa fa-sign-in" aria-hidden="true"></i>
+              </span>
+          </button>
+  
+          <div class="">
+              Login
+          </div>
+  
+      </div>
+      
+    </div>
+
+    <div class="db-card-body">
+
+      <div class="error" id="error"></div>
+  
+        <div class="db-form-group db-form-col gap-lg">
+          <input class="db-input" type="email" id="db-lg-email" placeholder="Email" required />
+          <input class="db-input" type="password" id="db-lg-password" placeholder="Password" required />
+          <button class="db-btn db-btn-lg btnx-primary" type="submit">Login</button>
+        </div>
+
+    </div>
+
+    <div class="db-card-footer">
+      
+      <div class="error" id="error"></div>
+
+    </div>
+
+  </div>
+</form>
+{% endblock %}
+
+
+{% block component_scripts %}
+  <script src="{{ url_for('assets', path='dashboard/js/authorization/auth-login.js') }}" defer></script>
+{% endblock %}

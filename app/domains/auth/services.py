@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Request, Response, HTTPException
 from fastapi.responses import RedirectResponse
 
+from app.core.exception_handlers.main import handle_Service_exception
 from app.core.auth.jwt import verify_password, hash_refresh_token, generate_refresh_token
 
 from app.domains.sessions.services import SessionService
@@ -17,6 +18,8 @@ from app.domains.account_users.repository import UserRepository
 from app.domains.auth.models import Role, Permission, RefreshToken
 from app.domains.auth.repository import RoleRepository, RolePermissionRepository, PermissionRepository, RefreshTokenRepository
 from app.domains.auth.schemas import LoginResponse, UserResponse, SessionResponse, TokenResponse
+from app.domains.utils.services import ServiceResponse
+
 from app.core.settings import settings as app_settings
 
 class RoleService:
@@ -27,13 +30,13 @@ class RoleService:
     async def get_role(self, role_id: UUID):
         try:
             
-            stmt = select(Role).where(Role.id == role_id)
-            result = await self.db.execute(stmt)
+            role = await self.repo.get_by_id(role_id)
 
-            if not result:
-                raise ValueError("Permission not found")
-
-            return result.unique().scalar_one_or_none()
+            return ServiceResponse(
+                data = role,
+                message="rle retrieved successfully",
+                status_code=201
+                )
 
         except Exception as e:
             raise RuntimeError(f"Failed to fetch role: {str(e)}")
@@ -41,19 +44,25 @@ class RoleService:
     async def get_roles(
         self, page: int = 1, page_size: int = 20
     ) -> dict:
-        items, total = await self.repo.get_all(page, page_size)
-        return {
-            "items": items,
-            "pagination": {
-                "page": page,
-                "page_size": page_size,
-                "total": total
-            }
-        }
+        items, page, total, page_size = await self.repo.get_all(page, page_size)
+        return ServiceResponse(
+                data = items,
+                message="ticket Updated successfully",
+                page=page,
+                page_size=page_size,
+                total=total,
+                status_code= 200,
+            ) 
 
     async def create_role(self, data: dict):
         try:
-            return await self.repo.create(data)
+            role = await self.repo.create(data)
+    
+            return ServiceResponse(
+                data = role,
+                message="Role Created Successfully"
+                )
+
         except ValidationError as e:
             raise ValueError(f"Validation error: {e.errors()}")
         except Exception as e:
@@ -65,7 +74,12 @@ class RoleService:
             role = await self.repo.update(role_id, data)
             if not role:
                 raise ValueError("Role not found")
-            return role
+    
+            return ServiceResponse(
+                data = role,
+                message="Role Updated Successfully"
+                )
+
         except ValidationError as e:
             raise ValueError(f"Validation error: {e.errors()}")
         except Exception as e:
@@ -75,6 +89,12 @@ class RoleService:
     async def delete_role(self, role_id: UUID):
         try:
             deleted = await self.repo.delete(role_id)
+    
+            return ServiceResponse(
+                data = role,
+                message=f"Role {role_id} Deleted Successfully"
+                )
+
             if not deleted:
                 raise ValueError("Role not found")
             return deleted
@@ -85,15 +105,19 @@ class RoleService:
     async def list_permissions(self, role_id: UUID):
         try:
             return await self.repo.list_permissions(role_id)
+    
+            return ServiceResponse(
+                    data = role,
+                    message="rle retrieved successfully",
+                    page = page,
+                    page_size = page_size,
+                    total = total,
+                    status_code=201
+                )
+
         except Exception as e:
             raise RuntimeError(f"Failed to list permissions: {str(e)}")
 
-
-    async def list_roles_by_permission(self, permission_id: UUID):
-        try:
-            return await self.repo.list_roles_by_permission(permission_id)
-        except Exception as e:
-            raise RuntimeError(f"Failed to list roles by permission: {str(e)}")
 
 
     async def list_roles_by_permission(self, permission_id: UUID) -> list[Role]:
@@ -159,19 +183,16 @@ class PermissionService:
     ) -> dict:
         try:
 
-            items, total = await self.repo.get_all(page, page_size)
-
-            if not items:
-                raise ValueError("Permission not found")
+            items, page, total, page_size  = await self.repo.get_all(page, page_size)
             
-            return {
-                "items": items,
-                "pagination": {
-                    "page": page,
-                    "page_size": page_size,
-                    "total": total
-                }
-            }
+            return ServiceResponse(
+                    data = items,
+                    message="Permissions Retrieved Successfully",
+                    page=page,
+                    page_size=page_size,
+                    total=total,
+                    status_code= 200,
+                ) 
 
         except Exception as e:
             raise RuntimeError(f"Failed to fetch permission: {str(e)}")
@@ -233,7 +254,7 @@ class RefreshTokenService:
         try:
             return await self.repo.revoke_multiple(token_ids)
         except Exception as e:
-            raise RuntimeError(f"Failed to revoke multiple tokens: {str(e)}")
+            handle_Service_exception(e, "REVOKE TOKENS")
 
     async def delete_token(self, token_id: UUID):
         try:
@@ -242,22 +263,35 @@ class RefreshTokenService:
                 raise ValueError("Token not found")
             return deleted
         except Exception as e:
-            raise RuntimeError(f"Failed to delete token: {str(e)}")
+            handle_Service_exception(e, "DELETE TOKENS")
 
     async def delete_multiple_tokens(self, token_ids: list[UUID]):
         try:
             return await self.repo.delete_multiple(token_ids)
         except Exception as e:
-            raise RuntimeError(f"Failed to delete multiple tokens: {str(e)}")
+            handle_Service_exception(e, "DELETE TOKENS")
 
     async def list_active_tokens(self, user_id: UUID):
         try:
             return await self.repo.get_active_tokens(user_id)
         except Exception as e:
-            raise RuntimeError(f"Failed to list active tokens: {str(e)}")
+            handle_Service_exception(e, "LIST TOKENS")
 
     async def list_tokens(self, page: int = 1, page_size: int = 20):
-        return await self.repo.get_all(page, page_size)
+        try:
+
+            items, page, total, page_size  =  await self.repo.get_all(page, page_size)
+            return ServiceResponse(
+                    data = items,
+                    message="Permissions Retrieved Successfully",
+                    page=page,
+                    page_size=page_size,
+                    total=total,
+                    status_code= 200,
+                )        
+
+        except Exception as e: 
+            handle_Service_exception(e, "LOGIN")
 
 
 class AuthService:
@@ -271,7 +305,7 @@ class AuthService:
     # -------------------------------
     # Login method
     # -------------------------------
-    async def login(self, email: str, password: str, req: Request, res: Response):
+    async def login(self, email: str, password: str, req: Request, res: Response) -> ServiceResponse:
         try:
     
             # 1️⃣ Fetch user by email
@@ -290,8 +324,6 @@ class AuthService:
                 user=user,
                 req=req
             )
-
-            print(f"[SESSION] {session}")
 
             # 4️⃣ Save Token to Db
             if(session["access_token"]):
@@ -328,11 +360,9 @@ class AuthService:
 
             # TODO: CREATE LOGS
             tks = existing_cookie = req.cookies.get("access_token")
-            print(f"[ACCESS TOKEN] {tks}")
-
 
             # 6️⃣ Return standardized response
-            return LoginResponse(
+            res = LoginResponse(
                 user=UserResponse.model_validate(user),
                 session=SessionResponse.model_validate(session["data"]),
                 tokens=TokenResponse(
@@ -342,29 +372,14 @@ class AuthService:
                 ),
             )
 
-            # return api_response(
-            #     data={
-            #         "user": {
-            #             "id": str(user.id),
-            #             "email": user.email,
-            #             "user_name": user.user_name,
-            #             "role": user.role,
-            #             "last_login_at": user.last_login_at,
-            #         },
-            #         "access_token": {
-            #             "token": access_token,
-            #             "token_type": "bearer"
-            #         },
-            #         "refresh_token": {
-            #             "token": refresh_token,
-            #             "token_type": "bearer"
-            #         }
-            #     },
-            #     message="Login successful"
-            # )
+            return ServiceResponse(
+                    data = res,
+                    message="Login Success",
+                    status_code= 200,
+                ) 
 
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Login failed: {str(e)}")
+        except Exception as e: 
+            handle_Service_exception(e, "LOGIN")
 
     
     async def refresh(
@@ -401,8 +416,6 @@ class AuthService:
                 req=req
             )
 
-            print(f"[SESSION] {session}")
-
             # 4️⃣ 🔐 New access token
             if(session["access_token"]):
                 await self.tk_services.create_token(
@@ -411,7 +424,7 @@ class AuthService:
                 )
 
             # 6️⃣ Return standardized response
-            return LoginResponse(
+            res = LoginResponse(
                 user=UserResponse.model_validate(user),
                 session=SessionResponse.model_validate(session["data"]),
                 tokens=TokenResponse(
@@ -420,34 +433,45 @@ class AuthService:
                     expires_in=ACCESS_TOKEN_TTL * 60,
                 ),
             )
-        except Exception as e:
-            traceback.print_exc()
-            raise HTTPException(status_code=500, detail=f"Login failed: {str(e)}")
+            
+            return ServiceResponse(
+                    data = res,
+                    message="Login Success",
+                    status_code= 200,
+                )
+
+        except Exception as e: 
+            handle_Service_exception(e, "UPDATE TICKET")
 
 
-        async def logout(
+    async def logout(
                 self,
                 db: AsyncSession,
                 refresh_token_raw: str,
-            ):
-                token_hash = hash_refresh_token(refresh_token_raw)
+        ):
+            token_hash = hash_refresh_token(refresh_token_raw)
 
-                token = await self.repo.get_by_hash(refresh_token_raw)
-                if not token:
-                    return True  # already logged out
+            token = await self.repo.get_by_hash(refresh_token_raw)
+            if not token:
+                return True  # already logged out
 
-                token.revoked = True
+            token.revoked = True
 
-                # Optional: invalidate session
-                stmt = select(Session).where(Session.refresh_token == token_hash)
-                result = await db.execute(stmt)
-                session = result.scalar_one_or_none()
+            # Optional: invalidate session
+            stmt = select(Session).where(Session.refresh_token == token_hash)
+            result = await db.execute(stmt)
+            session = result.scalar_one_or_none()
 
-                if session:
-                    session.is_active = False
+            if session:
+                session.is_active = False
 
-                await db.commit()
-                return True
+            await db.commit()
+
+            return ServiceResponse(
+                    data = res,
+                    message="Log Out Success",
+                    status_code= 200,
+                )
 
     async def logout(
         self,
@@ -476,7 +500,11 @@ class AuthService:
         
         # TODO: CREATE LOGS
 
-        return True
+        return ServiceResponse(
+                data = res,
+                message="Log Out Success",
+                status_code= 200,
+            )
 
 
 
@@ -517,7 +545,7 @@ class AuthService:
         )
 
         # Return the payload
-        return {
+        res = {
             "user": UserResponse.model_validate(user),
             "session": SessionResponse.model_validate(session_data["data"]),
             "tokens": TokenResponse(
@@ -526,3 +554,9 @@ class AuthService:
                 expires_in=app_settings.ACCESS_TOKEN_TTL * 60,
             ),
         }
+
+        return ServiceResponse(
+                data = res,
+                message="Log Out Success",
+                status_code= 200,
+            )

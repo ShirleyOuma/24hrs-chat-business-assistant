@@ -1,0 +1,101 @@
+/* Base Dropdown */
+.db-dropdown { position: relative; display: inline-block; }
+
+.db-dropdown-menu {
+    list-style: none;
+    position: absolute;
+    min-width: 160px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.5em 0.8em;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    z-index: 1000;
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.db-dropdown-menu.top-left{
+    list-style: none;
+    bottom: 120%;
+    left:0;
+}
+
+
+.db-dropdown-menu.bottom-left{
+    list-style: none;
+    top: 120%;
+    right:0;
+}
+
+.db-dropdown.show > .db-dropdown-menu {
+    display: flex;
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Items */
+.db-dropdown-item {
+    font-size: var(--db-font-small);
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+}
+
+.db-dropdown-item:hover:not(:disabled) { background: #f3f4f6; }
+.db-dropdown-item:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Divider */
+.db-dropdown-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 4px 0;
+}
+
+/* Submenu */
+.db-dropdown-submenu { position: relative; }
+.db-dropdown-sub {
+    position: absolute;
+    top: 0;
+    left: 102%;
+    min-width: 160px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    opacity: 0;
+    transform: translateX(-45px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.db-dropdown-submenu:hover > .db-dropdown-sub {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+/* Arrow */
+.submenu-arrow { margin-left: auto; font-size: 0.8em; }
+
+/* Sizes */
+.db-dropdown-menu.db-dropdown-xs { min-width: 120px; font-size: 12px; }
+.db-dropdown-menu.db-dropdown-sm { min-width: 140px; font-size: 13px; }
+.db-dropdown-menu.db-dropdown-md { min-width: 160px; font-size: 14px; }
+.db-dropdown-menu.db-dropdown-lg { min-width: 200px; font-size: 16px; }
+

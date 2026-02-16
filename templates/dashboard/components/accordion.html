@@ -1,0 +1,181 @@
+<div class="accordion" id="myAccordion">
+
+    <div class="accordion-item">
+        <div class="accordion-header">
+
+            <!-- accordion header icon -->
+            <div class="accordion-header-container">
+
+                <!-- accordion header icon -->
+                <span class="accordion-header-container-icon">
+                    <i class="fa fa-circle" aria-hidden="true"></i>
+                </span>
+
+                <!-- accordion header title -->
+                <span class="accordion-header-container-text">all</span>
+
+                <!-- accordion header Pill counter -->
+                <span class="db-pill pill-xs pill-soft pill-primary">
+                    0
+                </span>
+
+            </div>
+
+            <!-- accordion header toggle icon -->
+            <span class="toggle-icon">▸</span>
+        </div>
+
+        <div class="accordion-body">
+            <!-- Block: TICKETS LIST -->{% set component_id = "tickets" %}
+            {% include "dashboard/components/lists/tickets.html" %}
+        </div>
+
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">
+
+            <!-- accordion header icon -->
+            <div class="accordion-header-container">
+
+                <!-- accordion header icon -->
+                <span class="accordion-header-container-icon color-secondary">
+                    <i class="fa fa-circle" aria-hidden="true"></i>
+                </span>
+
+                <!-- accordion header title -->
+                <span class="accordion-header-container-text">awaiting</span>
+
+                <!-- accordion header Pill counter -->
+                <span class="db-pill pill-xs pill-soft pill-primary">
+                    0
+                </span>
+
+            </div>
+
+            <!-- accordion header toggle icon -->
+            <span class="toggle-icon">▸</span>
+        </div>
+
+        <div class="accordion-body">
+            <!-- Block: TICKETS LIST -->
+             {% with set_id="tickets" %}
+                {% include "dashboard/components/lists/tickets.html" %}
+            {% endwith %}
+        </div>
+
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">
+
+            <!-- accordion header icon -->
+            <div class="accordion-header-container">
+
+                <!-- accordion header icon -->
+                <span class="accordion-header-container-icon color-accent">
+                    <i class="fa fa-circle" aria-hidden="true"></i>
+                </span>
+
+                <!-- accordion header title -->
+                <span class="accordion-header-container-text">unassigned</span>
+
+                <!-- accordion header Pill counter -->
+                <span class="db-pill pill-xs pill-soft pill-primary">
+                    0
+                </span>
+
+            </div>
+
+            <!-- accordion header toggle icon -->
+            <span class="toggle-icon">▸</span>
+        </div>
+
+        <div class="accordion-body">
+            <!-- Block: TICKETS LIST -->
+             {% with set_id="tickets" %}
+                {% include "dashboard/components/lists/tickets.html" %}
+            {% endwith %}
+        </div>
+
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">
+
+            <!-- accordion header icon -->
+            <div class="accordion-header-container">
+
+                <!-- accordion header icon -->
+                <span class="accordion-header-container-icon color-error">
+                    <i class="fa fa-circle" aria-hidden="true"></i>
+                </span>
+
+                <!-- accordion header title -->
+                <span class="accordion-header-container-text">paused</span>
+
+                <!-- accordion header Pill counter -->
+                <span class="db-pill pill-xs pill-soft pill-primary">
+                    0
+                </span>
+
+            </div>
+
+            <!-- accordion header toggle icon -->
+            <span class="toggle-icon">▸</span>
+        </div>
+
+        <div class="accordion-body">
+            <!-- Block: TICKETS LIST -->
+            {% include "dashboard/components/lists/tickets.html" %}
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    /**
+        * Vanilla JS Accordion
+        * Supports:
+        *  - Multiple items
+        *  - Single open item (accordion behavior)
+        *  - Icon rotation
+        *
+        * @param {string} containerSelector - ID or class of accordion container
+        * @param {boolean} singleOpen - If true, only one item can be open at a time
+    */
+    function Accordion(containerSelector, singleOpen = true) {
+        const container = document.querySelector(containerSelector);
+        if (!container) return;
+
+        const items = container.querySelectorAll(".accordion-item");
+
+        items.forEach(item => {
+            const header = item.querySelector(".accordion-header");
+
+            header.addEventListener("click", () => {
+                const isOpen = item.classList.contains("open");
+
+                if (singleOpen) {
+                    // Close all items
+                    items.forEach(i => i.classList.remove("open"));
+                }
+
+                // Toggle clicked item
+                if (!isOpen) {
+                    item.classList.add("open");
+                }
+            });
+        });
+    }
+
+    // Initialize the accordion
+    Accordion("#myAccordion", true); // true = only one open at a time
+    /**
+        @param{}
+    */
+    function populateAccordion(id, data) {}
+
+</script>

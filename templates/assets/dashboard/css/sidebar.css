@@ -1,0 +1,377 @@
+.db-sidebar-container {
+    width: 100%;
+    height: 100%;
+    background-color: var(--db-color-bg);
+    color: var(--db-color-text);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: start;
+    padding: 0 0 0  1em;
+    border-right: 1px solid #c1c1c1;
+}
+
+.db-sidebar-menu {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: start;
+    font-size: var(--db-font-h6);
+    transition: var(--transition-default);
+}
+
+.db-sidebar-menu.sidebar-footer {
+   row-gap: 1em;
+   padding-bottom: 2em;
+}
+
+.db-sidebar-menu h2 {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.db-sidebar-nav {
+    width: 100%;
+    display: flex;
+    justify-content: start;
+    flex-direction: column;
+    border-bottom: 3px solid var(--db-color-alt);
+    background-color: var(--db-color-bg);
+    color: var(--db-color-primary);
+    /* box-shadow: var(--db-text-shadow-sm); */
+    font-size: var(--db-font-h6);
+    color: var(--db-color-text);
+    padding: 0.7rem 2em;
+    /* border-radius: 4px; */
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+    text-transform: capitalize;
+    transition: all 600 ease-in-out;
+}
+
+
+.db-sidebar-nav .db-pill { font-weight: 600;}
+
+.db-sidebar-nav.active,
+.db-sidebar-nav:hover  {
+    cursor: pointer;
+    border-bottom: 3px solid var(--db-color-primary);
+    background-color: var(--db-color-bg);
+    color: var(--db-color-primary);
+    box-shadow: var(--db-text-shadow-md);
+}
+
+.db-sidebar-nav.active .db-pill,
+.db-sidebar-nav:hover  .db-pill{
+    background-color: var(--db-color-primary);
+    color: var(--db-color-bg);
+    box-shadow: var(--db-text-shadow-md);
+}
+
+
+.db-sidebar-menu .sb-nav {
+    width: 100%;
+    display: flex;
+    justify-content: start;
+    column-gap: 1em;
+    overflow: hidden;
+    transition: var(--db-sidebar-menu);
+}
+
+.db-sidebar-nav .sb-nav .sb-nav-text {
+    width: 100%;
+    font-size: var(--db-font-h5);
+    font-weight: 500;
+}
+
+.db-sidebar-menu .db-sidebar-footer-nav {
+    width: auto;
+    color: var(--db-color-text);
+    font-size: var(--db-font-h6);
+    font-weight: 500;
+    border: none;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    column-gap: 1em;
+    text-decoration: none;
+    text-transform: capitalize;
+    padding: 0.4rem 0.4em;
+    margin-bottom: 0.5em;
+    border-radius: 4px;
+    overflow: hidden;
+    transition: var(--db-sidebar-menu);
+}
+
+.db-sidebar-menu .db-sidebar-footer-nav {
+    margin-bottom: 0;
+}
+
+.db-sidebar-menu .db-sidebar-footer-nav:hover {
+    cursor: pointer;
+    border: none;
+    background-color: var(--db-color-primary);
+    color: var(--db-color-alt);
+    box-shadow: var(--db-text-shadow-md);
+}
+
+.sb-nav-dropdown-list-menu {
+    /* list-style: none; */
+    row-gap: 1em;
+    width: 100%;
+    padding: 0;
+    margin: 1em 0 0 0;
+    overflow: hidden;
+    border-radius: var(--db-radius-square);
+    background: var(--db-color-alt);
+    box-shadow: var(--db-inner-shadow-xs);
+}
+
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    column-gap: 0.5em;
+    border: none;
+    /* border-radius: var(--db-radius-rounded); */
+    padding: 1em 0.5em;
+    margin-bottom: 0.5em;
+    transition: var(--db-sidebar-menu);
+}
+
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item:hover {
+    cursor: pointer;
+    color: var(--db-color-bg);
+    background: var(--db-color-primary);
+    box-shadow: var(--db-inner-shadow-sm);
+}
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item:last-child { margin-bottom: 0};
+
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item .active {
+    cursor: pointer;
+    color: var(--db-color-alt);
+    background: var(--db-color-primary);
+    box-shadow: var(--db-inner-shadow-sm);
+}
+
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item .sb-list-icon {}
+
+.sb-nav-dropdown-list-menu .sb-nav-dropdown-list-item .sb-list-text {
+    font-size: var(--db-font-small);
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.sb-nav-counter {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    font-size: var(--db-font-small);
+    text-transform: capitalize;
+    font-weight: 600;
+    padding: 0.1em 0.4em;
+    border: var(--db-color-text);
+    border-radius: var(--db-radius-round);
+    color: var(--db-color-bg);
+    background: var(--db-color-alt);
+}
+
+.sb-nav-counter-primary {
+    color: var(--db-color-primary);
+}
+
+.sb-nav-counter-error {
+    color: var(--db-color-error);
+}
+
+.sb-nav-counter-primary {
+    color: var(--db-color-success);
+}
+
+.sb-nav-counter-primary {
+    color: var(--db-color-warning);
+}
+
+.db-sidebar-nav:hover .sb-nav-counter {
+    background-color: var(--db-color-primary);
+    color: var(--db-color-bg);
+} 
+
+/* SideBar Collapse
+-------------------------------
+=============================== */
+.db-sidebar-nav.collapse {
+    row-gap: 0em;
+}
+
+/* SideBar Fixed
+-------------------------------
+=============================== */
+.db-sidebar-fixed {
+    position: fixed;
+    top: 0;
+    left: 0; /* adjust per variant */
+    height: 100vh;
+    max-width: 320px;
+    min-width: 290px;
+    will-change: transform;
+    transition: transform 0.35s ease;
+}
+/* For right sidebar: */
+
+.db-sidebar-fixed.right {
+    right: 0;
+    left: auto;
+}
+
+/* For top: */
+.db-sidebar-fixed.top {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+}
+/* For bottom: */
+.db-sidebar-fixed.bottom {
+    bottom: 0;
+    top: auto;
+    width: 100%;
+}
+
+.db-sidebar-fixed.open-left {
+    /* animation: var(--anim-sidebar-left-in); */
+    transform: translateX(0%);
+}
+
+.db-sidebar-fixed.close-left {
+    /* animation: var(--anim-sidebar-left-out); */
+    transform: translateX(-100%);
+}
+
+/* ============================
+   SIDEBAR BRAND BASE
+============================ */
+.db-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem 0;
+    transition: all 0.3s ease-in-out;
+}
+
+.db-sidebar-brand.sm {
+    padding:0.4em 0;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Logo */
+.db-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* background: var(--db-color-primary); */
+    color: var(--db-color-text);
+    font-weight: 700;
+    border-radius: var(--db-radius-rounded);
+    transition: all 0.3s ease-in-out;
+}
+
+/* Brand Text */
+.db-sidebar-brand-text {
+    width: 100%;
+    text-transform: capitalize;
+    font-family: var(--db-font-title);
+    font-weight: 600;
+    font-size: var(--db-font-h5);
+    color: var(--db-color-text);
+    white-space: nowrap;
+    transition: all 0.3s ease-in-out;
+}
+.db-sidebar-brand.sm .db-sidebar-brand-text {
+    text-transform: capitalize;
+    font-size: var(--db-font-h6);
+}
+
+/* ============================
+   SIZE VARIANTS
+============================ */
+
+/* XL */
+.db-brand-xl .db-logo {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+}
+
+.db-brand-xl .db-sidebar-brand-text {
+    font-size: 1.5rem;
+}
+
+/* LG */
+.db-brand-lg .db-logo {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem;
+}
+
+.db-brand-lg .db-sidebar-brand-text {
+    font-size: 1.25rem;
+}
+
+/* MD */
+.db-brand-md .db-logo {
+    width: 45px;
+    height: 45px;
+    font-size: 1.1rem;
+}
+
+.db-brand-md .db-sidebar-brand-text {
+    font-size: 1.1rem;
+}
+
+/* SM */
+.db-brand-sm .db-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+}
+
+.db-brand-sm .db-sidebar-brand-text {
+    font-size: 1rem;
+}
+
+/* XS */
+.db-brand-xs .db-logo {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+}
+
+.db-brand-xs .db-sidebar-brand-text {
+    font-size: 0.9rem;
+}
+
+/* ============================
+   RESPONSIVE BEHAVIOR
+   Hide text on md, sm, xs
+============================ */
+
+/* MD and below (≤900px) */
+@media (max-width: 900px) {
+    .db-sidebar-brand-text {
+        opacity: 0;
+        width: 0;
+        overflow: hidden;
+        margin: 0;
+    }
+
+    .db-sidebar-brand {
+        justify-content: center;
+    }
+}
+
+.db-sidebar-brand-text {
+    transition: opacity 0.3s ease, width 0.3s ease;
+}

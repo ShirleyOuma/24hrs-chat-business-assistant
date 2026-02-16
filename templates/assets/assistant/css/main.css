@@ -1,0 +1,352 @@
+/* ============================
+   GLOBAL VARIABLES
+   ============================ */
+:root {
+    /* --------------------
+       Colors
+    -------------------- */
+    --db-color-primary: #0076B2;
+    --db-color-secondary: #9c27b0;
+    --db-color-error: #CA0A0A;
+    --db-color-warning: #FF750C;
+    --db-color-success: #00B667;
+    --db-color-info: #2196f3;
+    --db-color-alt: #e0e0e0;
+    --db-color-accent: #ff4081;
+    --db-color-text: #3B4256;
+    --db-color-text-alt: #6b6b6d;
+    --db-color-bg: #fff;
+    --db-color-bg-alt: #3B4256;
+/* db-main-container */
+
+    /* --------------------
+       Shadows
+    -------------------- */
+    --db-box-shadow-xl: 0 20px 40px rgba(0,0,0,0.3);
+    --db-box-shadow-lg: 0 15px 30px rgba(0,0,0,0.25);
+    --db-box-shadow-md: 0 10px 20px rgba(0,0,0,0.2);
+    --db-box-shadow-sm: 0 5px 10px rgba(0,0,0,0.15);
+    --db-box-shadow-xs: 0 2px 5px rgba(0,0,0,0.1);
+
+    --db-inner-shadow-xl: inset 0 20px 40px rgba(0,0,0,0.3);
+    --db-inner-shadow-lg: inset 0 15px 30px rgba(0,0,0,0.25);
+    --db-inner-shadow-md: inset 0 10px 20px rgba(0,0,0,0.2);
+    --db-inner-shadow-sm: inset 0 5px 10px rgba(0,0,0,0.15);
+    --db-inner-shadow-xs: inset 0 2px 5px rgba(0,0,0,0.1);
+
+    --db-text-shadow-xl: 2px 2px 4px rgba(0,0,0,0.4);
+    --db-text-shadow-lg: 1.5px 1.5px 3px rgba(0,0,0,0.35);
+    --db-text-shadow-md: 1px 1px 2px rgba(0,0,0,0.3);
+    --db-text-shadow-sm: 0.5px 0.5px 1px rgba(0,0,0,0.25);
+    --db-text-shadow-xs: 0.25px 0.25px 0.5px rgba(0,0,0,0.2);
+
+    /* --------------------
+       Border Sizes
+    -------------------- */
+    --db-border-xl: 4px solid var(--db-color-primary);
+    --db-border-lg: 3px solid var(--db-color-primary);
+    --db-border-md: 2px solid var(--db-color-primary);
+    --db-border-sm: 1px solid var(--db-color-primary);
+    --db-border-xs: 0.5px solid var(--db-color-primary);
+
+    /* --------------------
+       Border Radius
+    -------------------- */
+    --db-radius-none: 0;
+    --db-radius-square: 4px;
+    --db-radius-rounded: 8px;
+    --db-radius-round: 50%;
+
+    /* --------------------
+       Font Families
+    -------------------- */
+    --db-font-family: 'Roboto', Arial, Helvetica, sans-serif;
+    --db-font-title: 'Roboto', Arial, Helvetica, sans-serif;
+    --db-font-subtitle: 'Roboto', Arial, Helvetica, sans-serif;
+    --db-font-paragraph: 'Roboto', Arial, Helvetica, sans-serif;
+    --db-font-quote: 'Roboto', Georgia, serif;
+
+    /* --------------------
+       Font Sizes
+    -------------------- */
+    --db-font-h1: 2.5rem;
+    --db-font-h2: 2rem;
+    --db-font-h3: 1.75rem;
+    --db-font-h4: 1.5rem;
+    --db-font-h5: 0.9rem;
+    --db-font-h6: 0.8rem;
+    --db-font-small: 0.65rem;
+    --db-font-tiny: 0.4rem;
+    --db-font-p: 0.75rem;
+    --db-font-quote: 1.125rem;
+
+    /* --------------------
+       Transitions / Easing
+    -------------------- */
+    --db-transition-global: all 0.3s ease-in-out;
+    --db-transition-buttons: all 600s ease;
+    --db-transition-stepper: all 0.25s ease;
+    --db-transition-links: all 0.2s ease;
+    --db-sidebar-menu: all 0.4s ease-in-out;
+    --db-transition-transform: transform 0.3s ease;
+
+    /* ✅ Toolbar Variables
+   Add to your root: */
+   /* ---------------------------
+      Toolbar Variables
+   --------------------------- */
+      --toolbar-bg: var(--db-color-bg);
+      --toolbar-border: #e5e7eb;
+      --toolbar-text: var(--db-color-text);
+
+      --toolbar-padding-sm: 0 12px;
+      --toolbar-padding-md: 10px 16px;
+      --toolbar-padding-lg: 16px 24px;
+
+      --toolbar-gap-sm: 8px;
+      --toolbar-gap-md: 12px;
+      --toolbar-gap-lg: 20px;
+
+      --toolbar-height-sm: 40px;
+      --toolbar-height-md: 56px;
+      --toolbar-height-lg: 72px;
+
+      --toolbar-transition: all 0.3s ease;
+
+      /* ---------------------------
+         Global Variables
+      --------------------------- */
+         /* Colors */
+         --btn-primary: var(--db-color-primary);
+         --btn-error: var(--db-color-error);
+         --btn-info: var(--db-color-info);
+         --btn-alt: var(--db-color-alt);
+         --btn-accent: var(--btn-accent);
+         --btn-success: var(--btn-success);
+         --btn-default: var(--db-color-bg);
+
+         /* Font */
+         --btn-font-family: 'Roboto', sans-serif;
+
+         /* Border radius */
+         --btn-rounded: 8px;
+         --btn-round: 50px;
+         --btn-square: 0;
+
+         /* Transition */
+         --btn-transition: all 0.3s ease;
+
+
+         /* ✅ 1️⃣ Global Variables (Add to :root) */
+         /* ---------------------------
+            Title Variables
+         --------------------------- */
+
+            /* Font Families */
+            --title-font-primary: 'Roboto', sans-serif;
+            --title-font-secondary: 'Poppins', sans-serif;
+            --title-font-mono: 'Courier New', monospace;
+            --title-font-display: 'Georgia', serif;
+
+            /* Colors */
+            --title-primary: #2563eb;
+            --title-secondary: #6b7280;
+            --title-alt: #111827;
+            --title-error: #dc2626;
+            --title-success: #16a34a;
+            --title-warning: #f59e0b;
+
+            /* Sizes */
+            --title-xl: 40px;
+            --title-lg: 32px;
+            --title-md: 24px;
+            --title-sm: 18px;
+            --title-xs: 14px;
+
+            /* Transition */
+            --title-transition: all 0.3s ease;
+
+}
+
+/* ============================
+   GOOGLE FONTS
+   ============================ */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+/* ============================
+   UNIVERSAL ELEMENT STYLES
+   ============================ */
+body {
+    font-family: var(--db-font-family);
+    color: var(--db-color-text);
+    background-color: var(--db-color-bg);
+    /* overflow: hidden; */
+    margin: 0;
+    padding: 0;
+    height: 90vh;
+}
+
+/* Headings */
+h1 { font-size: var(--db-font-h1); font-family: var(--db-font-title); }
+h2 { font-size: var(--db-font-h2); font-family: var(--db-font-title); }
+h3 { font-size: var(--db-font-h3); font-family: var(--db-font-title); }
+h4 { font-size: var(--db-font-h4); font-family: var(--db-font-title); }
+h5 { font-size: var(--db-font-h5); font-family: var(--db-font-subtitle); }
+h6 { font-size: var(--db-font-h6); font-family: var(--db-font-subtitle); }
+
+/* Paragraph & Quote */
+p { font-size: var(--db-font-p); font-family: var(--db-font-paragraph); }
+blockquote { font-size: var(--db-font-quote); font-family: var(--db-font-quote); }
+
+/* ============================
+   BUTTONS
+   ============================ */
+.db-btn {
+    font-family: var(--db-font-family);
+    border-radius: var(--db-radius-rounded);
+    border: none;
+    cursor: pointer;
+    transition: var(--db-transition-buttons);
+}
+
+.db-btn-xl { padding: 1rem 2rem; font-size: 1.25rem; }
+.db-btn-lg { padding: 0.875rem 1.75rem; font-size: 1.125rem; }
+.db-btn-md { padding: 0.75rem 1.5rem; font-size: 1rem; }
+.db-btn-sm { padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+.db-btn-xs { padding: 0.5rem 1rem; font-size: 0.75rem; }
+
+/* Icon Buttons */
+.db-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--db-radius-round);
+    cursor: pointer;
+    transition: var(--db-transition-buttons);
+}
+.db-icon-btn-xl { width: 60px; height: 60px; }
+.db-icon-btn-lg { width: 50px; height: 50px; }
+.db-icon-btn-md { width: 40px; height: 40px; }
+.db-icon-btn-sm { width: 30px; height: 30px; }
+.db-icon-btn-xs { width: 25px; height: 25px; }
+
+/* ============================
+   TRANSFORMATIONS
+   ============================ */
+.db-transform-rotate { transition: var(--db-transition-transform); transform: rotate(10deg); }
+.db-transform-translate-x { transition: var(--db-transition-transform); transform: translateX(20px); }
+.db-transform-translate-y { transition: var(--db-transition-transform); transform: translateY(20px); }
+.db-transform-zoom-in { transition: var(--db-transition-transform); transform: scale(1.1); }
+.db-transform-zoom-out { transition: var(--db-transition-transform); transform: scale(0.9); }
+
+/* ============================
+   GRID / APP LAYOUT
+   ============================ */
+.db-app-container {
+    display: grid;
+    grid-template-columns: 250px 1fr; /* sidebar + main content */
+    min-height: 100vh;
+    gap: 1rem;
+}
+
+.db-main-content {
+    padding: 1rem;
+}
+
+/* ============================
+   RESPONSIVE BREAKPOINTS
+   ============================ */
+@media (max-width: 1200px) {
+    .db-app-container { grid-template-columns: 220px 1fr; }
+}
+
+@media (max-width: 900px) {
+    .db-app-container { grid-template-columns: 200px 1fr; }
+}
+
+@media (max-width: 700px) {
+    .db-app-container { grid-template-columns: 180px 1fr; }
+}
+
+@media (max-width: 500px) {
+    .db-app-container { grid-template-columns: 1fr; } /* sidebar can collapse */
+}
+
+/* ============================
+   ADDITIONAL UTILITIES
+   ============================ */
+.db-shadow-xl { box-shadow: var(--db-box-shadow-xl); }
+.db-shadow-lg { box-shadow: var(--db-box-shadow-lg); }
+.db-shadow-md { box-shadow: var(--db-box-shadow-md); }
+.db-shadow-sm { box-shadow: var(--db-box-shadow-sm); }
+.db-shadow-xs { box-shadow: var(--db-box-shadow-xs); }
+
+.db-inner-shadow-xl { box-shadow: var(--db-inner-shadow-xl); }
+.db-inner-shadow-lg { box-shadow: var(--db-inner-shadow-lg); }
+.db-inner-shadow-md { box-shadow: var(--db-inner-shadow-md); }
+.db-inner-shadow-sm { box-shadow: var(--db-inner-shadow-sm); }
+.db-inner-shadow-xs { box-shadow: var(--db-inner-shadow-xs); }
+
+.db-border-xl { border: var(--db-border-xl); }
+.db-border-lg { border: var(--db-border-lg); }
+.db-border-md { border: var(--db-border-md); }
+.db-border-sm { border: var(--db-border-sm); }
+.db-border-xs { border: var(--db-border-xs); }
+
+.db-radius-none { border-radius: var(--db-radius-none); }
+.db-radius-square { border-radius: var(--db-radius-square); }
+.db-radius-rounded { border-radius: var(--db-radius-rounded); }
+.db-radius-round { border-radius: var(--db-radius-round); }
+
+/* Text Shadows */
+.db-text-shadow-xl { text-shadow: var(--db-text-shadow-xl); }
+.db-text-shadow-lg { text-shadow: var(--db-text-shadow-lg); }
+.db-text-shadow-md { text-shadow: var(--db-text-shadow-md); }
+.db-text-shadow-sm { text-shadow: var(--db-text-shadow-sm); }
+.db-text-shadow-xs { text-shadow: var(--db-text-shadow-xs); }
+
+/* Links */
+a { text-decoration: none; color: var(--db-color-primary); transition: var(--db-transition-links); }
+a:hover { color: var(--db-color-accent); }
+
+/* ============================
+   COMPONENTS: Sidebar Example
+   ============================ */
+.db-sidebar {
+    width: 100%;
+    background: var(--db-color-alt);
+    padding: 1rem;
+    box-shadow: var(--db-box-shadow-md);
+}
+
+.db-sidebar a {
+    display: block;
+    margin: 0.5rem 0;
+    color: var(--db-color-text);
+    font-weight: 500;
+}
+
+/* ============================
+   RESPONSIVE FONTS
+   ============================ */
+@media (max-width: 1200px) { h1{ font-size:2.2rem;} h2{ font-size:1.9rem;} }
+@media (max-width: 900px)  { h1{ font-size:2rem;} h2{ font-size:1.7rem;} }
+@media (max-width: 700px)  { h1{ font-size:1.8rem;} h2{ font-size:1.5rem;} }
+@media (max-width: 500px)  { h1{ font-size:1.6rem;} h2{ font-size:1.3rem;} }
+@media (max-width: 320px)  { h1{ font-size:1.4rem;} h2{ font-size:1.2rem;} }
+
+
+/* ============================
+   COLLAPSE
+   ============================ */
+.db-collapse {
+    height: 0;
+    overflow: hidden;
+    transition: max-height 5s ease, padding 0.3s ease;
+}
+
+/* Active state */
+ .db-collapse.active {
+    height: auto;
+}
+

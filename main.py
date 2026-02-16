@@ -7,22 +7,35 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+# ---------------------------------------------------
+# DATABASE
+# (# Async SQLAlchemy engine)
+# ---------------------------------------------------
 from app.db.base import Base
-from app.db.sessions import engine  # Async SQLAlchemy engine
+from app.db.sessions import engine  
 
-from app.api.v1.endpoints.users import router as router_users
-from app.api.v1.endpoints.acount import  router as router_ac
-from app.api.v1.endpoints.tokens import router as router_tkn
-from app.api.v1.endpoints.permissions import router as router_pms
-from app.api.v1.endpoints.roles import router as router_rls
-from app.api.v1.templates.main import router as router_tmp
-from app.api.v1.endpoints.auth import router as router_auth
-from app.api.v1.endpoints.tickets import router as router_tks
+# ---------------------------------------------------
+# ENDPOINTS
+# (# Async SQLAlchemy engine)
+# ---------------------------------------------------
+# Public
+from app.api.v1.endpoints.templates.main import router as router_tmp
+# Private / Dashboard
+from app.api.v1.endpoints.dashboard.users import router as router_users
+from app.api.v1.endpoints.dashboard.acount import  router as router_ac
+from app.api.v1.endpoints.dashboard.tokens import router as router_tkn
+from app.api.v1.endpoints.dashboard.roles import router as router_rls
+from app.api.v1.endpoints.dashboard.auth import router as router_auth
+from app.api.v1.endpoints.dashboard.tickets import router as router_tks
+from app.api.v1.endpoints.dashboard.permissions import router as router_pms
+# Websockets 
 from app.api.v1.websockets.agent import router as  ws_agent_router
 from app.api.v1.websockets.client import router as  ws_client_router   
-# from app.api.v1.endpoints import chat
-# from app.api.v1.websockets import agent, client
 
+# ---------------------------------------------------
+# MIDDLEWARE
+# (# Endpoints Auth)
+# ---------------------------------------------------
 from app.core.middleware.auth import AuthMiddleware
 
 # -----------------------------

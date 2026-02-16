@@ -1,6 +1,4 @@
-from app.domains.bot_engine.knowledge.intents.main import get_slots
 
-INTENT_SLOTS = get_slots()
 
 # Slot extraction (simple rule-based for now)
 def extract_slots(user_text: str) -> dict:
@@ -22,5 +20,7 @@ def validate_slots(intent: str, slots: dict) -> list[str]:
     """
     Returns a list of missing required slots for the intent.
     """
+    from app.domains.bot_engine import get_slots
+    INTENT_SLOTS = get_slots()
     required = INTENT_SLOTS.get(intent, [])
     return [slot for slot in required if slot not in slots]

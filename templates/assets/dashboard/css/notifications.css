@@ -1,0 +1,137 @@
+/* Notification Trigger */
+.db-dropdown-notifications {
+    position: relative;
+}
+
+.db-notification-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--btn-error);
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 20px;
+}
+
+/* 🔹 Notification Menu Card */
+.db-notification-menu {
+    width: 360px;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+/* 🔹 Header & Footer */
+.db-notification-header,
+.db-notification-footer {
+    padding: 12px 16px;
+    background: #f9fafb;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.db-notification-footer {
+    border-top: 1px solid #e5e7eb;
+    justify-content: center;
+}
+
+.db-mark-all {
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: var(--btn-primary);
+    cursor: pointer;
+}
+
+/* 🔹 Notification List */
+.db-notification-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* 🔹 Ticket Item */
+.db-notification-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.db-notification-item:hover {
+    background: #f3f4f6;
+}
+
+.db-notification-item.unread {
+    background: rgba(37, 99, 235, 0.05);
+}
+
+/* 🔹 Ticket Icon */
+.db-ticket-icon {
+    font-size: 18px;
+    color: var(--btn-primary);
+    display: flex;
+    align-items: center;
+}
+
+/* 🔹 Ticket Content */
+.db-ticket-content {
+    flex: 1;
+}
+
+.db-ticket-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.db-ticket-date {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.db-ticket-meta {
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+}
+
+/* ✅ 3️⃣ Badges (Priority & Status) */
+.db-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* Priority */
+.db-priority-high { background: #fee2e2; color: #b91c1c; }
+.db-priority-medium { background: #fef3c7; color: #92400e; }
+.db-priority-low { background: #e0f2fe; color: #0369a1; }
+
+/* Status */
+.db-status-open { background: #dcfce7; color: #166534; }
+.db-status-pending { background: #ede9fe; color: #5b21b6; }
+.db-status-closed { background: #e5e7eb; color: #374151; }
+
+/* ✅ 4️⃣ Smooth Animation
+Enhance your dropdown animation: */
+.db-dropdown-notifications .db-dropdown-menu {
+    transform: translateY(-10px) scale(0.98);
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(.16,1,.3,1);
+}
+
+.db-dropdown-notifications.show .db-dropdown-menu {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}

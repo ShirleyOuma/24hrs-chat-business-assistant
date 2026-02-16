@@ -1,0 +1,124 @@
+/* -----------------------------
+   Accordion container
+----------------------------- */
+.accordion {
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--db-color-bg-alt);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Accordion item */
+.accordion-item {
+    border-bottom: 1px solid var(--db-color-alt);
+}
+
+/* Accordion header */
+.accordion-header {
+    cursor: pointer;
+    display: flex;
+    font-size: var(--db-font-h6);
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    font-weight: bold;
+    color: var(--db-color-text);
+    background-color: var(--db-color-bg);
+    transition: var(--transition-default);
+}
+
+.accordion-header-container {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    column-gap: 1em;
+    height: 100%;
+    width: auto;
+}
+
+.accordion-header-container .accordion-header-container-icon {
+    padding-top: 0.2em;
+    width: 0.2em;
+    height: 0.2em;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    font-size: 5px;
+    color: var(--db-color-text);
+}
+
+.accordion-header-container .accordion-header-container-icon.color-primary {
+    color: var(--db-color-primary);
+}
+
+.accordion-header-container .accordion-header-container-icon.color-secondary {
+    color: var(--db-color-secondary);
+}
+
+.accordion-header-container .accordion-header-container-icon.color-accent {
+    color: var(--db-color-accent);
+}
+
+.accordion-header-container .accordion-header-container-icon .color-success {
+    color: var(--db-color-success);
+}
+
+.accordion-header-container .accordion-header-container-icon.color-warning {
+    color: var(--db-color-warning);
+}
+
+.accordion-header-container .accordion-header-container-icon.color-error {
+    color: var(--db-color-error);
+}
+
+.accordion-header-container .accordion-header-container-text {
+    text-transform: capitalize;
+    display: flex;
+    justify-content: start;
+    align-items: center;
+}
+
+.accordion-header-container .db-pill {
+    font-weight: 600;
+    color: var(--db-color-text) !important;
+
+}
+
+/* Accordion body (collapsible content) */
+.accordion-body {
+    overflow: hidden;
+    max-height: 0;
+    /* opacity: 0; */
+    padding: 0;
+    background-color: var(--db-color-bg);
+    transition: var(--accordion-transition);
+}
+
+/* Expanded accordion body */
+.accordion-item.open .accordion-body {
+    max-height: var(--collapse-expanded-height-alt);
+    opacity: 1;
+    animation: var(--anim-accordion-expand);
+    background-color: var(--db-color-bg);
+}
+
+/* Collapsed accordion body */
+.accordion-item:not(.open) .accordion-body {
+    animation: var(--anim-accordion-collapse);
+}
+
+/* Toggle icon */
+.accordion-header .toggle-icon {
+    display: inline-block;
+    transition: var(--rotation-transition);
+}
+
+/* Rotate icon when expanded */
+.accordion-item.open .toggle-icon {
+    transform: var(--rotate-clockwise);
+}
+
+/* Rotate icon when collapsed */
+.accordion-item:not(.open) .toggle-icon {
+    transform: var(--rotate-counter);
+}
