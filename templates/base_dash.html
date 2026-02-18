@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Page Title: can be overridden in child templates -->
+    <title>{% block title %}AI Chat Bot{% endblock %}</title>
+
+     
+    <!-- Font Awsome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+    <!-- Global Layout & App CSS -->
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/buttons.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/cards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/accordion.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/buttons-alt.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/titles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/pills.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/toolbars.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/chat-box.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/dropdown.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/dropdown-profile.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/alerts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/inputs.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/forms.css') }}">
+    <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/tables.css') }}">
+    <!-- <link rel="stylesheet" href="{{ url_for('assets', path='dashboard/css/app.css') }}"> -->
+    <!-- Component-specific styles (e.g., sidebar, header, footer) -->
+
+    {% block component_styles %}{% endblock %}
+
+    <!-- Page-specific styles (override in child templates) -->
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+    <!-- Main container for the dashboard -->
+    <div id="db-container" class="db-app-container">
+        
+        <aside class="db-main-col-1 db-col db-col1">
+            <!-- Sidebar block: can be overridden in child templates -->
+            {% include "dashboard/components/sidebar.html" %}
+        </aside>
+
+        <section class="db-main-col-2 db-col db-col2">
+            <!-- Main content that spans 2 columns -->
+
+            <!-- Header block: can be overridden -->
+            {% include "dashboard/components/header.html" %}
+            
+                <!-- Body content block -->
+                <main class="db-content-body">
+                    {% block content %}{% endblock %}
+                </main>
+
+            <!-- Footer block: can be overridden -->
+            {% include "dashboard/components/footer.html" %}
+
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('assets', path='dashboard/js/config.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/index.js') }}" defer></script>
+    
+    <!-- Utilities -->
+    <script src="{{ url_for('assets', path='dashboard/js/utilities/api-utils.js') }}" defer></script>
+
+    <!-- Business Logic -->
+    <!-- <script src="{{ url_for('assets', path='dashboard/js/business-logic/users.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/accounts.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/error-handlers.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/permissions.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/roles.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/tickets.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/trackers.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/business-logic/users.js') }}" defer></script>
+
+    Global JS scripts -->
+    <script src="{{ url_for('assets', path='dashboard/js/context/data.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/context/navigation.js') }}" defer></script>
+    <!-- <script src="{{ url_for('assets', path='dashboard/js/chat.js') }}" defer></script> -->
+    
+    <!-- Authorization JS scripts -->
+    <!-- <script src="{{ url_for('assets', path='dashboard/js/global/auth.js') }}" defer></script> -->
+
+    <!-- API Endpoints -->
+    <!-- WEB Socket -->
+    <script src="{{ url_for('assets', path='dashboard/js/api/websocket.js') }}" defer></script>
+    
+    <!--dropdown js-->
+    <script>
+        document.querySelectorAll(".db-dropdown-toggle").forEach(btn => {
+            btn.addEventListener("click", e => {
+                const dropdown = btn.closest(".db-dropdown");
+                dropdown.classList.toggle("show");
+            });
+        });
+
+        // Close all dropdowns on outside click
+        document.addEventListener("click", e => {
+            document.querySelectorAll(".db-dropdown.show").forEach(drop => {
+                if (!drop.contains(e.target)) drop.classList.remove("show");
+            });
+        });
+
+        // Keyboard navigation
+        document.addEventListener("keydown", e => {
+            const activeDropdown = document.querySelector(".db-dropdown.show");
+            if (!activeDropdown) return;
+
+            const items = Array.from(activeDropdown.querySelectorAll(".db-dropdown-item"));
+            if (!items.length) return;
+
+            let index = items.findIndex(el => el === document.activeElement);
+
+            switch(e.key) {
+                case "ArrowDown":
+                    e.preventDefault();
+                    index = (index + 1) % items.length;
+                    items[index].focus();
+                    break;
+                case "ArrowUp":
+                    e.preventDefault();
+                    index = (index - 1 + items.length) % items.length;
+                    items[index].focus();
+                    break;
+                case "Escape":
+                    activeDropdown.classList.remove("show");
+                    break;
+                case "Enter":
+                    if(document.activeElement.classList.contains("db-dropdown-item")) {
+                        document.activeElement.click();
+                    }
+                    break;
+            }
+        });
+
+
+    </script>
+
+    <!--radio inputs js-->
+    <script>
+        // Focus and arrow navigation for radio groups
+        document.querySelectorAll(".db-radio-group").forEach(group => {
+            const radios = Array.from(group.querySelectorAll("input[type=radio]"));
+            radios.forEach((radio, index) => {
+                radio.addEventListener("keydown", e => {
+                    let nextIndex;
+                    if(e.key === "ArrowRight" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                        nextIndex = (index + 1) % radios.length;
+                        radios[nextIndex].focus();
+                    }
+                    if(e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                        e.preventDefault();
+                        nextIndex = (index - 1 + radios.length) % radios.length;
+                        radios[nextIndex].focus();
+                    }
+                });
+            });
+        });
+
+    </script>
+
+    <script src="{{ url_for('assets', path='dashboard/js/global-vars.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/layout.js') }}" defer></script>
+    
+    <!-- Component JS scripts -->
+    <script src="{{ url_for('assets', path='dashboard/js/components/sidebar.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/components/header.js') }}" defer></script>
+    <script src="{{ url_for('assets', path='dashboard/js/components/footer.js') }}" defer></script>
+
+
+    <!-- Component scripts: override in child templates -->
+    {% block component_scripts %}{% endblock %}
+
+    <!-- Page-specific JS scripts -->
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,57 @@
+/* -----------------------------
+   Button Base Styles
+----------------------------- */
+.loading-btn {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+/* Hover Glow */
+.loading-btn:hover {
+    box-shadow: 0 0 10px var(--db-color-primary), 0 0 20px var(--db-color-accent);
+}
+
+/* -----------------------------
+   Icon Rotation Animation
+----------------------------- */
+.loading-btn.loading i {
+    animation: rotate-full-clockwise 1s linear infinite;
+}
+
+/* -----------------------------
+   Ripple Effect
+----------------------------- */
+.loading-btn .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(0, 118, 178, 0.4);
+    transform: scale(0);
+    animation: ripple 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* -----------------------------
+   Full Rotation Keyframes
+----------------------------- */
+@keyframes rotate-full-clockwise {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.loading-btn.loading {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}

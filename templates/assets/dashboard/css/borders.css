@@ -1,0 +1,170 @@
+:root{
+    
+    /* --------------------
+       Border Radius
+    -------------------- */
+    --db-radius-none: 0;
+    --db-radius-square: 4px;
+    --db-radius-rounded: 8px;
+    --db-radius-round: 50%;
+    
+    /* --------------------
+       Border Sizes
+    -------------------- */
+    --border-xs: 1px;
+    --border-sm: 2px;
+    --border-md: 4px;
+    --border-lg: 6px;
+
+    /* --------------------
+       Border Styles
+    -------------------- */
+    --border-solid: solid;
+    --border-dashed: dashed;
+    --border-dotted: dotted;
+    --border-double: double;
+
+    /* --------------------
+       Border Colors
+    -------------------- */
+    --border-color-default: #ccc;
+    --border-color-light: var(--db-color-light);
+    --border-color-dark: var(--db-color-dark);
+    --border-color-default: var(--db-color-alt);
+    --border-color-primary: var(--db-color-primary);
+    --border-color-info: var(--db-color-info);
+    --border-color-secondary: var(--db-color-accent);
+    --border-color-error: var(--db-color-error);
+    --border-color-success: var(--db-color-success);
+    --border-color-warning: var(--db-color-warning);
+
+    /* --------------------
+       Border Positions
+    -------------------- */
+    /* Single side */
+    --border-top: var(--border-width) var(--border-style) var(--border-color);
+    --border-bottom: var(--border-width) var(--border-style) var(--border-color);
+    --border-left: var(--border-width) var(--border-style) var(--border-color);
+    --border-right: var(--border-width) var(--border-style) var(--border-color);
+
+    /* Double sides */
+    --border-top-bottom: var(--border-width) var(--border-style) var(--border-color);
+    --border-left-right: var(--border-width) var(--border-style) var(--border-color);
+    
+    /* --------------------
+       Border Sizes
+    -------------------- */
+    --db-border-xl: var(--border-lg) ;
+    --db-border-lg: var(--border-lg) ;
+    --db-border-md: var(--border-md) ;
+    --db-border-sm: var(--border-sm) ;
+    --db-border-xs: var(--border-xs) ;
+ 
+    --db-border-t-xl: var(--border-lg);
+    --db-border-t-lg: var(--border-lg);
+    --db-border-t-md: var(--border-md);
+    --db-border-t-sm: var(--border-sm);
+    --db-border-t-xs: var(--border-xs);
+ 
+    --db-border-b-xl: var(--border-lg);
+    --db-border-b-lg: var(--border-lg);
+    --db-border-b-md: var(--border-md);
+    --db-border-b-sm: var(--border-sm);
+    --db-border-b-xs: var(--border-xs);
+ 
+    --db-border-top-xl: var(--border-lg);
+    --db-border-top-lg: var(--border-lg);
+    --db-border-top-md: var(--border-md);
+    --db-border-top-sm: var(--border-sm);
+    --db-border-top-xs: var(--border-xs);
+ 
+    --db-border-y-xl: var(--border-lg);
+    --db-border-y-lg: var(--border-lg);
+    --db-border-y-md: var(--border-md);
+    --db-border-y-sm: var(--border-sm);
+    --db-border-y-xs: var(--border-xs);
+ 
+    --db-border-x-xl: var(--border-lg);
+    --db-border-x-lg: var(--border-lg);
+    --db-border-x-md: var(--border-md);
+    --db-border-x-sm: var(--border-sm);
+    --db-border-x-xs: var(--border-xs);
+}
+
+
+/* ============================
+   ADDITIONAL UTILITIES
+   ============================ */
+
+.db-border-xl {
+    border: var(--db-border-xl) !important;
+}
+
+.db-border-lg {
+    border: var(--db-border-lg) !important;
+}
+
+.db-border-md {
+    border: var(--db-border-md) !important;
+}
+
+.db-border-sm {
+    border: var(--db-border-sm) !important;
+}
+
+.db-border-xs {
+    border: var(--db-border-xs) !important;
+}
+
+.db-radius-none {
+    border-radius: var(--db-radius-none) !important;
+}
+
+.db-radius-square {
+    border-radius: var(--db-radius-square) !important;
+}
+
+.db-radius-rounded {
+    border-radius: var(--db-radius-rounded) !important;
+}
+
+.db-radius-round {
+    border-radius: var(--db-radius-round) !important;
+}
+
+
+/* ----- Border Sizes ----- */
+.border-xs { --border-width: var(--border-xs); }
+.border-sm { --border-width: var(--border-sm); }
+.border-md { --border-width: var(--border-md); }
+.border-lg { --border-width: var(--border-lg); }
+
+/* ----- Border Styles ----- */
+.border-solid { --border-style: var(--border-solid); }
+.border-dashed { --border-style: var(--border-dashed); }
+.border-dotted { --border-style: var(--border-dotted); }
+.border-double { --border-style: var(--border-double); }
+
+/* ----- Border Colors ----- */
+.border-default { --border-color: var(--border-color-default); }
+.border-primary { --border-color: var(--border-color-primary); }
+.border-secondary { --border-color: var(--border-color-secondary); }
+.border-error { --border-color: var(--border-color-error); }
+.border-success { --border-color: var(--border-color-success); }
+.border-warning { --border-color: var(--border-color-warning); }
+
+/* ----- Border Positions ----- */
+.border-top { border-top: var(--border-width) var(--border-style) var(--border-color); }
+.border-bottom { border-bottom: var(--border-width) var(--border-style) var(--border-color); }
+.border-left { border-left: var(--border-width) var(--border-style) var(--border-color); }
+.border-right { border-right: var(--border-width) var(--border-style) var(--border-color); }
+
+.border-top-bottom { 
+    border-top: var(--border-width) var(--border-style) var(--border-color); 
+    border-bottom: var(--border-width) var(--border-style) var(--border-color); 
+}
+
+.border-left-right { 
+    border-left: var(--border-width) var(--border-style) var(--border-color); 
+    border-right: var(--border-width) var(--border-style) var(--border-color); 
+}

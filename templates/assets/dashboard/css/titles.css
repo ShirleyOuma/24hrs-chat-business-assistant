@@ -1,0 +1,95 @@
+/* ✅ 2️⃣ Base Title */
+/* ---------------------------
+   Base Title
+--------------------------- */
+.db-title {
+    margin: 0;
+    font-family: var(--title-font-primary);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--title-alt);
+    transition: var(--title-transition);
+}
+
+/* ✅ 3️⃣ Size Variants */
+.db-title-xl { font-size: var(--title-xl); }
+.db-title-lg { font-size: var(--title-lg); }
+.db-title-md { font-size: var(--title-md); }
+.db-title-sm { font-size: var(--title-sm); }
+.db-title-xs { font-size: var(--title-xs); }
+
+/* ✅ 4️⃣ Color Variants */
+.db-title-primary   { color: var(--title-primary); }
+.db-title-secondary { color: var(--title-secondary); }
+.db-title-alt       { color: var(--title-alt); }
+.db-title-error     { color: var(--title-error); }
+.db-title-success   { color: var(--title-success); }
+.db-title-warning   { color: var(--title-warning); }
+
+/* ✅ 5️⃣ Elevation (Text Shadow Levels) */
+/* ---------------------------
+   Elevation (Text Shadow)
+--------------------------- */
+
+.db-title-elevation-xs {
+    text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+}
+
+.db-title-elevation-sm {
+    text-shadow: 0 2px 3px rgba(0,0,0,0.15);
+}
+
+.db-title-elevation-md {
+    text-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+.db-title-elevation-lg {
+    text-shadow: 0 8px 12px rgba(0,0,0,0.25);
+}
+
+/* ✅ 6️⃣ Font Family Variants */
+/* ---------------------------
+   Font Variants
+--------------------------- */
+
+.db-title-font-primary {
+    font-family: var(--title-font-primary);
+}
+
+.db-title-font-secondary {
+    font-family: var(--title-font-secondary);
+}
+
+.db-title-font-mono {
+    font-family: var(--title-font-mono);
+}
+
+.db-title-font-display {
+    font-family: var(--title-font-display);
+}
+
+/* ✅ 7️⃣ Example Usage
+🔹 Basic
+<h1 class="db-title db-title-xl">
+    Dashboard Overview
+</h1>
+
+🔹 Primary Large with Elevation
+<h2 class="db-title db-title-lg db-title-primary db-title-elevation-md">
+    Revenue Analytics
+</h2>
+
+🔹 Warning Small Display Font
+<h3 class="db-title db-title-sm db-title-warning db-title-font-display">
+    Attention Required
+</h3>
+
+🔹 Error Mono Style
+<h4 class="db-title db-title-md db-title-error db-title-font-mono">
+    System Failure
+</h4>
+
+🔹 Success with Strong Elevation
+<h2 class="db-title db-title-lg db-title-success db-title-elevation-lg">
+    Deployment Successful
+</h2> */

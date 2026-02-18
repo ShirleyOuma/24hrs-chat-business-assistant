@@ -1,0 +1,335 @@
+:root {
+    --db-table-min-col-width: 180px;
+    --db-table-head-height: 50px;
+
+    --db-table-bg: #ffffff;
+    --db-table-border: 1px solid #e5e7eb;
+    --db-table-head-bg: #f9fafb;
+    --db-table-hover: #f3f4f6;
+
+    --db-scrollbar-color: #d1d5db;
+
+    --db-table-border: 1px solid #e5e7eb;
+    --db-table-bg: #ffffff;
+    --db-table-head-bg: #f9fafb;
+    --db-table-row-hover: #f3f4f6;
+    --db-table-padding: 1rem;
+    --db-table-compact-padding: 0.5rem;
+    --db-table-radius: 10px;
+    
+    --db-table-foot-bg: #f9fafb;
+    --db-table-foot-border: 2px solid #e5e7eb;
+}
+🧱 Base Table Styles
+/* ============================= */
+/* ROOT TABLE */
+/* ============================= */
+
+.db-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--db-table-bg);
+    border: var(--db-table-border);
+    border-radius: var(--db-table-radius);
+    overflow: hidden;
+}
+
+
+/* ============================= */
+/* HEAD */
+/* ============================= */
+
+.db-tb-head {
+    text-align: left;
+    text-transform: capitalize !important;
+    background: var(--db-table-head-bg);
+}
+
+.db-tb-head .db-tb-cell.link:hover {
+    color: var(db-color-primary);
+}
+
+
+/* ============================= */
+/* BODY */
+/* ============================= */
+
+.db-tb-body {
+}
+
+
+/* ============================= */
+/* ROW */
+/* ============================= */
+
+.db-tb-row {
+    border-bottom: var(--db-table-border);
+}
+
+
+/* ============================= */
+/* CELL */
+/* ============================= */
+
+.db-tb-cell {
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-align: left;
+    padding: var(--db-table-padding);
+}
+
+/* 🎛 Variant: Compact */
+
+.db-table--compact .db-tb-cell {
+    padding: var(--db-table-compact-padding);
+    font-size: 0.85rem;
+}
+/* 🎛 Variant: Hover Rows */
+.db-table--hover-rows .db-tb-body .db-tb-row:hover {
+    background: var(--db-table-row-hover);
+    transition: 0.2s ease;
+}
+
+
+/* 🎛 Variant: Data Table (Dashboard Style) */
+.db-table--data-table {
+    font-size: 0.9rem;
+}
+
+.db-table--data-table .db-tb-head .db-tb-cell {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.db-table--data-table .db-tb-body .db-tb-row:nth-child(even) {
+    background: #fafafa;
+}
+/* 🧩 Utility Add-ons (Optional)
+Right Align Column */
+.db-tb-cell--right {
+    text-align: right;
+}
+Center Column
+.db-tb-cell--center {
+    text-align: center;
+}
+/* No Border Rows */
+.db-table--no-borders .db-tb-row {
+    border-bottom: none;
+}
+
+.db-table-container {
+    width: 100%;
+    position: relative;
+}
+
+.db-table-container .db-sidebar-brand {
+    padding: 0;
+}
+
+.db-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 500px; /* scroll body height */
+}
+/* 📊 Base Table */
+.db-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--db-table-bg);
+    border: var(--db-table-border);
+    min-width: 100%;
+}
+/* 📌 Sticky Header */
+.db-tb-head .db-tb-cell {
+    position: sticky;
+    top: 0;
+    background: var(--db-table-head-bg);
+    z-index: 3;
+    height: var(--db-table-head-height);
+    font-weight: 600;
+}
+/* 📌 Sticky First Column */
+.db-tb-cell--sticky {
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 2;
+    transition: var(--collapse-transition);
+    border-right: var(--border-sm) var(--border-solid) none;
+}
+/* Header sticky cell needs higher z-index: */
+
+.db-tb-head .db-tb-cell--sticky {
+    z-index: 4;
+}
+/* 📏 Cell Rules */
+.db-tb-cell {
+    padding: 1rem;
+    border-bottom: var(--db-table-border);
+    min-width: var(--db-table-min-col-width);
+    white-space: nowrap;
+    text-align: left;
+}
+/* ✨ Hover Rows */
+.db-table--hover-rows .db-tb-body .db-tb-row:hover {
+    background: var(--db-table-hover);
+    transition: 0.2s ease;
+}
+
+/* 🧱 Footer Base Styles */
+/* ============================= */
+/* TABLE FOOTER */
+/* ============================= */
+
+.db-tb-foot {
+    background: var(--db-table-foot-bg);
+    font-weight: 600;
+}
+
+.db-tb-foot .db-tb-cell {
+    border-top: var(--db-table-foot-border);
+}
+
+/* 📌 Sticky Footer (Optional Variant)
+If you want footer to stay visible while scrolling: */
+
+.db-table--sticky-foot .db-tb-foot .db-tb-cell {
+    position: sticky;
+    bottom: 0;
+    background: var(--db-table-foot-bg);
+    z-index: 3;
+}
+
+/* If first column is sticky: */
+.db-tb-foot .db-tb-cell--sticky {
+    z-index: 4;
+}
+
+/* 📊 Footer Layout Variant (Pagination Style)
+If you're using footer for pagination: */
+
+.db-table-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-top: var(--db-table-border);
+    background: var(--db-table-foot-bg);
+    font-size: 0.9rem;
+}
+
+.db-tb-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* 📱 Responsive Breakpoints (Your Rule System)
+LG → 5 columns */
+@media (min-width: 1200px) {
+    .db-table {
+        min-width: calc(var(--db-table-min-col-width) * 5);
+    }
+}
+/* MD → 4 columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .db-table {
+        min-width: calc(var(--db-table-min-col-width) * 4);
+    }
+}
+/* SM/XS → 3 columns */
+@media (max-width: 767px) {
+    .db-table {
+        min-width: calc(var(--db-table-min-col-width) * 3);
+    }
+}
+/* If more columns exist → horizontal scroll activates automatically.
+🎯 Clean Scrollbar */
+.db-table-scroll::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+.db-table-scroll::-webkit-scrollbar-thumb {
+    background: var(--db-scrollbar-color);
+    border-radius: 10px;
+}
+
+
+/* 📊 Footer Layout Variant (Pagination Style)
+If you're using footer for pagination: */
+
+.db-table-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-top: var(--db-table-border);
+    background: var(--db-table-foot-bg);
+    font-size: 0.9rem;
+}
+
+/* ✨ Professional Enhancements (Optional)
+Subtle Footer Highlight */
+.db-table--data-table .db-tb-foot {
+    background: #f3f4f6;
+}
+
+/* Right Align Summary Values */
+/* If you want stronger dashboard feel: */
+.db-tb-cell--right {
+    text-align: right;
+}
+
+.db-row-selected {
+    background-color: rgba(0, 123, 255, 0.08);
+    transition: background-color 0.2s ease;
+}
+
+.db-row-selected {
+    background-color: var(--primary-light, rgba(0, 82, 204, 0.1));
+    border-left: 3px solid var(--primary, #0052cc);
+}
+
+
+/* 📏 Cell Rules */
+th input[type="checkbox"], tr input[type="checkbox"]{
+    margin: 1rem 1.4rem;
+}
+
+/* .db-table-fade-out {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.db-table-fade-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+} */
+
+.db-table-loading {
+  position: relative;
+  opacity: .6;
+  pointer-events: none;
+}
+
+.db-table-loading::after {
+  content: "Loading...";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 600;
+}
+button[disabled] {
+  opacity: .4;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+

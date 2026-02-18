@@ -1,0 +1,276 @@
+{% extends "base_dash.html" %}
+{% block title %}Agent Chat {% endblock %}
+{% block content %}
+<div class="workspace">
+
+  <!-- ===================== -->
+  <!-- COLUMN 1: TICKETS -->
+  <!-- ===================== -->
+  <div id="tickets" class="column">
+
+    <!--LIST HEADER-->
+    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+
+      <div class="db-toolbar-left">
+
+        <!-- <button class="db-icon-button btn-sm btn-link btn-success">
+          <i class="fa fa-sliders" aria-hidden="true"></i>
+        </button> -->
+
+        <h5 class="db-title db-title-xs">
+          New Tickets
+        </h5>
+
+      </div>
+      <!--toolbar menu-->
+      <div class="db-toolbar-right">
+
+        <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
+          <i class="fa fa-search" aria-hidden="true"></i>
+        </button>
+
+        <!--TOOLBAR-->
+        <div class="db-dropdown">
+          <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
+            <i class="fa fa-bullhorn" aria-hidden="true"></i>
+          </button>
+
+          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+            <li>
+              <button class="db-dropdown-item">
+                <i class="fa fa-edit"></i> Edit
+              </button>
+            </li>
+            <li class="db-dropdown-submenu">
+              <button class="db-dropdown-item">
+                <i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i>
+              </button>
+              <ul class="db-dropdown-menu db-dropdown-sub">
+                <li><button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button></li>
+                <li><button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button></li>
+              </ul>
+            </li>
+            <li><button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button></li>
+          </ul>
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- Block: Accordion -->
+    {% include "dashboard/components/accordion.html" %}
+
+  </div>
+
+  <!-- ===================== -->
+  <!-- COLUMN 2: AGENT CHATS -->
+  <!-- ===================== -->
+  <div id="chats" class="column">
+
+    <!--LIST HEADER-->
+    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+
+      <div class="db-toolbar-left">
+
+        <!-- <button class="db-icon-button btn-sm btn-link btn-success">
+          <i class="fa fa-sliders" aria-hidden="true"></i>
+        </button> -->
+
+        <h5 class="db-title db-title-xs">
+          Assigned Tickets
+        </h5>
+
+      </div>
+
+      <!--TOOLBAR MENUS-->
+      <div class="db-toolbar-right">
+
+        <!--FILTERS-->
+        <div class="db-dropdown">
+
+          <button class="db-icon-button btn-sm btn-link btn-success  db-dropdown-toggle">
+            <i class="fa fa-sliders" aria-hidden="true"></i>
+          </button>
+          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+            <div class="db-switch-group db-switch-md db-switch-primary">
+
+              <label class="db-switch">
+                <input type="checkbox" name="notifications">
+                <span class="db-switch-slider"></span>
+                Notifications
+              </label>
+
+              <label class="db-switch">
+                <input type="checkbox" name="emails">
+                <span class="db-switch-slider"></span>
+                Email Alerts
+              </label>
+
+            </div>
+
+          </ul>
+        </div>
+
+        <!--TOOLBAR-->
+        <div class="db-dropdown">
+          <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
+            <i class="fa fa-ellipsis-v"></i>
+          </button>
+
+          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+            <li>
+              <button class="db-dropdown-item">
+                <i class="fa fa-edit"></i> Edit
+              </button>
+            </li>
+            <li class="db-dropdown-submenu">
+              <button class="db-dropdown-item">
+                <i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i>
+              </button>
+              <ul class="db-dropdown-menu db-dropdown-sub">
+                <li><button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button></li>
+                <li><button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button></li>
+              </ul>
+            </li>
+            <li><button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button></li>
+          </ul>
+        </div>
+
+
+      </div>
+
+    </header>
+
+    <!-- Block: TICKETS LIST -->
+    {% include "dashboard/components/lists/tickets.html" %}
+
+    <ul id="chatList" class="db-notification-list">
+
+      <!-- Item -->
+      <li class="db-notification-item unread">
+        <div class="db-ticket-icon">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </div>
+
+        <div class="db-ticket-content">
+          <div class="db-ticket-top">
+            <span class="db-ticket-title">Server downtime issue</span>
+            <span class="db-ticket-date">2m ago</span>
+          </div>
+
+          <div class="db-ticket-meta">
+            <span class="db-badge db-priority-high">Abandoned</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="db-notification-item">
+        <div class="db-ticket-icon">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </div>
+
+        <div class="db-ticket-content">
+          <div class="db-ticket-top">
+            <span class="db-ticket-title">Login not working</span>
+            <span class="db-ticket-date">1h ago</span>
+          </div>
+
+          <div class="db-ticket-meta">
+            <span class="db-badge db-status-pending">Pending</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="db-notification-item">
+        <div class="db-ticket-icon">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </div>
+
+        <div class="db-ticket-content">
+          <div class="db-ticket-top">
+            <span class="db-ticket-title">Login not working</span>
+            <span class="db-ticket-date">1h ago</span>
+          </div>
+
+          <div class="db-ticket-meta">
+            <span class="db-badge db-status-open">Paused</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="db-notification-item">
+        <div class="db-ticket-icon">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </div>
+
+        <div class="db-ticket-content">
+          <div class="db-ticket-top">
+            <span class="db-ticket-title">Login not working</span>
+            <span class="db-ticket-date">1h ago</span>
+          </div>
+
+          <div class="db-ticket-meta">
+            <span class="db-badge db-status-open">Complete</span>
+          </div>
+        </div>
+      </li>
+
+    </ul>
+
+  </div>
+
+  <!-- ===================== -->
+  <!-- COLUMN 3: ACTIVE CHAT -->
+  <!-- ===================== -->
+  {% include "dashboard/components/chat.html" %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- WEB Socket -->
+<script src="{{ url_for('assets', path='dashboard/js/api/websocket.js') }}" defer></script>
+<script>
+
+</script>
+<!--
+      
+    CONTEXT:
+    -----------
+      + Data
+      + Authorization & SECURITY
+      + Authorization
+
+    -----------  
+      + Websockets
+
+      + Ticket List:
+        - All 
+        - Priority
+        - Unassigned
+        - Paused
+
+      + Assigned Ticket List
+
+      + Chat Component
+      
+    ACTIONS:
+    -----------
+      + Load Tickets
+      + Load Tickets
+      + Assigned Ticket
+      + Transfer Ticket
+      + Pause Ticket
+      + Websocket:
+        + Send Message
+          + audio
+          + Text
+          + Media
+          + FIle
+        + Receive Message
+
+  -->
+{% endblock %}

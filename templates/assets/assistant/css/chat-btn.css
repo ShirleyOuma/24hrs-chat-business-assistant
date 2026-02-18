@@ -1,0 +1,109 @@
+        .chat-toolbar-container {
+            position: relative;
+            width: 100%;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+            border: 1px solid #ccc;
+            border-radius: 55px;
+        }
+
+        .chat-toolbar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: auto;
+            display: flex;
+            justify-content: space-between;
+            column-gap: 1em;
+            align-items: center;
+            width: 100%;
+            padding: 0.5em 0.5em;
+            background: #ffffff;
+        }
+
+        .chat-toolbar-buttons {
+            display: flex;
+            justify-content: start;
+            align-items: center;
+            column-gap: 0.5em;
+        }
+
+        .chat-btn {
+            padding: 13px 17px;
+            border: none, ;
+            transition: var(--db-transition-buttons);
+        }
+
+        .chat-btn-md {
+            padding: 13px 17px;
+            min-width: 40;
+            min-height: 40;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-btn-sm {
+            padding: 13px 17px;
+            min-width: 30;
+            min-height: 30;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-btn:hover {
+            outline: 1px solid #c1c1c1;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .chat-btn-rounded {
+            border-radius: 1em;
+        }
+
+        .chat-btn-round {
+            border-radius: 50%;
+        }
+
+        .chat-btn-light {
+            color: var(--db-color-text);
+            background-color: var(--db-color-bg);
+        }
+
+        .chat-btn-alt {
+            color: var(--db-color-alt);
+            background-color: var(--db-color-alt);
+        }
+
+        .chat-btn-dark {
+            color: var(--db-color-bg);
+            background-color: var(--db-color-text);
+        }
+
+        .chat-btn-primary {
+            color: var(--db-color-bg);
+            background-color: var(--db-color-primary);
+        }
+
+        .chat-btn-secondary {
+            color: var(--db-color-bg);
+            background-color: var(--db-color-secondary);
+        }
+
+        .chat-btn-error {
+            color: var(--db-color-bg);
+            background-color: var(--db-color-error);
+        }
+
+        .chat-btn-info {
+            color: var(--db-color-bg);
+            background-color: var(--db-color-info);
+        }
+
+        .chat-btn-warning {
+            color: var(--db-color-text);
+            background-color: var(--db-color-warning)
+        }

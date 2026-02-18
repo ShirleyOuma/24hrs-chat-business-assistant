@@ -1,0 +1,16 @@
+<script>
+    document.getElementById("openDialogBtn").addEventListener("click", () => {
+
+  const dialog = new Dialog({
+    title: "User Details",
+    content: `
+      <p>This is a fully accessible enterprise dialog.</p>
+      <input type="text" placeholder="Focusable input" />
+    `,
+    size: "md",
+    animation: "fade"
+  });
+
+  dialog.open();
+});
+</script>

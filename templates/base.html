@@ -136,7 +136,7 @@
         const clientId = localStorage.getItem("client_id") || crypto.randomUUID();
         localStorage.setItem("client_id", clientId);
 
-        const ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat/${clientId}`, [], {
+        const ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat`, [], {
         headers: {
             "x-client-id": clientId
         }

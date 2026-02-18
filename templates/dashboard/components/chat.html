@@ -1,0 +1,89 @@
+
+  <div id="chat" class="column column-span-2">
+
+    <!-- Chat Toolbar -->
+    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+
+      <!-- Chat Toolbar Left -->
+      <div class="db-toolbar-left">
+
+        <h5 class="db-title db-title-xs">
+          Chat
+        </h5>
+
+        <button class="db-icon-button btn-sm btn-link btn-success">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </button>
+
+        <button class="db-icon-button btn-sm btn-link btn-success">
+          <i class="fa fa-ticket" aria-hidden="true"></i>
+        </button>
+
+      </div>
+
+      <!-- Chat Toolbar Right -->
+      <div class="db-toolbar-right">
+
+        <button class="db-icon-button btn-sm btn-link btn-success">
+          <i class="fa fa-expand" aria-hidden="true"></i>
+        </button>
+
+        <button class="db-icon-button btn-sm btn-link ">
+          <i class="fa fa-ellipsis-v" aria-hidden="true"></i>
+        </button>
+
+      </div>
+
+    </header>
+
+    <div class="chat-wrapper">
+
+      <!-- Messages -->
+      <div class="chat-messages" id="ticket-processing-chat">
+
+        <div class="chat-message ai">
+          <div class="chat-bubble">
+            Hello 👋 How can I help you?
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-container">
+
+        <div class="chat-editor-wrapper">
+
+        <div class="db-dropdown">
+            
+          <button id="sendBtn" class="send-btn-alt db-dropdown-toggle">
+            <i class="fa fa-plus" aria-hidden="true"></i>
+          </button>
+
+          <ul class="db-dropdown-menu top-left db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+            <li>
+              upload
+            </li>
+            <li><button class="db-dropdown-item"><i class="fa fa-file-image" aria-hidden="true"></i> image</button></li>
+            <li><button class="db-dropdown-item"><i class="fa fa-file" aria-hidden="true"></i> file</button></li>
+            <li><button class="db-dropdown-item"><i class="fa fa-film" aria-hidden="true"></i> video</button></li>
+            <li><button class="db-dropdown-item"><i class="fa fa-link" aria-hidden="true"></i> url</button></li>
+          </ul>
+
+        </div>
+
+          <div id="chatEditor" class="chat-editor" contenteditable="true" data-placeholder="Message ChatGPT..."></div>
+          
+          {% include "dashboard/components/loading-button.html" %}
+
+          <button id="sendBtn" class="send-btn">
+            <i class="fa fa-paper-plane" aria-hidden="true"></i>
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>

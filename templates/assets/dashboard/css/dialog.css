@@ -1,0 +1,182 @@
+/* ============================= */
+/* Overlay */
+/* ============================= */
+
+.db-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--dialog-overlay);
+  z-index: var(--z-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dialog-transition);
+}
+
+/* Open state */
+.db-dialog-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+/* ============================= */
+/* Dialog Container */
+/* ============================= */
+
+.db-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(.95);
+  background: var(--dialog-bg);
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  width: 100%;
+  max-width: var(--dialog-md);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-dialog);
+  opacity: 0;
+  transition:
+    transform var(--dialog-transition),
+    opacity var(--dialog-transition);
+}
+
+/* Open state */
+.db-dialog.is-open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+/* ============================= */
+/* Overlay */
+/* ============================= */
+
+.db-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--dialog-overlay);
+  z-index: var(--z-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dialog-transition);
+}
+
+/* Open state */
+.db-dialog-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+/* ============================= */
+/* Dialog Container */
+/* ============================= */
+
+.db-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(.95);
+  background: var(--dialog-bg);
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  width: 100%;
+  max-width: var(--dialog-md);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-dialog);
+  opacity: 0;
+  transition:
+    transform var(--dialog-transition),
+    opacity var(--dialog-transition);
+}
+
+/* ============================= */
+/* Header */
+/* ============================= */
+
+.db-dialog__header {
+  padding: var(--dialog-padding);
+  border-bottom: 1px solid #eee;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ============================= */
+/* Body */
+/* ============================= */
+
+.db-dialog__body {
+  padding: var(--dialog-padding);
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ============================= */
+/* Footer */
+/* ============================= */
+
+.db-dialog__footer {
+  padding: var(--dialog-padding);
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+}
+
+
+/* Open state */
+.db-dialog.is-open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.db-dialog--fade {
+  transform: translate(-50%, -50%);
+}
+.db-dialog--slide {
+  transform: translate(-50%, 60%);
+}
+
+.db-dialog--slide.is-open {
+  transform: translate(-50%, -50%);
+}
+.db-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dialog-transition);
+}
+
+.db-dialog-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.db-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(.95);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: transform var(--dialog-transition),
+              opacity var(--dialog-transition);
+}
+
+.db-dialog.is-open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}

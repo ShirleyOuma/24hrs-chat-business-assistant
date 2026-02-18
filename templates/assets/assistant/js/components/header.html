@@ -1,0 +1,227 @@
+<header class="db-toolbar db-toolbar-md db-toolbar-elevated border-bottom border-md">
+
+    <div class="db-toolbar-left">
+
+        <div class="db-sidebar-brand db-brand-sm">
+
+            <button id="db-sb-collapse-btn" class="db-collapse-btn db-icon-button btn-md btn-contained">
+                    <i class="fa fa-bars" aria-hidden="true"></i>
+            </button>
+            <button class="db-icon-button btn-md btn-contained db-dropdown-toggle">
+                <i class="fa fa-arrow-circle-left" aria-hidden="true"></i>
+            </button>
+            <button class="db-icon-button btn-md btn-contained db-dropdown-toggle">
+                <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="db-toolbar-center">
+
+            <div class="db-sidebar-brand-text">
+                dashboard
+            </div>
+
+    </div>
+
+    <div class="db-toolbar-right">
+
+        <!--HEALTH CHECK-->
+        <div class="db-dropdown db-dropdown-llm-health">
+
+            <!-- Trigger -->
+            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+                <i class="fa fa-heartbeat"></i>
+                <span class="db-health-dot healthy"></span>
+            </button>
+
+            <!-- Menu -->
+            <div
+                class="db-dropdown-menu  bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-llm-health-menu">
+
+                <div class="db-llm-health-header">
+                    <span>LLM Health Monitor</span>
+                    <span class="db-health-global healthy">All Systems Operational</span>
+                </div>
+
+                <ul class="db-llm-health-list">
+
+                    <!-- Healthy -->
+                    <li class="db-llm-item healthy">
+                        <div class="db-llm-icon">
+                            <i class="fa fa-robot"></i>
+                        </div>
+
+                        <div class="db-llm-content">
+                            <div class="db-llm-top">
+                                <span class="db-llm-name">GPT-4 Turbo</span>
+                                <span class="db-llm-provider">OpenAI</span>
+                            </div>
+
+                            <div class="db-llm-meta">
+                                <span class="db-latency">210ms</span>
+                                <span class="db-last-check">Checked 30s ago</span>
+                            </div>
+                        </div>
+
+                        <div class="db-status-indicator healthy"></div>
+                    </li>
+
+                    <!-- Degraded -->
+                    <li class="db-llm-item degraded">
+                        <div class="db-llm-icon">
+                            <i class="fa fa-robot"></i>
+                        </div>
+
+                        <div class="db-llm-content">
+                            <div class="db-llm-top">
+                                <span class="db-llm-name">Claude 3</span>
+                                <span class="db-llm-provider">Anthropic</span>
+                            </div>
+
+                            <div class="db-llm-meta">
+                                <span class="db-latency">980ms</span>
+                                <span class="db-last-check">Checked 12s ago</span>
+                            </div>
+                        </div>
+
+                        <div class="db-status-indicator degraded"></div>
+                    </li>
+
+                    <!-- Down -->
+                    <li class="db-llm-item down">
+                        <div class="db-llm-icon">
+                            <i class="fa fa-robot"></i>
+                        </div>
+
+                        <div class="db-llm-content">
+                            <div class="db-llm-top">
+                                <span class="db-llm-name">Local LLaMA</span>
+                                <span class="db-llm-provider">On-Prem</span>
+                            </div>
+
+                            <div class="db-llm-meta">
+                                <span class="db-error-count">3 errors</span>
+                                <span class="db-last-check">Failed 5s ago</span>
+                            </div>
+                        </div>
+
+                        <div class="db-status-indicator down"></div>
+                    </li>
+
+                </ul>
+
+                <div class="db-llm-footer">
+                    <a href="#">View Detailed Metrics</a>
+                </div>
+
+            </div>
+        </div>
+
+        <!--ALERTS / NOTIFICATIONS DROPDOWN-->
+        <div class="db-dropdown db-dropdown-notifications">
+
+            <!-- Trigger -->
+            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+                <i class="fa fa-bell"></i>
+                <span class="db-notification-count">3</span>
+            </button>
+
+            <!-- Menu -->
+            <div
+                class="db-dropdown-menu bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-notification-menu">
+
+                <!-- Header -->
+                <div class="db-notification-header">
+                    <span>Notifications</span>
+                    <button class="db-mark-all">Mark all as read</button>
+                </div>
+
+                <ul class="db-notification-list">
+
+                    <!-- Item -->
+                    <li class="db-notification-item unread">
+                        <div class="db-ticket-icon">
+                            <i class="fa fa-ticket-alt"></i>
+                        </div>
+
+                        <div class="db-ticket-content">
+                            <div class="db-ticket-top">
+                                <span class="db-ticket-title">Server downtime issue</span>
+                                <span class="db-ticket-date">2m ago</span>
+                            </div>
+
+                            <div class="db-ticket-meta">
+                                <span class="db-badge db-priority-high">High</span>
+                                <span class="db-badge db-status-open">Open</span>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="db-notification-item">
+                        <div class="db-ticket-icon">
+                            <i class="fa fa-ticket-alt"></i>
+                        </div>
+
+                        <div class="db-ticket-content">
+                            <div class="db-ticket-top">
+                                <span class="db-ticket-title">Login not working</span>
+                                <span class="db-ticket-date">1h ago</span>
+                            </div>
+
+                            <div class="db-ticket-meta">
+                                <span class="db-badge db-priority-medium">Medium</span>
+                                <span class="db-badge db-status-pending">Pending</span>
+                            </div>
+                        </div>
+                    </li>
+
+                </ul>
+
+                <!-- Footer -->
+                <div class="db-notification-footer">
+                    <a href="#">View all tickets</a>
+                </div>
+
+            </div>
+        </div>
+
+        <!--PROFILE DROPDOWN-->
+        <div class="db-dropdown db-dropdown-profile">
+
+            <!-- Trigger -->
+            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+                <i class="fa fa-user" aria-hidden="true"></i>
+            </button>
+
+            <!-- Menu -->
+            <div
+                class="db-dropdown-menu bottom-left db-dropdown-profile-menu db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+
+                <!-- Profile Header -->
+                <div class="db-profile-header">
+                    <img src="https://i.pravatar.cc/100" alt="Profile">
+                    <div>
+                        <div class="db-profile-name">Paul Barasa</div>
+                        <div class="db-profile-email">paul@example.com</div>
+                    </div>
+                </div>
+
+                <ul>
+                    <li><button class="db-dropdown-item">View Profile</button></li>
+                    <li><button class="db-dropdown-item">Settings</button></li>
+                    <li><button class="db-dropdown-item">Billing</button></li>
+
+                    <li class="db-dropdown-divider"></li>
+
+                    <li><button class="db-dropdown-item db-danger">Log out</button></li>
+                </ul>
+
+            </div>
+        </div>
+        
+    </div>
+
+</header>

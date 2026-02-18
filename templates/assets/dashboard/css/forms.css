@@ -1,0 +1,211 @@
+
+:root {
+    /* --------------------
+       Colors
+    -------------------- */
+    --db-form-focus: #0076B2;
+    --db-color-secondary: #9c27b0;
+    --db-color-error: #CA0A0A;
+    --db-color-warning: #FF750C;
+    --db-color-success: #00B667;
+    --db-color-info: #2196f3;
+    --db-color-alt: #e0e0e0;
+    --db-color-accent: #ff4081;
+    --db-color-text: #3B4256;
+    --db-color-text-alt: #6b6b6d;
+    --db-color-bg: #fff;
+    --db-color-bg-alt: #3B4256;
+}
+.db-form-container {
+    margin: auto;
+    background: var(--db-colo-bg);
+    max-width: 500px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    column-gap: 1em;
+}
+.db-form-group{
+    width: auto;
+    border: var(--border-xs) var(--border-solid) #00000000;
+    border-radius: var(--db-radius-rounded);
+    padding: 0.05em 0.3em;
+    transition: all 1000 ease-in-out;
+    
+}
+.db-form-group.db-form-col{
+    background: var(--db-colo-bg);
+    padding: 1em;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    column-gap: 1em;
+    height: auto;
+}
+.db-form-group .db-form-row{
+    background: var(--db-colo-bg);
+    padding: 1em;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    row-gap: 1em;
+    height: auto;
+}
+
+.db-form-group.gap-lg{
+    row-gap: 1em;
+    column-gap: 1em;
+}
+
+.db-form-group.gap-md{
+    row-gap: 1em;
+    column-gap: 1em;
+}
+
+.db-form-group.gap-sm{
+    row-gap: 1em;
+    column-gap: 1em;
+}
+
+.db-form-group.gap-xs{
+    row-gap: 1em;
+    column-gap: 1em;
+}
+
+
+.db-form-control.lg{
+    max-height: 40px;
+    font-size: var(--db-font-h5);
+
+}
+
+.db-form-control.md {
+    max-height: 40px;
+    font-size: var(--db-font-h6);
+
+}
+
+.db-form-control.sm{
+    max-height: 35px;
+    font-size: var(--db-font-small);
+
+}
+
+.db-form-control.xs{
+    max-height: 30px;
+    font-size: var(--db-font-small);
+
+}
+
+
+.db-form-control, .db-form-control:focus {
+
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+
+}
+
+ /* Focus state affecting the group */
+.db-form-group:has(.db-form-control:focus) {
+    outline: var(--border-sm) var(--border-solid) var(--border-color-info);
+    box-shadow: var(--db-box-shadow-sm) !important;
+    transition: all 6000 ease-in-out ;
+}
+
+/* Hover state affecting the group */
+.db-form-group:has(.db-btn:hover),
+.db-form-group:has(.db-btn-icon:hover),
+.db-form-group:has(.db-form-control:hover) {
+    outline: var(--border-sm) var(--border-solid) var(--border-color-info);
+    box-shadow: var(--db-box-shadow-xs) !important;
+    transition: all 6000 ease-in-out ;
+}
+
+
+
+/*
+============================================================================================================== 
+EXAMPLE 2
+==============================================================================================================
+*/
+
+/* <form id="exampleForm" class="db-form">
+    <div class="db-form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" class="db-form-control" required />
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" class="db-form-control" required />
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group">
+        <label for="role">Role</label>
+        <select id="role" class="db-form-control" required>
+            <option value="">Select role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+        </select>
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group">
+        <label for="bio">Bio</label>
+        <textarea id="bio" class="db-form-control"></textarea>
+        <div class="error-msg"></div>
+    </div>
+
+    <button type="submit" class="db-btn btn-contained btn-primary">Submit</button>
+</form> */
+
+
+/*
+============================================================================================================== 
+EXAMPLE 2
+==============================================================================================================
+*/
+
+/* <form id="exampleForm" class="db-form">
+    <div class="db-form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" class="db-form-control" required />
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group db-password-group">
+        <label for="password">Password</label>
+        <div class="db-input-wrapper">
+            <input type="password" id="password" placeholder="Enter password" class="db-form-control" required />
+            <button type="button" class="db-password-toggle">
+                <i class="fa fa-eye"></i>
+            </button>
+        </div>
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group">
+        <label for="role">Role</label>
+        <select id="role" class="db-form-control" required>
+            <option value="">Select role</option>
+            <option value="admin">Admin</option>
+            <option value="user">User</option>
+        </select>
+        <div class="error-msg"></div>
+    </div>
+
+    <div class="db-form-group">
+        <label for="bio">Bio</label>
+        <textarea id="bio" class="db-form-control"></textarea>
+        <div class="error-msg"></div>
+    </div>
+
+    <button type="submit" class="db-btn btn-contained btn-primary">Submit</button>
+</form> */
+

@@ -1,0 +1,120 @@
+
+
+/* ✅ Base Toolbar */
+/* ---------------------------
+   Base Toolbar
+--------------------------- */
+.db-toolbar {
+    width: 100%;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center;
+
+    color: var(--toolbar-text);
+
+    border-bottom: 1px solid var(--toolbar-border);
+
+    transition: var(--toolbar-transition);
+}
+
+/* ✅ Size Variants */
+/* ---------------------------
+   Toolbar Sizes
+--------------------------- */
+.db-toolbar-sm {
+    padding: var(--toolbar-padding-sm);
+    gap: var(--toolbar-gap-sm);
+    min-height: var(--toolbar-height-sm);
+}
+
+.db-toolbar-md {
+    padding: var(--toolbar-padding-md);
+    gap: var(--toolbar-gap-md);
+    min-height: var(--toolbar-height-md);
+}
+
+.db-toolbar-lg {
+    padding: var(--toolbar-padding-lg);
+    gap: var(--toolbar-gap-lg);
+    min-height: var(--toolbar-height-lg);
+}
+
+/* ✅ Toolbar Sections (Left / Center / Right)
+This makes it scalable for dashboard headers. */
+
+.db-toolbar-left,
+.db-toolbar-center,
+.db-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+}
+
+.db-toolbar-center {
+    flex: 1;
+    justify-content: center;
+}
+
+.db-toolbar-right {
+    justify-content: flex-end;
+}
+
+/* # ✅ Toolbar Links / Items */
+.db-toolbar-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--db-color-text-alt);
+    font-size: var(--db-font-h6);
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--toolbar-transition);
+}
+
+.db-toolbar-item:hover {
+    opacity: 0.75;
+    color: var(--db-color-primary)
+}
+
+.db-toolbar-item.active {
+    font-weight: 600;
+    border-bottom: 2px solid currentColor;
+}
+
+/* # ✅ Toolbar Variants
+# 🔹 Transparent (for overlays / hero headers) */
+.db-toolbar-transparent {
+    background: transparent;
+    border-bottom: none;
+}
+
+/* # 🔹 Elevated (for dashboard headers) */
+.db-toolbar-elevated {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* # 🔹 Footer Style */
+.db-toolbar-footer {
+    border-top: 1px solid var(--toolbar-border);
+    border-bottom: none;
+}
+
+/* # ✅ Vertical Toolbar (Sidebar Mode)
+Optional but powerful: */
+
+.db-toolbar-vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.db-toolbar-vertical .db-toolbar-item {
+    padding: 10px 14px;
+    border-radius: 6px;
+}
+
+.db-toolbar-vertical .db-toolbar-item.active {
+    background: rgba(0,0,0,0.05);
+    border-bottom: none;
+}

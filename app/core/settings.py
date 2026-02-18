@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     
     
     REDIS_URL: str = "redis://localhost:6379"
+    heartbeat_ttl: int = 60
 
 
     class Config:

@@ -1,0 +1,302 @@
+/* ---------------------------
+   Base Button
+--------------------------- */
+.db-btn,
+.db-icon-button {
+    font-family: var(--btn-font-family);
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--btn-transition);
+    text-decoration: none;
+    outline: none;
+}
+
+/* ---------------------------
+   Button Sizes
+--------------------------- */
+.db-btn.btn-xs,
+.db-icon-button.btn-xs {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.db-btn.btn-sm,
+.db-icon-button.btn-sm {
+    padding: 10px 8px;
+    font-size: 10px;
+}
+
+.db-btn.btn-md,
+.db-icon-button.btn-md {
+    padding: 10px 10px;
+    font-size: 13px;
+}
+
+.db-btn.btn-lg,
+.db-icon-button.btn-lg {
+    padding: 14px 14px;
+    font-size: 18px;
+}
+
+.db-btn.btn-xl,
+.db-icon-button.btn-xl {
+    padding: 18px 24px;
+    font-size: 20px;
+}
+
+/* ---------------------------
+   Button Rounded Options
+--------------------------- */
+.db-btn.btn-rounded,
+.db-icon-button.btn-rounded { border-radius: var(--btn-rounded); }
+.db-btn.btn-round,
+.db-icon-button.btn-round { border-radius: var(--btn-round); }
+.db-btn.btn-square,
+.db-icon-button.btn-square { border-radius: var(--btn-square); }
+.db-btn, .db-icon-button { border-radius: var(--btn-rounded); } /* default */
+
+/* ---------------------------
+   Button Variants
+--------------------------- */
+
+/* Contained */
+.db-btn.btn-contained,
+.db-icon-button.btn-contained {
+    color: var(--btn-light);
+}
+
+.db-btn.btn-contained.btn-primary,
+.db-icon-button.btn-contained.btn-primary {
+    background-color: var(--btn-primary);
+    color: var(--db--color-bg);
+}
+.db-btn.btn-contained.btn-error,
+.db-icon-button.btn-contained.btn-error {
+    background-color: var(--btn-error);
+    color: var(--db--color-bg);
+}
+.db-btn.btn-contained.btn-info,
+.db-icon-button.btn-contained.btn-info {
+    background-color: var(--btn-info);
+    color: var(--db--color-bg);
+}
+.db-btn.btn-contained.btn-alt,
+.db-icon-button.btn-contained.btn-alt {
+    background-color: var(--btn-alt);
+}
+.db-btn.btn-contained.btn-accent,
+.db-icon-button.btn-contained.btn-accent {
+    background-color: var(--btn-accent);
+    color: var(--db--color-bg);
+}
+.db-btn.btn-contained.btn-success,
+.db-icon-button.btn-contained.btn-success {
+    background-color: var(--btn-success);
+    color: var(--db--color-bg);
+}
+
+/* Hover effect */
+.db-btn.btn-contained:hover,
+.db-icon-button.btn-contained:hover {
+    opacity: 0.9;
+}
+
+/* Outlined */
+.db-btn.btn-outlined,
+.db-icon-button.btn-outlined {
+    background: transparent;
+    border: 2px solid currentColor;
+}
+
+.db-btn.btn-outlined.btn-primary,
+.db-icon-button.btn-outlined.btn-primary {
+    color: var(--btn-primary);
+    border-color: var(--btn-primary);
+}
+.db-btn.btn-outlined.btn-error,
+.db-icon-button.btn-outlined.btn-error {
+    color: var(--btn-error);
+    border-color: var(--btn-error);
+}
+.db-btn.btn-outlined.btn-info,
+.db-icon-button.btn-outlined.btn-info {
+    color: var(--btn-info);
+    border-color: var(--btn-info);
+}
+.db-btn.btn-outlined.btn-alt,
+.db-icon-button.btn-outlined.btn-alt {
+    color: var(--btn-alt);
+    border-color: var(--btn-alt);
+}
+.db-btn.btn-outlined.btn-accent,
+.db-icon-button.btn-outlined.btn-accent {
+    color: var(--btn-accent);
+    border-color: var(--btn-accent);
+}
+.db-btn.btn-outlined.btn-success,
+.db-icon-button.btn-outlined.btn-success {
+    color: var(--btn-success);
+    border-color: var(--btn-success);
+}
+
+/* Link */
+.db-btn.btn-link,
+.db-icon-button.btn-link {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    text-decoration: underline;
+}
+
+/* ---------------------------
+   Icon Button
+--------------------------- */
+.db-btn-icon,
+.db-icon-button .icon {
+    display: inline-flex;
+    margin-right: 6px;
+}
+
+/* Optional: icon-only buttons */
+.db-icon-button {
+    padding: 10px;
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+}
+
+/* Optional: icon-only buttons size */
+.db-icon-button.btn-sm{
+    width: 20px;
+    height: 20px;
+}
+.db-icon-button.btn-xs{
+    width: 20px;
+    height: 20px;
+}
+
+/* Hover Shadow */
+.db-btn:hover, .db-icon-button:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Disabled state */
+.db-btn:disabled,
+.db-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+
+
+/* 🔵 1. Contained Variants
+<h3>Contained Buttons</h3>
+
+<button class="db-btn btn-contained btn-primary btn-md">Primary</button>
+<button class="db-btn btn-contained btn-error btn-md">Error</button>
+<button class="db-btn btn-contained btn-info btn-md">Info</button>
+<button class="db-btn btn-contained btn-alt btn-md">Alt</button>
+<button class="db-btn btn-contained btn-accent btn-md">Accent</button>
+<button class="db-btn btn-contained btn-success btn-md">Success</button>
+
+🔵 2. Outlined Variants
+<h3>Outlined Buttons</h3>
+
+<button class="db-btn btn-outlined btn-primary btn-md">Primary</button>
+<button class="db-btn btn-outlined btn-error btn-md">Error</button>
+<button class="db-btn btn-outlined btn-info btn-md">Info</button>
+<button class="db-btn btn-outlined btn-alt btn-md">Alt</button>
+<button class="db-btn btn-outlined btn-accent btn-md">Accent</button>
+<button class="db-btn btn-outlined btn-success btn-md">Success</button>
+
+🔵 3. Link Variant
+<h3>Link Buttons</h3>
+
+<button class="db-btn btn-link">Default Link</button>
+<button class="db-btn btn-link btn-primary">Primary Link</button>
+
+🔵 4. Sizes (All Variants Example)
+<h3>Sizes</h3>
+
+<button class="db-btn btn-contained btn-primary btn-xs">XS</button>
+<button class="db-btn btn-contained btn-primary btn-sm">SM</button>
+<button class="db-btn btn-contained btn-primary btn-md">MD</button>
+<button class="db-btn btn-contained btn-primary btn-lg">LG</button>
+<button class="db-btn btn-contained btn-primary btn-xl">XL</button>
+
+🔵 5. Rounded Variants
+<h3>Rounded Variants</h3>
+
+<button class="db-btn btn-contained btn-primary btn-rounded">Rounded</button>
+<button class="db-btn btn-contained btn-primary btn-round">Full Round</button>
+<button class="db-btn btn-contained btn-primary btn-square">Square</button>
+
+🔵 6. Icon + Text Button
+<h3>Icon + Text</h3>
+
+<button class="db-btn btn-contained btn-success btn-md">
+    <span class="db-btn-icon">✓</span>
+    Save
+</button>
+
+<button class="db-btn btn-outlined btn-error btn-md">
+    <span class="db-btn-icon">✕</span>
+    Delete
+</button>
+
+🔵 7. Icon-Only Button
+<h3>Icon Only</h3>
+
+<button class="db-icon-button btn-contained btn-primary btn-round">
+    <span class="icon">🔍</span>
+</button>
+
+<button class="db-icon-button btn-outlined btn-accent btn-rounded">
+    <span class="icon">⚙</span>
+</button>
+
+🔵 8. Disabled States
+<h3>Disabled</h3>
+
+<button class="db-btn btn-contained btn-primary btn-md" disabled>
+    Disabled Contained
+</button>
+
+<button class="db-btn btn-outlined btn-error btn-md" disabled>
+    Disabled Outlined
+</button>
+
+<button class="db-icon-button btn-contained btn-success btn-round" disabled>
+    <span class="icon">✓</span>
+</button>
+
+🔥 9. Fully Mixed Example (Real Dashboard Style)
+<div style="display:flex; gap:12px; flex-wrap:wrap;">
+
+<button class="db-btn btn-contained btn-primary btn-md btn-rounded">
+    Dashboard
+</button>
+
+<button class="db-btn btn-outlined btn-success btn-lg btn-round">
+    Approve
+</button>
+
+<button class="db-btn btn-contained btn-error btn-sm btn-square">
+    Delete
+</button>
+
+<button class="db-btn btn-link">
+    View More
+</button>
+
+<button class="db-icon-button btn-contained btn-accent btn-round">
+    <span class="icon">🔔</span>
+</button>
+
+</div> */
