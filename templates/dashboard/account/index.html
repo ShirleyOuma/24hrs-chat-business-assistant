@@ -1,49 +1,61 @@
-{% extends "base_dash.html" %}
-{% block title %}Users {% endblock %}
+{% extends 'base_dash.html' %}
+{% block title %}
+  Users
+{% endblock %}
 {% block content %}
-<div class="workspace">
+  <div class="workspace" style="padding: 24px; display: block;">
+    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated" style="margin-bottom: 24px;">
+      <div class="db-toolbar-left">
+        <h5 class="db-title">Account Settings</h5>
+      </div>
+      <div class="db-toolbar-right">
+        <a href="/chatbot/api/v1/assistant/admin/dash/accounts/update" class="db-btn btn-primary btn-sm"><i class="fa fa-edit"></i> Edit Account</a>
+      </div>
+    </header>
 
-</div>
-
+    <div id="accountInfo" style="background: white; border-radius: 12px; padding: 24px; border: 1px solid #eee;">
+      <p style="color: #888;">Loading account information...</p>
+    </div>
+  </div>
 {% endblock %}
 
 {% block scripts %}
-<!-- WEB Socket -->]
-<!--
-      
-    CONTEXT:
-    -----------
-      + Data
-      + Authorization & SECURITY
-      + Authorization
-
-    -----------  
-      + Websockets
-
-      + Ticket List:
-        - All 
-        - Priority
-        - Unassigned
-        - Paused
-
-      + Assigned Ticket List
-
-      + Chat Component
-      
-    ACTIONS:
-    -----------
-      + Load Tickets
-      + Load Tickets
-      + Assigned Ticket
-      + Transfer Ticket
-      + Pause Ticket
-      + Websocket:
-        + Send Message
-          + audio
-          + Text
-          + Media
-          + FIle
-        + Receive Message
-
-  -->
+  <script>
+    async function loadAccount() {
+      try {
+        const token = localStorage.getItem('access_token')
+        if (!token) {
+          window.location.href = '/chatbot/api/v1/assistant/admin-login'
+          return
+        }
+    
+        const agentName = localStorage.getItem('agent_name') || 'Admin'
+        const agentEmail = localStorage.getItem('agent_email') || ''
+    
+        document.getElementById('accountInfo').innerHTML = `
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div style="display:flex; justify-content:space-between; padding:12px; background:#F7F6F3; border-radius:8px;">
+                            <span style="font-size:12px; color:#888;">Name</span>
+                            <span style="font-size:12px; font-weight:500;">${agentName}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:12px; background:#F7F6F3; border-radius:8px;">
+                            <span style="font-size:12px; color:#888;">Email</span>
+                            <span style="font-size:12px; font-weight:500;">${agentEmail}</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:12px; background:#F7F6F3; border-radius:8px;">
+                            <span style="font-size:12px; color:#888;">Plan</span>
+                            <span style="font-size:12px; font-weight:500;">Standard</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding:12px; background:#F7F6F3; border-radius:8px;">
+                            <span style="font-size:12px; color:#888;">Status</span>
+                            <span style="font-size:12px; font-weight:500; color:#3D9970;">Active</span>
+                        </div>
+                    </div>
+                `
+      } catch (e) {
+        document.getElementById('accountInfo').innerHTML = '<p style="color:#888">Account details unavailable.</p>'
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadAccount)
+  </script>
 {% endblock %}

@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 
-from app.db.session import get_db
-from app.core.responses import api_response
+from app.db.sessions import get_db
+from app.utils.helpers import api_response 
 
-router = APIRouter(prefix="/health", tags=["Health"])
+router = APIRouter(prefix="/health", tags=["Health"]) 
 
 
 @router.get("")

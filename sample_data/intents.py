@@ -1047,7 +1047,7 @@ INTENTS = [
             "ما هي قدراتك"
         ],
         "response_type": "static",
-        "response": "I can help you with:\n• Answering questions about our business\n• Providing information about products/services\n• Connecting you with our team\n• Taking down your information for follow-up\n\nWhat would you like help with?"
+        "response": "I can help you with:• Answering questions about our business• Providing information about products/services• Connecting you with our team• Taking down your information for follow-upWhat would you like help with?"
     },
 
     {
@@ -1312,7 +1312,7 @@ INTENTS = [
             "مساعدة", "أحتاج مساعدة", "كيف يعمل هذا"
         ],
         "response_type": "static",
-        "response": "I can help you with:\n• Business information (hours, location, contact)\n• Products and services\n• Pricing and policies\n• Booking appointments\n• Connecting with our team\n\nType 'go back' to undo, 'skip' to skip optional steps, or just ask me anything!"
+        "response": "I can help you with:• Business information (hours, location, contact)• Products and services• Pricing and policies• Booking appointments• Connecting with our teamType 'go back' to undo, 'skip' to skip optional steps, or just ask me anything!"
     },
 
     

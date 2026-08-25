@@ -1,227 +1,218 @@
 <header class="db-toolbar db-toolbar-md db-toolbar-elevated border-bottom border-md">
 
-    <div class="db-toolbar-left">
+  <div class="db-toolbar-left">
+    <div class="db-sidebar-brand db-brand-sm">
+      <button id="db-sb-collapse-btn" class="db-collapse-btn db-icon-button btn-md btn-contained">
+        <i class="fa fa-bars" aria-hidden="true"></i>
+      </button>
+      <button class="db-icon-button btn-md btn-contained" onclick="history.back()">
+        <i class="fa fa-arrow-circle-left" aria-hidden="true"></i>
+      </button>
+      <button class="db-icon-button btn-md btn-contained" onclick="history.forward()">
+        <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
 
-        <div class="db-sidebar-brand db-brand-sm">
+  <div class="db-toolbar-center">
+    <div class="db-sidebar-brand-text" id="headerPageTitle">DASHBOARD</div>
+  </div>
 
-            <button id="db-sb-collapse-btn" class="db-collapse-btn db-icon-button btn-md btn-contained">
-                    <i class="fa fa-bars" aria-hidden="true"></i>
-            </button>
-            <button class="db-icon-button btn-md btn-contained db-dropdown-toggle">
-                <i class="fa fa-arrow-circle-left" aria-hidden="true"></i>
-            </button>
-            <button class="db-icon-button btn-md btn-contained db-dropdown-toggle">
-                <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>
-            </button>
+  <div class="db-toolbar-right">
 
+    <!-- LLM HEALTH -->
+    <div class="db-dropdown db-dropdown-llm-health">
+      <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+        <i class="fa fa-heartbeat"></i>
+        <span class="db-health-dot healthy" id="llmHealthDot"></span>
+      </button>
+      <div class="db-dropdown-menu bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-llm-health-menu">
+        <div class="db-llm-health-header">
+          <span>LLM Health Monitor</span>
+          <span class="db-health-global healthy" id="llmHealthStatus">Checking...</span>
         </div>
-
+        <ul class="db-llm-health-list">
+          <li class="db-llm-item" id="llmCurrentModel">
+            <div class="db-llm-icon"><i class="fa fa-robot"></i></div>
+            <div class="db-llm-content">
+              <div class="db-llm-top">
+                <span class="db-llm-name" id="llmModelName">HuggingFace</span>
+                <span class="db-llm-provider" id="llmProvider">Mistral-7B</span>
+              </div>
+              <div class="db-llm-meta">
+                <span class="db-last-check" id="llmLastCheck">Checking...</span>
+              </div>
+            </div>
+            <div class="db-status-indicator" id="llmStatusDot"></div>
+          </li>
+        </ul>
+        <div class="db-llm-footer">
+          <a href="/chatbot/api/v1/assistant/admin/dash/analytics/tickets">View Metrics</a>
+        </div>
+      </div>
     </div>
 
-    <div class="db-toolbar-center">
-
-            <div class="db-sidebar-brand-text">
-                dashboard
+    <!-- NOTIFICATIONS -->
+    <div class="db-dropdown db-dropdown-notifications">
+      <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+        <i class="fa fa-bell"></i>
+        <span class="db-notification-count" id="notifCount">0</span>
+      </button>
+      <div class="db-dropdown-menu bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-notification-menu">
+        <div class="db-notification-header">
+          <span>Notifications</span>
+          <button class="db-mark-all" onclick="markAllRead()">Mark all as read</button>
+        </div>
+        <ul class="db-notification-list" id="notifList">
+          <li class="db-notification-item">
+            <div class="db-ticket-content">
+              <span class="db-ticket-title">Loading...</span>
             </div>
-
+          </li>
+        </ul>
+        <div class="db-notification-footer">
+          <a href="/chatbot/api/v1/assistant/admin/dash/tickets">View all tickets</a>
+        </div>
+      </div>
     </div>
 
-    <div class="db-toolbar-right">
-
-        <!--HEALTH CHECK-->
-        <div class="db-dropdown db-dropdown-llm-health">
-
-            <!-- Trigger -->
-            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
-                <i class="fa fa-heartbeat"></i>
-                <span class="db-health-dot healthy"></span>
-            </button>
-
-            <!-- Menu -->
-            <div
-                class="db-dropdown-menu  bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-llm-health-menu">
-
-                <div class="db-llm-health-header">
-                    <span>LLM Health Monitor</span>
-                    <span class="db-health-global healthy">All Systems Operational</span>
-                </div>
-
-                <ul class="db-llm-health-list">
-
-                    <!-- Healthy -->
-                    <li class="db-llm-item healthy">
-                        <div class="db-llm-icon">
-                            <i class="fa fa-robot"></i>
-                        </div>
-
-                        <div class="db-llm-content">
-                            <div class="db-llm-top">
-                                <span class="db-llm-name">GPT-4 Turbo</span>
-                                <span class="db-llm-provider">OpenAI</span>
-                            </div>
-
-                            <div class="db-llm-meta">
-                                <span class="db-latency">210ms</span>
-                                <span class="db-last-check">Checked 30s ago</span>
-                            </div>
-                        </div>
-
-                        <div class="db-status-indicator healthy"></div>
-                    </li>
-
-                    <!-- Degraded -->
-                    <li class="db-llm-item degraded">
-                        <div class="db-llm-icon">
-                            <i class="fa fa-robot"></i>
-                        </div>
-
-                        <div class="db-llm-content">
-                            <div class="db-llm-top">
-                                <span class="db-llm-name">Claude 3</span>
-                                <span class="db-llm-provider">Anthropic</span>
-                            </div>
-
-                            <div class="db-llm-meta">
-                                <span class="db-latency">980ms</span>
-                                <span class="db-last-check">Checked 12s ago</span>
-                            </div>
-                        </div>
-
-                        <div class="db-status-indicator degraded"></div>
-                    </li>
-
-                    <!-- Down -->
-                    <li class="db-llm-item down">
-                        <div class="db-llm-icon">
-                            <i class="fa fa-robot"></i>
-                        </div>
-
-                        <div class="db-llm-content">
-                            <div class="db-llm-top">
-                                <span class="db-llm-name">Local LLaMA</span>
-                                <span class="db-llm-provider">On-Prem</span>
-                            </div>
-
-                            <div class="db-llm-meta">
-                                <span class="db-error-count">3 errors</span>
-                                <span class="db-last-check">Failed 5s ago</span>
-                            </div>
-                        </div>
-
-                        <div class="db-status-indicator down"></div>
-                    </li>
-
-                </ul>
-
-                <div class="db-llm-footer">
-                    <a href="#">View Detailed Metrics</a>
-                </div>
-
-            </div>
+    <!-- PROFILE -->
+    <div class="db-dropdown db-dropdown-profile">
+      <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
+        <i class="fa fa-user" aria-hidden="true"></i>
+      </button>
+      <div class="db-dropdown-menu bottom-left db-dropdown-profile-menu db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+        <div class="db-profile-header">
+          <div style="width:36px;height:36px;border-radius:50%;background:#1A1917;display:flex;align-items:center;justify-content:center;color:#D4A843;font-weight:600;font-size:14px;" id="headerAvatar">A</div>
+          <div>
+            <div class="db-profile-name" id="headerProfileName">Loading...</div>
+            <div class="db-profile-email" id="headerProfileEmail"></div>
+          </div>
         </div>
-
-        <!--ALERTS / NOTIFICATIONS DROPDOWN-->
-        <div class="db-dropdown db-dropdown-notifications">
-
-            <!-- Trigger -->
-            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
-                <i class="fa fa-bell"></i>
-                <span class="db-notification-count">3</span>
-            </button>
-
-            <!-- Menu -->
-            <div
-                class="db-dropdown-menu bottom-left db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid db-notification-menu">
-
-                <!-- Header -->
-                <div class="db-notification-header">
-                    <span>Notifications</span>
-                    <button class="db-mark-all">Mark all as read</button>
-                </div>
-
-                <ul class="db-notification-list">
-
-                    <!-- Item -->
-                    <li class="db-notification-item unread">
-                        <div class="db-ticket-icon">
-                            <i class="fa fa-ticket-alt"></i>
-                        </div>
-
-                        <div class="db-ticket-content">
-                            <div class="db-ticket-top">
-                                <span class="db-ticket-title">Server downtime issue</span>
-                                <span class="db-ticket-date">2m ago</span>
-                            </div>
-
-                            <div class="db-ticket-meta">
-                                <span class="db-badge db-priority-high">High</span>
-                                <span class="db-badge db-status-open">Open</span>
-                            </div>
-                        </div>
-                    </li>
-
-                    <li class="db-notification-item">
-                        <div class="db-ticket-icon">
-                            <i class="fa fa-ticket-alt"></i>
-                        </div>
-
-                        <div class="db-ticket-content">
-                            <div class="db-ticket-top">
-                                <span class="db-ticket-title">Login not working</span>
-                                <span class="db-ticket-date">1h ago</span>
-                            </div>
-
-                            <div class="db-ticket-meta">
-                                <span class="db-badge db-priority-medium">Medium</span>
-                                <span class="db-badge db-status-pending">Pending</span>
-                            </div>
-                        </div>
-                    </li>
-
-                </ul>
-
-                <!-- Footer -->
-                <div class="db-notification-footer">
-                    <a href="#">View all tickets</a>
-                </div>
-
-            </div>
-        </div>
-
-        <!--PROFILE DROPDOWN-->
-        <div class="db-dropdown db-dropdown-profile">
-
-            <!-- Trigger -->
-            <button class="db-icon-button btn-md btn-link db-dropdown-toggle">
-                <i class="fa fa-user" aria-hidden="true"></i>
-            </button>
-
-            <!-- Menu -->
-            <div
-                class="db-dropdown-menu bottom-left db-dropdown-profile-menu db-dropdown-lg db-dropdown-right db-dropdown-bottom db-dropdown-solid">
-
-                <!-- Profile Header -->
-                <div class="db-profile-header">
-                    <img src="https://i.pravatar.cc/100" alt="Profile">
-                    <div>
-                        <div class="db-profile-name">Paul Barasa</div>
-                        <div class="db-profile-email">paul@example.com</div>
-                    </div>
-                </div>
-
-                <ul>
-                    <li><button class="db-dropdown-item">View Profile</button></li>
-                    <li><button class="db-dropdown-item">Settings</button></li>
-                    <li><button class="db-dropdown-item">Billing</button></li>
-
-                    <li class="db-dropdown-divider"></li>
-
-                    <li><button class="db-dropdown-item db-danger">Log out</button></li>
-                </ul>
-
-            </div>
-        </div>
-        
+        <ul>
+          <li><button class="db-dropdown-item" onclick="window.location.href='/chatbot/api/v1/assistant/admin/dash/profile'"><i class="fa fa-user"></i> View Profile</button></li>
+          <li><button class="db-dropdown-item" onclick="window.location.href='/chatbot/api/v1/assistant/admin/dash/profile/update'"><i class="fa fa-cog"></i> Settings</button></li>
+          <li class="db-dropdown-divider"></li>
+          <li><button class="db-dropdown-item db-danger" onclick="window.location.href='/chatbot/api/v1/assistant/admin/logout'"><i class="fa fa-sign-out"></i> Log out</button></li>
+        </ul>
+      </div>
     </div>
 
+  </div>
 </header>
+
+<script>
+(function() {
+    const path = window.location.pathname;
+    const titles = {
+        '/admin/dash': 'DASHBOARD',
+        '/admin/dash/tickets': 'TICKETS',
+        '/admin/dash/profile': 'PROFILE',
+        '/admin/dash/account': 'ACCOUNT',
+        '/admin/dash/users/list': 'USERS',
+        '/admin/dash/analytics/tickets': 'ANALYTICS',
+    };
+    const match = Object.keys(titles).find(k => path.includes(k));
+    const el = document.getElementById('headerPageTitle');
+    if (el && match) el.textContent = titles[match];
+})();
+
+// ── Load profile info ──
+(function() {
+    const name = localStorage.getItem('agent_name') || 'Admin';
+    const email = localStorage.getItem('agent_email') || '';
+    const nameEl = document.getElementById('headerProfileName');
+    const emailEl = document.getElementById('headerProfileEmail');
+    const avatarEl = document.getElementById('headerAvatar');
+    if (nameEl) nameEl.textContent = name;
+    if (emailEl) emailEl.textContent = email;
+    if (avatarEl) avatarEl.textContent = name[0].toUpperCase();
+})();
+
+// ── Load real notifications from tickets ──
+async function loadNotifications() {
+    try {
+        const token = localStorage.getItem('access_token');
+        const res = await fetch('http://localhost:8000/chatbot/api/v1/tickets/list', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        const tickets = json.data || json || [];
+        const unread = tickets.slice(0, 5);
+
+        const countEl = document.getElementById('notifCount');
+        if (countEl) countEl.textContent = unread.length;
+
+        const list = document.getElementById('notifList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        if (unread.length === 0) {
+            list.innerHTML = '<li class="db-notification-item"><div class="db-ticket-content"><span class="db-ticket-title">No new notifications</span></div></li>';
+            return;
+        }
+
+        unread.forEach(t => {
+            const slots = t.slots || {};
+            const li = document.createElement('li');
+            li.className = 'db-notification-item unread';
+            li.innerHTML = `
+                <div class="db-ticket-icon"><i class="fa fa-ticket-alt"></i></div>
+                <div class="db-ticket-content">
+                    <div class="db-ticket-top">
+                        <span class="db-ticket-title">${slots.name || t.intent}</span>
+                        <span class="db-ticket-date">${new Date(t.created_at).toLocaleTimeString()}</span>
+                    </div>
+                    <div class="db-ticket-meta">
+                        <span class="db-badge db-priority-${t.priority === 'high' ? 'high' : 'medium'}">${t.priority}</span>
+                        <span class="db-badge db-status-open">${t.status}</span>
+                    </div>
+                </div>`;
+            li.onclick = () => window.location.href = '/chatbot/api/v1/assistant/admin/dash/tickets';
+            list.appendChild(li);
+        });
+    } catch(e) {
+        console.error('loadNotifications error:', e);
+    }
+}
+
+function markAllRead() {
+    const countEl = document.getElementById('notifCount');
+    if (countEl) countEl.textContent = '0';
+    const items = document.querySelectorAll('#notifList .db-notification-item');
+    items.forEach(i => i.classList.remove('unread'));
+}
+
+// ── Check LLM health ──
+async function checkLLMHealth() {
+    const statusEl = document.getElementById('llmHealthStatus');
+    const dotEl = document.getElementById('llmStatusDot');
+    const checkEl = document.getElementById('llmLastCheck');
+
+    try {
+        const start = Date.now();
+        const res = await fetch('http://localhost:8000/chatbot/api/v1/health', { method: 'GET' });
+        const latency = Date.now() - start;
+
+        if (res.ok) {
+            if (statusEl) { statusEl.textContent = 'All Systems Operational'; statusEl.className = 'db-health-global healthy'; }
+            if (dotEl) { dotEl.className = 'db-status-indicator healthy'; }
+            if (checkEl) checkEl.textContent = `${latency}ms — Just checked`;
+        } else {
+            if (statusEl) { statusEl.textContent = 'Degraded'; statusEl.className = 'db-health-global degraded'; }
+            if (dotEl) dotEl.className = 'db-status-indicator degraded';
+        }
+    } catch(e) {
+        if (statusEl) { statusEl.textContent = 'Service Unavailable'; statusEl.className = 'db-health-global down'; }
+        if (dotEl) dotEl.className = 'db-status-indicator down';
+        if (checkEl) checkEl.textContent = 'Failed to connect';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadNotifications();
+    checkLLMHealth();
+    setInterval(loadNotifications, 30000);
+    setInterval(checkLLMHealth, 60000);
+});
+</script>

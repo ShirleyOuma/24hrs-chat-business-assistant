@@ -2,6 +2,8 @@ from uuid import UUID
 from typing import Optional 
 from datetime import timedelta, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from app.domains.tickets.models import Ticket
 
 from app.domains.analytics.services import AnalyticsManager
 from app.core.exception_handlers.main import handle_Service_exception
@@ -207,6 +209,21 @@ class TicketService:
 
         except Exception as e:
             handle_Service_exception(e, "GET TICKET BY ID")
+            
+    async def get_active_ticket_for_client(self, client_id: str):
+        try: 
+            stmt = select(Ticket).where(
+                Ticket.client_id == client_id,
+                Ticket.status == 'open',
+                Ticket.assigned_to.isnot(None)
+            ).order_by(Ticket.created_at.desc()).limit(1)
+            
+            result = await self.db.execute(stmt)
+            ticket = result.scalar_one_or_none()
+            return ticket
+        except Exception as e:
+            print(f"[TICKET_SERVICE] Error getting active ticket: {e}")
+            return None
 
     
     async def get_ticket_by_ids(self, params: TicketQueryParams_agent) -> Ticket:
@@ -268,7 +285,7 @@ class TicketService:
         message: str | None = None,
         assigned_to: str | None = None,
     ):
-        ticket = await self.repo.get_by_id(ticket_id)
+        ticket = await self.ticket_repo.get_by_id(ticket_id)
         if not ticket:
             raise ValueError("Ticket not found")
 
@@ -281,12 +298,15 @@ class TicketService:
         await self.db.commit()
         await self.db.refresh(ticket)
 
-        # 🔔 Push WebSocket update
-        await WSManager.send(
-            ticket.client_id,
-            format_ticket_update(ticket),
-        )
-
+        # Pushing WebSocket update
+        try:
+            from app.core.websocket.managers.client import conn_manager as ws_client_conn_manager
+            await ws_client_conn_manager.send(
+                client_id=ticket.client_id,
+                message={"type": "system", "text": f"Your ticket has been {status}."}
+            )
+        except Exception as e:
+            print(f"[TICKET] WS notify failed: {e}")
         return ticket
 
     # ===========================================================================================

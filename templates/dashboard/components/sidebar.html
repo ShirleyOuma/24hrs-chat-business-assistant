@@ -1,56 +1,61 @@
 <aside class="db-sidebar-container">
 
-    <!-- Sidebar Menu -->
-    <div id="db-sidebar-menu-1" class="db-sidebar-menu ">
-
-        <!-- Sidebar Toolbar -->
-        <div class="db-toolbar db-toolbar-sm db-toolbar-elevated border-lg border-solid border-bottom">
-
-            <!-- Sidebar Toolbar Left -->
+    <!-- Brand -->
+    <div class="db-sidebar-menu">
+        <div class="db-toolbar db-toolbar-sm" style="background:transparent!important;border-bottom:1px solid rgba(255,255,255,0.07)!important;padding:0 16px!important">
             <div class="db-toolbar-left">
                 <div class="db-sidebar-brand db-brand-sm">
-
-                    <!-- <div class="db-logo">
-                        <i class="fa-solid fa-house"></i>
-                    </div> -->
-
-                    <button  id="db-sb-collapse-btn" class="db-collapse-btn db-icon-button btn-md btn-link">
-                        <span class="db-logo">
-                            <i class="fa fa-home" aria-hidden="true"></i>
-                        </span>
-                    </button>
-        
-                    <div class="db-sidebar-brand-text">
-                        AI Chat BOT
-                    </div>
-        
+                    <span class="db-logo"><i class="fa fa-robot" aria-hidden="true"></i></span>
+                    <div class="db-sidebar-brand-text">AI Chat BOT</div>
                 </div>
             </div>
-    
-            <!-- Sidebar Toolbar Left -->
-            <div class="db-toolbar-right">
-                <button id="db-sb-collapse-btn" class="db-collapse-btn db-icon-button btn-sm btn-link">
-                    <i class="fa fa-times"></i>
-                </button>
-            </div>
-
         </div>
 
+        <!-- Nav Items -->
+        <nav style="padding:8px 0;flex:1">
+            <a href="/chatbot/api/v1/assistant/admin/dash" class="db-sidebar-nav active">
+                <div class="sb-nav" style="display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-th-large" aria-hidden="true"></i>
+                    <span class="sb-nav-text">Dashboard</span>
+                </div>
+            </a>
+            <a href="/chatbot/api/v1/assistant/admin/dash/tickets" class="db-sidebar-nav active">
+                <div class="sb-nav" style="display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-ticket" aria-hidden="true"></i>
+                    <span class="sb-nav-text">Tickets</span>
+                    <span class="db-pill" id="ticketCount">0</span>
+                </div>
+            </a>
+            <a href="/chatbot/api/v1/assistant/admin/dash/account" class="db-sidebar-nav">
+                <div class="sb-nav" style="display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-building" aria-hidden="true"></i>
+                    <span class="sb-nav-text">Accounts</span>
+                </div>
+            </a>
+            <a href="/chatbot/api/v1/assistant/admin/dash/users/list" class="db-sidebar-nav">
+                <div class="sb-nav" style="display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-users" aria-hidden="true"></i>
+                    <span class="sb-nav-text">Users</span>
+                </div>
+            </a>
+            <a href="/chatbot/api/v1/assistant/admin/dash/analytics/tickets" class="db-sidebar-nav">
+                <div class="sb-nav" style="display:flex;align-items:center;gap:10px">
+                    <i class="fa fa-bar-chart" aria-hidden="true"></i>
+                    <span class="sb-nav-text">Analytics</span>
+                </div>
+            </a>
+        </nav>
     </div>
-    
-    <!-- Sidebar Footer Menu -->
+
+    <!-- Footer -->
     <div class="db-sidebar-menu sidebar-footer">
-        <a href="#" id="db-sb-settings" class="db-sidebar-footer-nav">
-            <div class="sb-nav-icon">
-                <i class="fa fa-cog" aria-hidden="true"></i>
-            </div>
-            <div class="sb-nav-text">settings</div>
+        <a href="/chatbot/api/v1/assistant/admin/dash/profile" class="db-sidebar-footer-nav">
+            <div class="sb-nav-icon"><i class="fa fa-cog" aria-hidden="true"></i></div>
+            <div class="sb-nav-text">Settings</div>
         </a>
-        <a href="#" id="db-sb-settings" class="db-sidebar-footer-nav">
-            <div class="sb-nav-icon">
-                <i class="fa fa-sign-out" aria-hidden="true"></i>
-            </div>
-            <div class="sb-nav-text">logout</div>
+        <a href="/chatbot/api/v1/assistant/admin/logout" class="db-sidebar-footer-nav">
+            <div class="sb-nav-icon"><i class="fa fa-sign-out" aria-hidden="true"></i></div>
+            <div class="sb-nav-text">Logout</div>
         </a>
     </div>
 

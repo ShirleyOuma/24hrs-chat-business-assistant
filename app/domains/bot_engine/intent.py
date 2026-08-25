@@ -37,7 +37,7 @@ class IntentLogic:
     def _load_business_data(self):
         """Load business knowledge from JSON file."""
         try:
-            base_path = Path(__file__).parent.parent.parent.parent / "knowledge" / "base.json"
+            base_path = Path(__file__).parent / "knowledge" / "base.json"
             with open(base_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return data.get("business", {})
@@ -265,9 +265,10 @@ class IntentLogic:
             )
             followup = get_translation("faq_followup", detected_lang)
             session_state.last_bot_question = followup
-            return f"{faq_response}\n\n{followup}"
+            return f"{faq_response}\n\n{followup}" 
 
         # SERVICE/PRODUCT INQUIRY
+        
         if intent in ["services_inquiry", "product_inquiry"]:
             service_response = self._handle_service_inquiry(intent, detected_lang)
             session_state.conversation_stage = ConversationStage.SERVICE_FOLLOWUP
@@ -539,11 +540,11 @@ class IntentLogic:
 
         # Validation failed - give specific feedback
         validation_errors = {
-            "en": "I didn't catch a valid email or phone number. Please provide:\n• Email: example@domain.com\n• Phone: 0712345678 or +254712345678",
-            "sw": "Sikupata barua pepe au nambari ya simu sahihi. Tafadhali toa:\n• Barua pepe: mfano@domain.com\n• Simu: 0712345678",
-            "fr": "Je n'ai pas trouvé d'email ou numéro valide. Veuillez fournir:\n• Email: exemple@domaine.com\n• Téléphone: 0712345678",
-            "ar": "لم أجد بريداً إلكترونياً أو رقم هاتف صحيح. يرجى تقديم:\n• البريد الإلكتروني: example@domain.com\n• الهاتف: 0712345678",
-            "es": "No encontré un email o teléfono válido. Por favor proporciona:\n• Email: ejemplo@dominio.com\n• Teléfono: 0712345678"
+            "en": "I didn't catch a valid email or phone number. Please provide:• Email: example@domain.com• Phone: 0712345678 or +254712345678",
+            "sw": "Sikupata barua pepe au nambari ya simu sahihi. Tafadhali toa:• Barua pepe: mfano@domain.com• Simu: 0712345678",
+            "fr": "Je n'ai pas trouvé d'email ou numéro valide. Veuillez fournir:• Email: exemple@domaine.com• Téléphone: 0712345678",
+            "ar": "لم أجد بريداً إلكترونياً أو رقم هاتف صحيح. يرجى تقديم:• البريد الإلكتروني: example@domain.com• الهاتف: 0712345678",
+            "es": "No encontré un email o teléfono válido. Por favor proporciona:• Email: ejemplo@dominio.com• Teléfono: 0712345678"
         }
         return validation_errors.get(language, validation_errors["en"])
 
@@ -682,24 +683,151 @@ class IntentLogic:
         detected_lang: str,
         session_state: SessionState
     ) -> Optional[str]:
-        """Handle FAQ intents using Hugging Face LLM for dynamic responses."""
-        from app.ai.llm.llm_client import run_llm_main
-        
-        # Build context from business data
-        context_map = {
-            "business_hours": f"Business hours: Monday-Friday {self.business_data.get('business_hours', {}).get('monday', '9 AM-6 PM')}, Saturday {self.business_data.get('business_hours', {}).get('saturday', '10 AM-2 PM')}, Sunday Closed.",
-            "location": f"Head office: {self.business_data.get('head_office_location', 'Nairobi, Kenya')}. Branches: Mombasa, Kisumu, Dar es Salaam.",
-            "contact_information": f"Phone: {self.business_data.get('contact', {}).get('phone', '+254 700 123456')}, Email: {self.business_data.get('contact', {}).get('email', 'info@technova.co.ke')}",
-            "payment_methods": "We accept: Cash, Visa, Mastercard, M-Pesa, PayPal, Apple Pay, Google Pay. No checks.",
-            "pricing_inquiry": "Pricing varies by service. Basic services start at KSh 1,000. For quotes, contact our team.",
-            "company_overview": f"{self.business_data.get('name', 'TechNova Solutions')} - Founded {self.business_data.get('founding_year', '2015')} in {self.business_data.get('head_office_location', 'Nairobi')}. Technology company serving East Africa.",
+        """Handle FAQ intents - answer directly from knowledge base, LLM only as fallback."""
+
+        hours = self.business_data.get("business_hours", {})
+        contact = self.business_data.get("contact", {})
+        location = self.business_data.get("head_office_location", "Nairobi, Kenya")
+        branches = self.business_data.get("branch_locations", [])
+        branches_text = ", ".join(branches)
+
+        direct_answers = {
+            "business_hours": {
+                "en": f"We are open Monday–Friday {hours.get('monday', '9:00 AM – 6:00 PM')}, Saturday {hours.get('saturday', '10:00 AM – 2:00 PM')}, and closed on Sundays.",
+                "sw": f"Tunafungua Jumatatu–Ijumaa {hours.get('monday', '9:00 AM – 6:00 PM')}, Jumamosi {hours.get('saturday', '10:00 AM – 2:00 PM')}, na kufungwa Jumapili.",
+                "fr": f"Nous sommes ouverts du lundi au vendredi {hours.get('monday', '9h00–18h00')}, samedi {hours.get('saturday', '10h00–14h00')}, fermés le dimanche.",
+                "es": f"Abrimos de lunes a viernes {hours.get('monday', '9:00 AM – 6:00 PM')}, sábado {hours.get('saturday', '10:00 AM – 2:00 PM')}, cerrados los domingos.",
+                "ar": f"نحن مفتوحون من الاثنين إلى الجمعة {hours.get('monday', '9:00 AM – 6:00 PM')}، السبت {hours.get('saturday', '10:00 AM – 2:00 PM')}، مغلقون الأحد.",
+            },
+            "holiday_hours": {
+                "en": f"We are generally closed on public holidays. Regular hours: Monday–Friday {hours.get('monday', '9:00 AM – 6:00 PM')}.",
+                "sw": f"Tunafungwa siku za likizo. Saa za kawaida: Jumatatu–Ijumaa {hours.get('monday', '9:00 AM – 6:00 PM')}.",
+                "fr": f"Nous sommes fermés les jours fériés. Heures normales: lundi–vendredi {hours.get('monday', '9h00–18h00')}.",
+                "es": f"Estamos cerrados en días festivos. Horario normal: lunes–viernes {hours.get('monday', '9:00 AM – 6:00 PM')}.",
+                "ar": f"نحن مغلقون في العطل الرسمية. ساعات العمل: الاثنين–الجمعة {hours.get('monday', '9:00 AM – 6:00 PM')}.",
+            },
+            "after_hours": {
+                "en": f"Outside business hours, email us at {contact.get('email', 'info@technova.co.ke')} and we will respond the next business day.",
+                "sw": f"Nje ya saa za kazi, tuma barua pepe kwa {contact.get('email', 'info@technova.co.ke')}.",
+                "fr": f"En dehors des heures ouvrables, écrivez à {contact.get('email', 'info@technova.co.ke')}.",
+                "es": f"Fuera del horario, escríbenos a {contact.get('email', 'info@technova.co.ke')}.",
+                "ar": f"خارج ساعات العمل، راسلنا على {contact.get('email', 'info@technova.co.ke')}.",
+            },
+            "location": {
+                "en": f"Our head office is in {location}. We also have branches in {branches_text}.",
+                "sw": f"Ofisi kuu yetu iko {location}. Tuna matawi pia katika {branches_text}.",
+                "fr": f"Notre siège est à {location}. Nous avons aussi des succursales à {branches_text}.",
+                "es": f"Nuestra oficina principal está en {location}. También tenemos sucursales en {branches_text}.",
+                "ar": f"مكتبنا الرئيسي في {location}. لدينا فروع في {branches_text}.",
+            },
+            "contact_information": {
+                "en": f"Call us at {contact.get('phone', '+254 700 123456')} or email {contact.get('email', 'info@technova.co.ke')}.",
+                "sw": f"Piga simu {contact.get('phone', '+254 700 123456')} au tuma barua pepe {contact.get('email', 'info@technova.co.ke')}.",
+                "fr": f"Appelez-nous au {contact.get('phone', '+254 700 123456')} ou écrivez à {contact.get('email', 'info@technova.co.ke')}.",
+                "es": f"Llámenos al {contact.get('phone', '+254 700 123456')} o escriba a {contact.get('email', 'info@technova.co.ke')}.",
+                "ar": f"اتصل بنا على {contact.get('phone', '+254 700 123456')} أو راسلنا على {contact.get('email', 'info@technova.co.ke')}.",
+            },
+            "payment_methods": {
+                "en": "We accept Cash, Visa, Mastercard, M-Pesa, PayPal, Apple Pay and Google Pay.",
+                "sw": "Tunakubali Cash, Visa, Mastercard, M-Pesa, PayPal, Apple Pay na Google Pay.",
+                "fr": "Nous acceptons Espèces, Visa, Mastercard, M-Pesa, PayPal, Apple Pay et Google Pay.",
+                "es": "Aceptamos Efectivo, Visa, Mastercard, M-Pesa, PayPal, Apple Pay y Google Pay.",
+                "ar": "نقبل النقد، Visa، Mastercard، M-Pesa، PayPal، Apple Pay وGoogle Pay.",
+            },
+            "pricing_inquiry": {
+                "en": "Our pricing varies by service. Basic services start at KSh 1,000. Contact us for a detailed quote.",
+                "sw": "Bei inategemea huduma. Huduma za msingi zinaanzia KSh 1,000. Wasiliana nasi kwa bei halisi.",
+                "fr": "Nos tarifs varient selon le service. Dès KSh 1 000. Contactez-nous pour un devis.",
+                "es": "Los precios varían según el servicio. Desde KSh 1,000. Contáctenos para un presupuesto.",
+                "ar": "تتفاوت الأسعار حسب الخدمة. تبدأ من 1,000 شلن. تواصل معنا للحصول على عرض.",
+            },
+            "discounts": {
+                "en": "Yes! We offer volume discounts for businesses and seasonal promotions. Contact us to learn about current offers.",
+                "sw": "Ndiyo! Tunatoa punguzo kwa biashara na promotions za kipindi. Wasiliana nasi.",
+                "fr": "Oui! Nous offrons des remises volume et promotions saisonnières. Contactez-nous.",
+                "es": "¡Sí! Ofrecemos descuentos por volumen y promociones estacionales. Contáctenos.",
+                "ar": "نعم! نقدم خصومات للشركات وعروض موسمية. تواصل معنا.",
+            },
+            "cancellation_policy": {
+                "en": "You can cancel appointments up to 24 hours in advance at no charge. Late cancellations may incur a fee.",
+                "sw": "Unaweza kufuta miadi hadi masaa 24 kabla bila malipo. Kufuta kuchelewa kunaweza kuwa na ada.",
+                "fr": "Vous pouvez annuler jusqu'à 24h à l'avance sans frais. Les annulations tardives peuvent entraîner des frais.",
+                "es": "Puede cancelar hasta 24 horas antes sin costo. Las cancelaciones tardías pueden tener cargo.",
+                "ar": "يمكنك الإلغاء قبل 24 ساعة مجاناً. قد يُفرض رسم على الإلغاء المتأخر.",
+            },
+            "refund_policy": {
+                "en": "We offer a 30-day return or exchange policy on all products, subject to terms and conditions.",
+                "sw": "Tunatoa sera ya kurudisha au kubadilisha bidhaa ndani ya siku 30.",
+                "fr": "Nous offrons une politique de retour ou d'échange de 30 jours sur tous les produits.",
+                "es": "Ofrecemos una política de devolución o cambio de 30 días en todos los productos.",
+                "ar": "نقدم سياسة إرجاع أو استبدال لمدة 30 يوماً على جميع المنتجات.",
+            },
+            "company_overview": {
+                "en": f"TechNova Solutions is a technology company founded in {self.business_data.get('founding_year', 2015)}, headquartered in {location}, serving East Africa.",
+                "sw": f"TechNova Solutions ni kampuni ya teknolojia iliyoanzishwa mwaka {self.business_data.get('founding_year', 2015)}, makao makuu {location}.",
+                "fr": f"TechNova Solutions est une entreprise technologique fondée en {self.business_data.get('founding_year', 2015)}, basée à {location}.",
+                "es": f"TechNova Solutions es una empresa tecnológica fundada en {self.business_data.get('founding_year', 2015)}, con sede en {location}.",
+                "ar": f"TechNova Solutions شركة تكنولوجيا تأسست عام {self.business_data.get('founding_year', 2015)}، مقرها {location}.",
+            },
+            "leadership_team": {
+                "en": "TechNova is led by Paul Barasa (CEO), Jane Mwangi (CTO), and David Otieno (Head of Customer Support).",
+                "sw": "TechNova inaongozwa na Paul Barasa (CEO), Jane Mwangi (CTO), na David Otieno (Mkuu wa Huduma kwa Wateja).",
+                "fr": "TechNova est dirigée par Paul Barasa (PDG), Jane Mwangi (CTO) et David Otieno (Responsable Support).",
+                "es": "TechNova está dirigida por Paul Barasa (CEO), Jane Mwangi (CTO) y David Otieno (Jefe de Soporte).",
+                "ar": "تقود TechNova: Paul Barasa (الرئيس التنفيذي)، Jane Mwangi (مدير التقنية)، David Otieno (رئيس دعم العملاء).",
+            },
+            "certifications": {
+                "en": "We are ISO 9001:2015 certified, a Microsoft Certified Partner, and hold Cisco Networking Certification.",
+                "sw": "Tuna cheti cha ISO 9001:2015, Microsoft Certified Partner, na Cisco Networking Certification.",
+                "fr": "Nous sommes certifiés ISO 9001:2015, Partenaire Microsoft Certifié et certifiés Cisco.",
+                "es": "Somos certificados ISO 9001:2015, Socio Certificado de Microsoft y certificados Cisco.",
+                "ar": "نحن حاصلون على ISO 9001:2015، شريك Microsoft المعتمد، وشهادة Cisco.",
+            },
+            "why_choose_us": {
+                "en": "We offer 24/7 customer support, certified technicians, fast delivery, and custom IT solutions for all business sizes.",
+                "sw": "Tunatoa msaada wa saa 24/7, mafundi wenye vyeti, utoaji wa haraka, na suluhisho la IT.",
+                "fr": "Nous offrons un support 24/7, des techniciens certifiés, livraison rapide et solutions IT personnalisées.",
+                "es": "Ofrecemos soporte 24/7, técnicos certificados, entrega rápida y soluciones IT personalizadas.",
+                "ar": "نقدم دعماً على مدار الساعة، فنيين معتمدين، توصيل سريع وحلول تقنية مخصصة.",
+            },
+            "services_inquiry": {
+                "en": f"We offer: IT Consulting (professional IT consulting for businesses), Device Repair (laptops, tablets, accessories), and 24/7 Support & Maintenance contracts. We also sell TechNova Laptops (USD 800–2000), Tablets (USD 300–900), and Accessories (USD 20–150).",
+                "sw": f"Tunatoa: Ushauri wa IT, Matengenezo ya Vifaa, na Mikataba ya Msaada wa Saa 24/7. Pia tunauza Laptops (USD 800–2000), Tablets (USD 300–900), na Vifaa Vingine (USD 20–150).",
+                "fr": f"Nous offrons: Conseil IT, R├⌐paration d'appareils, et contrats de Support 24/7. Nous vendons aussi des Laptops (USD 800–2000), Tablettes (USD 300–900) et Accessoires (USD 20–150).",
+                "es": f"Ofrecemos: Consultor├¡a IT, Reparaci├│n de dispositivos y Soporte 24/7. Tambi├⌐n vendemos Laptops (USD 800–2000), Tablets (USD 300–900) y Accesorios (USD 20–150).",
+                "ar": f"┘å┘é╪»┘à: ╪º╪│╪┤╪º╪▒╪⌐ ╪¬┘é┘å┘è╪⌐╪î ╪Ñ╪╡┘ä╪º╪¡ ╪º┘ä╪ú╪¼┘ç╪▓╪⌐╪î ╪╣┘é┘ê╪» ╪»╪╣┘à 24/7. ┘å╪¿┘è╪╣ ╪ú┘è╪╢╪º┘ï: ╪í╪º╪│╪¿╪º╪¬╪î ╪ú╪¬╪▒╪º╪¡╪î ┘ê╪Ñ╪╡╪º╪▒╪º╪¬.",
+            },
+            "product_inquiry": {
+                "en": f"We carry: TechNova Laptops (high-performance, USD 800–2000), TechNova Tablets (long battery life, USD 300–900), and TechNova Accessories like chargers, keyboards and bags (USD 20–150).",
+                "sw": f"Tuna: Laptops za TechNova (USD 800–2000), Tablets (USD 300–900), na Vifaa kama chargers na keyboards (USD 20–150).",
+                "fr": f"Nous avons: Laptops TechNova (USD 800–2000), Tablettes (USD 300–900), Accessoires comme chargeurs et claviers (USD 20–150).",
+                "es": f"Tenemos: Laptops TechNova (USD 800–2000), Tablets (USD 300–900), Accesorios como cargadores y teclados (USD 20–150).",
+                "ar": f"┘ä╪»┘è┘å╪º: ╪í╪º╪│╪¿╪º╪¬ TechNova (USD 800–2000)╪î ╪ú╪¬╪▒╪º╪¡ (USD 300–900)╪î ┘ê╪Ñ╪╡╪º╪▒╪º╪¬ (USD 20–150).",
+            },
         }
-        
-        business_context = context_map.get(intent, "")
-        if not business_context:
-            business_context = f"You are an AI assistant for {self.business_data.get('name', 'our business')}."
-        
-        # Language instructions
+
+        # ── Step 1: Answer directly from knowledge base (no LLM needed) ──
+        if intent in direct_answers:
+            lang_responses = direct_answers[intent]
+            answer = lang_responses.get(detected_lang) or lang_responses.get("en")
+            if answer:
+                print(f"[FAQ] Direct answer for '{intent}' in '{detected_lang}'")
+                return answer
+
+        # ── Step 2: LLM only for intents not covered above ──
+        from app.ai.llm.llm_client import run_llm_main
+
+        hours_ctx = self.business_data.get("business_hours", {})
+        context_map = {
+            "business_hours": f"Business hours: Monday-Friday {hours_ctx.get('monday', '9 AM-6 PM')}, Saturday {hours_ctx.get('saturday', '10 AM-2 PM')}, Sunday Closed.",
+            "location": f"Head office: {location}. Branches: {branches_text}.",
+            "contact_information": f"Phone: {contact.get('phone', '+254 700 123456')}, Email: {contact.get('email', 'info@technova.co.ke')}",
+            "payment_methods": "We accept: Cash, Visa, Mastercard, M-Pesa, PayPal, Apple Pay, Google Pay.",
+            "pricing_inquiry": "Pricing varies by service. Basic services start at KSh 1,000.",
+            "company_overview": f"{self.business_data.get('name', 'TechNova Solutions')} - Founded {self.business_data.get('founding_year', '2015')} in {location}.",
+        }
+        business_context = context_map.get(intent, f"You are an AI assistant for {self.business_data.get('name', 'our business')}.")
+
         lang_inst = {
             "en": "Answer in professional English",
             "sw": "Jibu kwa Kiswahili cha kitaalamu",
@@ -707,26 +835,18 @@ class IntentLogic:
             "es": "Responde en español profesional",
             "ar": "أجب باللغة العربية المهنية"
         }.get(detected_lang, "Answer in professional English")
-        
-        prompt = f"""You are a friendly and intelligent AI assistant for a business. You help customers with both business-related questions and general knowledge questions.
 
+        prompt = f"""You are a helpful AI assistant for a business.
 Business Information: {business_context}
-
 User Question: {user_input}
-
-Instructions:
-- {lang_inst}
-- Be concise (2-3 sentences max)
-- If the question is about the business, use the business information provided
-- If the question is general knowledge, answer it helpfully and accurately
-- Be friendly, helpful and professional
-- Never make up business-specific information like prices or contacts
-
+Instructions: {lang_inst}. Be concise (2-3 sentences). Never make up business-specific information.
 Answer:"""
-        
+
         try:
-            print(f"[FAQ] Using Hugging Face for {intent}")
+            print(f"[FAQ] Using LLM for '{intent}'")
             response = run_llm_main(prompt)
+            if not response or len(response.strip()) < 5:
+                return business_context
             return response
         except Exception as e:
             print(f"[FAQ ERROR] {e}")
@@ -748,11 +868,11 @@ Answer:"""
         # Level 2 - structured options
         if session_state.fallback_count == 2:
             options = {
-                "en": "I can assist you with:\n• General questions about our business\n• Information about our services\n• Connecting with one of our team members\n\nWhich would be most helpful?",
-                "sw": "Ninaweza kukusaidia na:\n• Maswali ya jumla kuhusu biashara yetu\n• Taarifa kuhusu huduma zetu\n• Kuwasiliana na timu yetu\n\nNi lipi litakuwa la msaada zaidi?",
-                "fr": "Je peux vous aider avec:\n• Questions générales sur notre entreprise\n• Informations sur nos services\n• Vous connecter avec notre équipe\n\nQu'est-ce qui serait le plus utile?",
-                "ar": "يمكنني مساعدتك في:\n• أسئلة عامة عن أعمالنا\n• معلومات عن خدماتنا\n• التواصل مع فريقنا\n\nما الأكثر فائدة؟",
-                "es": "Puedo ayudarte con:\n• Preguntas generales sobre nuestro negocio\n• Información sobre nuestros servicios\n• Conectarte con nuestro equipo\n\n¿Qué sería más útil?"
+                "en": "I can assist you with:• General questions about our business• Information about our services• Connecting with one of our team membersWhich would be most helpful?",
+                "sw": "Ninaweza kukusaidia na:• Maswali ya jumla kuhusu biashara yetu• Taarifa kuhusu huduma zetu• Kuwasiliana na timu yetuNi lipi litakuwa la msaada zaidi?",
+                "fr": "Je peux vous aider avec:• Questions générales sur notre entreprise• Informations sur nos services• Vous connecter avec notre équipeQu'est-ce qui serait le plus utile?",
+                "ar": "يمكنني مساعدتك في:• أسئلة عامة عن أعمالنا• معلومات عن خدماتنا• التواصل مع فريقناما الأكثر فائدة؟",
+                "es": "Puedo ayudarte con:• Preguntas generales sobre nuestro negocio• Información sobre nuestros servicios• Conectarte con nuestro equipo¿Qué sería más útil?"
             }
             return options.get(language, options["en"])
 

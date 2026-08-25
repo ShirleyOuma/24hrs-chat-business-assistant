@@ -6,7 +6,7 @@
 
 # from app.db.redis_cache.client import redis_client  # can be None or uninitialized
 
-# HEARTBEAT_TTL = 30  # seconds
+HEARTBEAT_TTL = 30  # seconds
 
 
 # class AgentConnectionManager:
@@ -157,7 +157,7 @@ class AgentConnectionManager:
         # Redis: mark agent as online if connected
         if self.redis_available():
             try:
-                await redis_client.setex(f"ws:agent:{agent_id}", HEARTBEAT_TTL, time.time())
+                await redis_client.setex(f"ws:agent:{agent_id}", HEARTBEAT_TTL, int(time.time()))
             except Exception as e:
                 print(f"[Redis] connect failed for agent {agent_id}: {e}")
 
@@ -217,7 +217,7 @@ class AgentConnectionManager:
     async def heartbeat(self, agent_id: str):
         if agent_id in self.active_agents and self.redis_available():
             try:
-                await redis_client.setex(f"ws:agent:{agent_id}", HEARTBEAT_TTL, time.time())
+                await redis_client.setex(f"ws:agent:{agent_id}", HEARTBEAT_TTL, int(time.time()))
             except Exception as e:
                 print(f"[Redis] heartbeat failed for agent {agent_id}: {e}")
 

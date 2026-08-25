@@ -1,49 +1,83 @@
-{% extends "base_dash.html" %}
-{% block title %}Users {% endblock %}
+{% extends 'base_dash.html' %}
+{% block title %}
+  My Profile
+{% endblock %}
+
 {% block content %}
-<div class="workspace">
+  <div style="padding: 24px; max-width: 600px; margin: 0 auto;">
+    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated" style="margin-bottom: 24px; border-radius: 10px;">
+      <div class="db-toolbar-left">
+        <h5 class="db-title">My Profile</h5>
+      </div>
+      <div class="db-toolbar-right">
+        <a href="/chatbot/api/v1/assistant/admin/dash/profile/update" class="db-icon-button btn-sm btn-contained"><i class="fa fa-edit"></i></a>
+      </div>
+    </header>
 
-</div>
+    <div id="profileCard" style="background: white; border-radius: 12px; padding: 24px; border: 1px solid #eee;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: #1A1917; 
+                  display: flex; align-items: center; justify-content: center; 
+                  color: #D4A843; font-size: 20px; font-weight: 600;" id="profileAvatar">A</div>
+        <div>
+          <div style="font-size: 16px; font-weight: 600;" id="profileName">Loading...</div>
+          <div style="font-size: 12px; color: #888;" id="profileEmail"></div>
+        </div>
+      </div>
 
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; padding: 12px; 
+                  background: #F7F6F3; border-radius: 8px;">
+          <span style="font-size: 12px; color: #888;">Role</span>
+          <span style="font-size: 12px; font-weight: 500;" id="profileRole">—</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px; 
+                  background: #F7F6F3; border-radius: 8px;">
+          <span style="font-size: 12px; color: #888;">Status</span>
+          <span style="font-size: 12px; font-weight: 500; color: #3D9970;" id="profileStatus">—</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 12px; 
+                  background: #F7F6F3; border-radius: 8px;">
+          <span style="font-size: 12px; color: #888;">Last Login</span>
+          <span style="font-size: 12px; font-weight: 500;" id="profileLastLogin">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}
 
 {% block scripts %}
-<!-- WEB Socket -->]
-<!--
-      
-    CONTEXT:
-    -----------
-      + Data
-      + Authorization & SECURITY
-      + Authorization
-
-    -----------  
-      + Websockets
-
-      + Ticket List:
-        - All 
-        - Priority
-        - Unassigned
-        - Paused
-
-      + Assigned Ticket List
-
-      + Chat Component
-      
-    ACTIONS:
-    -----------
-      + Load Tickets
-      + Load Tickets
-      + Assigned Ticket
-      + Transfer Ticket
-      + Pause Ticket
-      + Websocket:
-        + Send Message
-          + audio
-          + Text
-          + Media
-          + FIle
-        + Receive Message
-
-  -->
+  <script>
+    async function loadProfile() {
+      try {
+        const token = localStorage.getItem('access_token')
+        if (!token) {
+          window.location.href = '/chatbot/api/v1/assistant/admin-login'
+          return
+        }
+    
+        const res = await fetch('http://localhost:8000/chatbot/api/v1/users/me', {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        })
+    
+        if (!res.ok) throw new Error('Failed to load profile')
+    
+        const json = await res.json()
+        const user = json.data || json
+    
+        document.getElementById('profileName').textContent = user.user_name || 'Admin'
+        document.getElementById('profileEmail').textContent = user.email || ''
+        document.getElementById('profileRole').textContent = user.role || 'admin'
+        document.getElementById('profileStatus').textContent = user.is_active ? 'Active' : 'Inactive'
+        document.getElementById('profileLastLogin').textContent = user.last_login_at ? new Date(user.last_login_at).toLocaleString() : 'N/A'
+        document.getElementById('profileAvatar').textContent = (user.user_name || user.email || 'A')[0].toUpperCase()
+      } catch (e) {
+        document.getElementById('profileCard').innerHTML = '<p style="color:#888; padding: 20px;">Could not load profile. Please try again.</p>'
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadProfile)
+  </script>
 {% endblock %}

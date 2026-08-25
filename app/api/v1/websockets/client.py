@@ -1,5 +1,6 @@
 # websocket/router.py
 import time
+import json
 import traceback
 from typing import Dict
 
@@ -77,13 +78,13 @@ async def chat_ws(websocket: WebSocket):
     _IntentLogic = IntentLogic(db=db, analytics=analytics)
     _HandoffLogic = HandoffLogic(db=db, analytics=analytics, ticket_services=TicketService)
 
-    # 🔹 Replace with header / auth in production
-    client_id = "1010101012"
+    #  Replace with header / auth in production
+    client_id = websocket.query_params.get("client_id", "1010101012")
 
-    # 🔹 Register socket
+    #  Register socket
     await ws_client_conn_manager.connect(client_id, websocket)
 
-    # 🔹 Load session
+    #  Load session
     session_state = await load_or_create_session(
         client_id=client_id,
         sessions=sessions,
@@ -95,6 +96,61 @@ async def chat_ws(websocket: WebSocket):
     try:
         while True:
             user_input = await websocket.receive_text()
+            try:
+                try:
+                    parsed = json.loads(user_input)
+                    if parsed.get("type") == "file":
+                        active_ticket = await _TicketService.get_active_ticket_for_client(client_id)
+                        
+                        # Save to DB
+                        await _ChatService.save_attachment(
+                            ticket_id=str(active_ticket.id) if active_ticket else "unknown",
+                            client_id=client_id,
+                            from_role="client",
+                            filename=parsed.get("filename"),
+                            filetype=parsed.get("filetype"),
+                            data=parsed.get("data"),
+                            caption=parsed.get("caption")
+                        )
+
+                        # Forward to agent if assigned
+                        if active_ticket and active_ticket.assigned_to:
+                            await ws_agent_conn_manager.send(
+                                agent_id=active_ticket.assigned_to,
+                                message={
+                                    "type": "file",
+                                    "from": "client",
+                                    "filename": parsed.get("filename"),
+                                    "filetype": parsed.get("filetype"),
+                                    "data": parsed.get("data"),
+                                    "caption": parsed.get("caption"),
+                                    "ticket_id": str(active_ticket.id),
+                                    "client_id": client_id
+                                }
+                            )
+                        continue
+                except:
+                    pass
+                
+                active_ticket = await _TicketService.get_active_ticket_for_client(client_id)
+                
+                if active_ticket and active_ticket.assigned_to:
+                    await ws_agent_conn_manager.send(
+                        agent_id=str(active_ticket.assigned_to),
+                        message={
+                            "type": "message",
+                            "from": "client",
+                            "text": user_input,
+                            "ticket_id": str(active_ticket.id),
+                            "client_id": client_id
+                        }
+                    )
+                    print(f"[BRIDGE] → Agent: {user_input[:50]}")
+                    
+                    continue  
+                    
+            except Exception as e:
+                print(f"[BRIDGE] Error checking ticket: {e}") 
             now = time.time()
             session_state.last_active_at = now
             
@@ -133,6 +189,7 @@ async def chat_ws(websocket: WebSocket):
             # 4️⃣ Detect intent
             #    Process User Input
             # ---------------------------------
+            session_state.last_user_input = user_input 
             await _ChatService.handles_reply(
                 client_id=client_id,
                 user_text=user_input,

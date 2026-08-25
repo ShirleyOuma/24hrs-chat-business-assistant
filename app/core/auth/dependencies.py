@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Depends, HTTPException, Request, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from fastapi.templating import Jinja2Templates
+from fastapi.responses import RedirectResponse
 
 from app.core.auth.jwt import decode_token
 from app.domains.sessions.models import Session
@@ -79,17 +80,36 @@ def require_roles(*roles: str):
     return dependency 
 
 async def get_current_user_from_cookie(request: Request, db: AsyncSession = Depends(get_db)):
+    
+    
     token = request.cookies.get("access_token")
     if not token:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+        raise HTTPException(
+            status_code=307, 
+            headers={"Location": "/chatbot/api/v1/assistant/admin-login"}
+        )
 
-    try: 
-        payload = decode_token  # verify token, expiration, etc.
-        user_id = payload["sub"]
-        auth_service = AuthService(db)
-        user = await auth_service.repo_user.get_by_id(user_id)
+    try:
+        payload = decode_token(token) 
+        user_id = payload.get("sub")
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Invalid token")
+
+        import uuid
+        from app.domains.account_users.repository import UserRepository
+        repo = UserRepository(db)
+        user = await repo.get_by_id(uuid.UUID(user_id))
+        
         if not user or not user.is_active:
-            raise HTTPException(status_code=403, detail="User inactive or not found")
+            raise HTTPException(
+                status_code=307,
+                headers={"Location": "/chatbot/api/v1/assistant/admin-login"}
+            )
         return user
+    except HTTPException:
+        raise
     except Exception:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
+        raise HTTPException(
+            status_code=307,
+            headers={"Location": "/chatbot/api/v1/assistant/admin-login"}
+        )

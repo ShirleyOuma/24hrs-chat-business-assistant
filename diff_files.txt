@@ -152,7 +152,6 @@ templates/assistant.html
 templates/assistant/error.html
 templates/assistant/index.html
 templates/base-dash.html
-templates/base.html
 templates/base_dash.html
 templates/client_chat.html
 templates/dashboard/account/index.html

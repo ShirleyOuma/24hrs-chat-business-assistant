@@ -27,17 +27,13 @@ async def load_or_create_session(client_id: str, sessions, websocket):
         session_state.inquiry_topic = None
         session_state.awaiting_handoff_confirmation = False
         
-        await websocket.send(client_id, "🔄 Welcome back! Continuing your conversation.")
+        await websocket.send(client_id, {"type": "message", "from": "agent", "text": "🔄 Welcome back! Continuing your conversation."})
     else:
-        await websocket.send(client_id,
-            (
-                "👋 Hi! I'm your AI Business Assistant. I am here to help. "
-                "If I can't, I'll transfer you to a Customer Support Agent.\n"
-            )
-            
-            # f"Please select your language: {language_menu}"
-
-        )
+        await websocket.send(client_id, {
+            "type": "message",
+            "from": "agent",
+            "text": "👋 Hi! I'm your AI Business Assistant. I am here to help. If I can't, I'll transfer you to a Customer Support Agent."
+        })
 
     sessions[client_id] = session_state
     return session_state

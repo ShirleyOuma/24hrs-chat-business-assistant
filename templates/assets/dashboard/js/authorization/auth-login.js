@@ -69,7 +69,16 @@ class AuthManager {
         }
 
         const tokens = data.data.tokens;
+        const user = data.data.user;
+
         this.setTokens(tokens.access_token, tokens.refresh_token);
+
+        // Store agent info for use across dashboard
+        if (user) {
+            localStorage.setItem("agent_id", user.id);
+            localStorage.setItem("agent_email", user.email);
+            localStorage.setItem("agent_name", user.user_name || user.email);
+        }
 
         window.location.href = this.loginRedirect;
     }

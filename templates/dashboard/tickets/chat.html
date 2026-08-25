@@ -1,276 +1,402 @@
-{% extends "base_dash.html" %}
-{% block title %}Agent Chat {% endblock %}
+{% extends 'base_dash.html' %}
+{% block title %}
+  Agent Chat
+{% endblock %}
 {% block content %}
-<div class="workspace">
-
-  <!-- ===================== -->
-  <!-- COLUMN 1: TICKETS -->
-  <!-- ===================== -->
-  <div id="tickets" class="column">
-
-    <!--LIST HEADER-->
-    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
-
-      <div class="db-toolbar-left">
-
-        <!-- <button class="db-icon-button btn-sm btn-link btn-success">
+  <div class="workspace">
+    <!-- ===================== -->
+    <!-- COLUMN 1: TICKETS -->
+    <!-- ===================== -->
+    <div id="tickets" class="column">
+      <!-- LIST HEADER -->
+      <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+        <div class="db-toolbar-left">
+          <!--    <button class="db-icon-button btn-sm btn-link btn-success">
           <i class="fa fa-sliders" aria-hidden="true"></i>
-        </button> -->
+        </button>    -->
 
-        <h5 class="db-title db-title-xs">
-          New Tickets
-        </h5>
-
-      </div>
-      <!--toolbar menu-->
-      <div class="db-toolbar-right">
-
-        <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
-          <i class="fa fa-search" aria-hidden="true"></i>
-        </button>
-
-        <!--TOOLBAR-->
-        <div class="db-dropdown">
-          <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
-            <i class="fa fa-bullhorn" aria-hidden="true"></i>
-          </button>
-
-          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
-            <li>
-              <button class="db-dropdown-item">
-                <i class="fa fa-edit"></i> Edit
-              </button>
-            </li>
-            <li class="db-dropdown-submenu">
-              <button class="db-dropdown-item">
-                <i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i>
-              </button>
-              <ul class="db-dropdown-menu db-dropdown-sub">
-                <li><button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button></li>
-                <li><button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button></li>
-              </ul>
-            </li>
-            <li><button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button></li>
-          </ul>
-
+          <h5 class="db-title db-title-xs">New Tickets</h5>
         </div>
+        <!-- toolbar menu -->
+        <div class="db-toolbar-right">
+          <button class="db-icon-button btn-sm btn-link db-dropdown-toggle"><i class="fa fa-search" aria-hidden="true"></i></button>
 
-      </div>
+          <!-- TOOLBAR -->
+          <div class="db-dropdown">
+            <button class="db-icon-button btn-sm btn-link db-dropdown-toggle"><i class="fa fa-bullhorn" aria-hidden="true"></i></button>
 
-    </header>
+            <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+              <li>
+                <button class="db-dropdown-item"><i class="fa fa-edit"></i> Edit</button>
+              </li>
+              <li class="db-dropdown-submenu">
+                <button class="db-dropdown-item"><i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i></button>
+                <ul class="db-dropdown-menu db-dropdown-sub">
+                  <li>
+                    <button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button>
+                  </li>
+                  <li>
+                    <button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
 
-    <!-- Block: Accordion -->
-    {% include "dashboard/components/accordion.html" %}
+      <!-- Block: Accordion -->
+      {% include 'dashboard/components/accordion.html' %}
+    </div>
 
-  </div>
-
-  <!-- ===================== -->
-  <!-- COLUMN 2: AGENT CHATS -->
-  <!-- ===================== -->
-  <div id="chats" class="column">
-
-    <!--LIST HEADER-->
-    <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
-
-      <div class="db-toolbar-left">
-
-        <!-- <button class="db-icon-button btn-sm btn-link btn-success">
+    <!-- ===================== -->
+    <!-- COLUMN 2: AGENT CHATS -->
+    <!-- ===================== -->
+    <div id="chats" class="column">
+      <!-- LIST HEADER -->
+      <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+        <div class="db-toolbar-left">
+          <!--    <button class="db-icon-button btn-sm btn-link btn-success">
           <i class="fa fa-sliders" aria-hidden="true"></i>
-        </button> -->
+        </button>    -->
 
-        <h5 class="db-title db-title-xs">
-          Assigned Tickets
-        </h5>
-
-      </div>
-
-      <!--TOOLBAR MENUS-->
-      <div class="db-toolbar-right">
-
-        <!--FILTERS-->
-        <div class="db-dropdown">
-
-          <button class="db-icon-button btn-sm btn-link btn-success  db-dropdown-toggle">
-            <i class="fa fa-sliders" aria-hidden="true"></i>
-          </button>
-          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
-            <div class="db-switch-group db-switch-md db-switch-primary">
-
-              <label class="db-switch">
-                <input type="checkbox" name="notifications">
-                <span class="db-switch-slider"></span>
-                Notifications
-              </label>
-
-              <label class="db-switch">
-                <input type="checkbox" name="emails">
-                <span class="db-switch-slider"></span>
-                Email Alerts
-              </label>
-
-            </div>
-
-          </ul>
+          <h5 class="db-title db-title-xs">Assigned Tickets</h5>
         </div>
 
-        <!--TOOLBAR-->
-        <div class="db-dropdown">
-          <button class="db-icon-button btn-sm btn-link db-dropdown-toggle">
-            <i class="fa fa-ellipsis-v"></i>
-          </button>
+        <!-- TOOLBAR MENUS -->
+        <div class="db-toolbar-right">
+          <!-- FILTERS -->
+          <div class="db-dropdown">
+            <button class="db-icon-button btn-sm btn-link btn-success db-dropdown-toggle"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+            <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+              <div class="db-switch-group db-switch-md db-switch-primary">
+                <label class="db-switch">
+                  <input type="checkbox" name="notifications" />
+                  <span class="db-switch-slider"></span>
+                  Notifications
+                </label>
 
-          <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
-            <li>
-              <button class="db-dropdown-item">
-                <i class="fa fa-edit"></i> Edit
-              </button>
-            </li>
-            <li class="db-dropdown-submenu">
-              <button class="db-dropdown-item">
-                <i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i>
-              </button>
-              <ul class="db-dropdown-menu db-dropdown-sub">
-                <li><button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button></li>
-                <li><button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button></li>
-              </ul>
-            </li>
-            <li><button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button></li>
-          </ul>
-        </div>
-
-
-      </div>
-
-    </header>
-
-    <!-- Block: TICKETS LIST -->
-    {% include "dashboard/components/lists/tickets.html" %}
-
-    <ul id="chatList" class="db-notification-list">
-
-      <!-- Item -->
-      <li class="db-notification-item unread">
-        <div class="db-ticket-icon">
-          <i class="fa fa-ticket" aria-hidden="true"></i>
-        </div>
-
-        <div class="db-ticket-content">
-          <div class="db-ticket-top">
-            <span class="db-ticket-title">Server downtime issue</span>
-            <span class="db-ticket-date">2m ago</span>
+                <label class="db-switch">
+                  <input type="checkbox" name="emails" />
+                  <span class="db-switch-slider"></span>
+                  Email Alerts
+                </label>
+              </div>
+            </ul>
           </div>
 
-          <div class="db-ticket-meta">
-            <span class="db-badge db-priority-high">Abandoned</span>
+          <!-- TOOLBAR -->
+          <div class="db-dropdown">
+            <button class="db-icon-button btn-sm btn-link db-dropdown-toggle"><i class="fa fa-ellipsis-v"></i></button>
+
+            <ul class="db-dropdown-menu db-dropdown-md db-dropdown-right db-dropdown-bottom db-dropdown-solid">
+              <li>
+                <button class="db-dropdown-item"><i class="fa fa-edit"></i> Edit</button>
+              </li>
+              <li class="db-dropdown-submenu">
+                <button class="db-dropdown-item"><i class="fa fa-cog"></i> More Options <i class="fa fa-chevron-right submenu-arrow"></i></button>
+                <ul class="db-dropdown-menu db-dropdown-sub">
+                  <li>
+                    <button class="db-dropdown-item"><i class="fa fa-user"></i> Profile</button>
+                  </li>
+                  <li>
+                    <button class="db-dropdown-item"><i class="fa fa-shield"></i> Security</button>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <button class="db-dropdown-item"><i class="fa fa-trash"></i> Delete</button>
+              </li>
+            </ul>
           </div>
         </div>
-      </li>
+      </header>
 
-      <li class="db-notification-item">
-        <div class="db-ticket-icon">
-          <i class="fa fa-ticket" aria-hidden="true"></i>
-        </div>
+      <!-- Block: TICKETS LIST -->
+      {% include 'dashboard/components/lists/tickets.html' %}
 
-        <div class="db-ticket-content">
-          <div class="db-ticket-top">
-            <span class="db-ticket-title">Login not working</span>
-            <span class="db-ticket-date">1h ago</span>
-          </div>
+      <ul id="chatList" class="db-notification-list">
+        <!-- Dynamically populated by JS -->
+      </ul>
+    </div>
 
-          <div class="db-ticket-meta">
-            <span class="db-badge db-status-pending">Pending</span>
-          </div>
-        </div>
-      </li>
-
-      <li class="db-notification-item">
-        <div class="db-ticket-icon">
-          <i class="fa fa-ticket" aria-hidden="true"></i>
-        </div>
-
-        <div class="db-ticket-content">
-          <div class="db-ticket-top">
-            <span class="db-ticket-title">Login not working</span>
-            <span class="db-ticket-date">1h ago</span>
-          </div>
-
-          <div class="db-ticket-meta">
-            <span class="db-badge db-status-open">Paused</span>
-          </div>
-        </div>
-      </li>
-
-      <li class="db-notification-item">
-        <div class="db-ticket-icon">
-          <i class="fa fa-ticket" aria-hidden="true"></i>
-        </div>
-
-        <div class="db-ticket-content">
-          <div class="db-ticket-top">
-            <span class="db-ticket-title">Login not working</span>
-            <span class="db-ticket-date">1h ago</span>
-          </div>
-
-          <div class="db-ticket-meta">
-            <span class="db-badge db-status-open">Complete</span>
-          </div>
-        </div>
-      </li>
-
-    </ul>
-
+    <!-- ===================== -->
+    <!-- COLUMN 3: ACTIVE CHAT -->
+    <!-- ===================== -->
+    {% include 'dashboard/components/chat.html' %}
   </div>
-
-  <!-- ===================== -->
-  <!-- COLUMN 3: ACTIVE CHAT -->
-  <!-- ===================== -->
-  {% include "dashboard/components/chat.html" %}
-
-</div>
-
 {% endblock %}
 
 {% block scripts %}
-<!-- WEB Socket -->
 <script src="{{ url_for('assets', path='dashboard/js/api/websocket.js') }}" defer></script>
+{% raw %}
 <script>
+const WS_BASE = window.WS_BASE || 'ws://127.0.0.1:8000/chatbot/api/v1'
+const API_BASE = window.API_BASE || 'http://localhost:8000/chatbot/api/v1'
 
+function getAuthHeader() {
+    try {
+        const token = localStorage.getItem("access_token");
+        return token ? { Authorization: `Bearer ${token}` } : {};
+    } catch { return {}; }
+}
+
+function getAgentId() {
+    return localStorage.getItem("agent_id") || null;
+}
+
+function tryRecoverAgentId() {
+    const metaCookie = document.cookie.split(';').find(c => c.trim().startsWith('agent_meta='));
+    if (metaCookie) {
+        const value = decodeURIComponent(metaCookie.trim().replace('agent_meta=', ''));
+        const [agentId, agentName] = value.split('|');
+        if (agentId && agentId.length > 10) {
+            localStorage.setItem('agent_id', agentId);
+            localStorage.setItem('agent_name', agentName || 'Agent');
+            return agentId;
+        }
+    }
+    return null;
+}
+
+const AGENT_ID = getAgentId() || tryRecoverAgentId();
+
+if (!AGENT_ID) {
+    console.warn('[AGENT] No agent ID — redirecting to login');
+    window.location.href = '/chatbot/api/v1/assistant/admin-login';
+}
+
+function timeAgo(dateStr) { 
+    // Parse as UTC and convert to EAT (UTC+3)
+    const date = new Date(dateStr);
+    const eatOffset = 3 * 60; // EAT is UTC+3 in minutes
+    const utc = date.getTime() + (date.getTimezoneOffset() * 60000);
+    const eatTime = new Date(utc + (eatOffset * 60000));
+    
+    const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+    
+    // For older tickets show actual EAT time
+    return eatTime.toLocaleTimeString('en-KE', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Africa/Nairobi'
+    });
+}
+
+async function loadAllTickets() {
+    try {
+        const res = await fetch(`${API_BASE}/tickets/list`, {
+            headers: { "Content-Type": "application/json", ...getAuthHeader() }
+        });
+        const tickets = await res.json();
+        const allList = document.getElementById('db-list-default');
+        if (!allList) return;
+        allList.innerHTML = '';
+
+        if (!tickets || tickets.length === 0) {
+            allList.innerHTML = '<li class="db-notification-item"><div class="db-ticket-content"><span class="db-ticket-title">No tickets found</span></div></li>';
+            return;
+        }
+
+        tickets.forEach(t => {
+            const li = createTicketItem(t);
+            allList.appendChild(li);
+        });
+
+        // Update accordion counter
+        const pill = allList.closest('.accordion-item')?.querySelector('.db-pill');
+        if (pill) pill.textContent = tickets.length;
+
+    } catch(e) {
+        console.error('loadAllTickets error:', e);
+    }
+}
+
+function createTicketItem(t) {
+    const slots = t.slots || {};
+    const name = slots.name || slots.email || slots.phone || t.intent;
+    const li = document.createElement('li');
+    li.className = `db-notification-item ${t.assigned_to ? '' : 'unread'}`;
+    li.innerHTML = `
+        <div class="db-ticket-icon">
+            <i class="fa fa-ticket" aria-hidden="true"></i>
+        </div>
+        <div class="db-ticket-content">
+            <div class="db-ticket-top">
+                <span class="db-ticket-title">${name} — ${t.intent}</span>
+                <span class="db-ticket-date">${timeAgo(t.created_at)}</span>
+            </div>
+            <div class="db-ticket-meta">
+                <span class="db-badge db-priority-${t.priority === 'high' ? 'high' : 'medium'}">${t.priority}</span>
+                <span class="db-badge db-status-${t.status === 'open' ? 'open' : 'pending'}">${t.status}</span>
+            </div>
+        </div>`;
+    li.onclick = () => selectTicket(t.id, t);
+    return li;
+}
+
+async function selectTicket(ticketId, ticketData) {
+    try {
+        await fetch(`${API_BASE}/tickets/assign?agent_id=${AGENT_ID}&ticket_id=${ticketId}`, {
+            method: 'POST',
+            headers: { "Content-Type": "application/json", ...getAuthHeader() }
+        });
+
+        const strip = document.getElementById('ticketInfoStrip');
+        const idEl = document.getElementById('ticketInfoId');
+        const chipsEl = document.getElementById('ticketInfoChips');
+
+        if (strip) strip.style.display = 'flex';
+        if (idEl) idEl.textContent = `TICKET: ${ticketId.substring(0,8).toUpperCase()}...`;
+        if (chipsEl) {
+            const slots = ticketData?.slots || {};
+            chipsEl.innerHTML = `
+                <span class="db-chip">Customer: ${slots.name || 'Unknown'} | ${slots.email || slots.phone || 'No contact'}</span>
+                <span class="db-chip">Intent: ${ticketData?.intent || 'N/A'}</span>
+                <span class="db-chip">Lang: ${ticketData?.language || 'en'}</span>
+                <span class="db-chip">Priority: ${ticketData?.priority || 'normal'}</span>
+                ${slots.notes ? `<span class="db-chip">Notes: ${slots.notes}</span>` : ''}
+            `;
+        }
+
+        openChat(ticketId, AGENT_ID, ticketData);
+
+    } catch(e) {
+        console.error('selectTicket error:', e);
+    }
+}
+
+function addChatToList(ticketId) {
+    const list = document.getElementById('chatList');
+    if (!list || document.getElementById(`chat-item-${ticketId}`)) return;
+    const li = document.createElement('li');
+    li.className = 'db-notification-item active';
+    li.id = `chat-item-${ticketId}`;
+    li.innerHTML = `
+        <div class="db-ticket-icon"><i class="fa fa-comments"></i></div>
+        <div class="db-ticket-content">
+            <span class="db-ticket-title">${ticketId.substring(0,8)}...</span>
+        </div>`;
+    li.onclick = () => openChat(ticketId, AGENT_ID);
+    list.appendChild(li);
+}
+
+let _audioCtx = null;
+
+function getAudioContext() {
+    if (!_audioCtx) {
+        _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (_audioCtx.state === 'suspended') {
+        _audioCtx.resume();
+    }
+    return _audioCtx;
+}
+
+// Unlock audio on first click anywhere on the page
+document.addEventListener('click', () => getAudioContext(), { once: true });
+
+function playAlertSound() {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        [
+            { freq: 880, start: 0, end: 0.3 },
+            { freq: 1100, start: 0.35, end: 0.65 }
+        ].forEach(({ freq, start, end }) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.3, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + end);
+            osc.start(now + start);
+            osc.stop(now + end);
+        });
+    } catch(e) {
+        console.warn('Audio alert failed:', e);
+    }
+}
+
+function flashTicketList() {
+    const col = document.getElementById('tickets');
+    if (!col) return;
+    
+    let flashes = 0;
+    const maxFlashes = 3;
+    
+    function doFlash() {
+        if (flashes >= maxFlashes) {
+            col.style.transition = '';
+            col.style.background = '';
+            col.style.boxShadow = '';
+            return;
+        }
+        // Flash on
+        col.style.transition = 'background 0.2s, box-shadow 0.2s';
+        col.style.background = '#D4A843';
+        col.style.boxShadow = 'inset 0 0 0 2px #D4A843';
+        
+        setTimeout(() => {
+            // Flash off
+            col.style.background = '';
+            col.style.boxShadow = '';
+            flashes++;
+            setTimeout(doFlash, 200);
+        }, 300);
+    }
+    
+    doFlash();
+}
+
+function connectAgentNotifications() {
+    if (!AGENT_ID) return;
+    const notifWs = new WebSocket(`${WS_BASE}/ws/agent/notifications/${AGENT_ID}`);
+    notifWs.onmessage = (event) => {
+        try {
+            const data = JSON.parse(event.data);
+            if (data.type === "new_ticket") {
+                playAlertSound();
+                flashTicketList();
+                loadAllTickets();
+                const countEl = document.getElementById('notifCount');
+                if (countEl) {
+                    const current = parseInt(countEl.textContent) || 0;
+                    countEl.textContent = current + 1;
+                }
+                if (Notification.permission === 'granted') {
+                    const n = new Notification('🎫 New Support Ticket', {
+                        body: `Intent: ${data.intent} | Priority: ${data.priority}`,
+                        requireInteraction: true
+                    });
+                    n.onclick = () => { window.focus(); n.close(); };
+                }
+            }
+        } catch(e) {}
+    };
+    notifWs.onclose = () => setTimeout(connectAgentNotifications, 3000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadAllTickets();
+    connectAgentNotifications();
+    if (Notification.permission === 'default') Notification.requestPermission();
+    setInterval(() => {
+        if (!window.activeTicketId) loadAllTickets();
+    }, 15000);
+});
 </script>
-<!--
-      
-    CONTEXT:
-    -----------
-      + Data
-      + Authorization & SECURITY
-      + Authorization
-
-    -----------  
-      + Websockets
-
-      + Ticket List:
-        - All 
-        - Priority
-        - Unassigned
-        - Paused
-
-      + Assigned Ticket List
-
-      + Chat Component
-      
-    ACTIONS:
-    -----------
-      + Load Tickets
-      + Load Tickets
-      + Assigned Ticket
-      + Transfer Ticket
-      + Pause Ticket
-      + Websocket:
-        + Send Message
-          + audio
-          + Text
-          + Media
-          + FIle
-        + Receive Message
-
-  -->
+{% endraw %}
 {% endblock %}

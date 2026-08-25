@@ -274,18 +274,18 @@ class AuthService:
     async def login(self, email: str, password: str, req: Request, res: Response):
         try:
     
-            # 1️⃣ Fetch user by email
+            # Fetch user by email
             user = await self.repo_user.get_by_email(email=email)
 
             if not user:
                 raise HTTPException(status_code=401, detail="Invalid credentials")
 
-            # 2️⃣ Verify password
+            # Verify password
             if not verify_password(password, user.password_hash):
                 raise HTTPException(status_code=401, detail="Invalid credentials")
 
 
-            # 4️⃣ Create session row
+            # Create session row
             session = await self.session.create_session(
                 user=user,
                 req=req
@@ -293,7 +293,7 @@ class AuthService:
 
             print(f"[SESSION] {session}")
 
-            # 4️⃣ Save Token to Db
+            # Save Token to Db
             if(session["access_token"]):
                 await self.tk_services.create_token(
                     user_id=user.id,
@@ -310,13 +310,15 @@ class AuthService:
             # -----------------------------
             # Cookie handling
             # -----------------------------
-            # Check for existing cookie for this user
+            # Checking for existing cookie for this user
             existing_cookie = req.cookies.get("access_token")
             if existing_cookie:
-                # Optionally revoke previous token
-                await self.tk_services.revoke_token(existing_cookie)
+                try:
+                    await self.tk_services.revoke_token(existing_cookie)
+                except Exception:
+                    pass  
 
-            # Set new cookie
+            # Setting new cookie
             res.set_cookie(
                 key="access_token",
                 value=session["access_token"],
@@ -328,10 +330,10 @@ class AuthService:
 
             # TODO: CREATE LOGS
             tks = existing_cookie = req.cookies.get("access_token")
-            print(f"[ACCESS TOKEN] {tks}")
+            print(f"[ACCESS TOKEN] Cookie set successfully")
 
 
-            # 6️⃣ Return standardized response
+            # Return standardized response
             return LoginResponse(
                 user=UserResponse.model_validate(user),
                 session=SessionResponse.model_validate(session["data"]),

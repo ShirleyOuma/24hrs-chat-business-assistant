@@ -1,182 +1,155 @@
-{% extends "base.html" %}
+{% extends 'base_dash.html' %}
 
 {% block content %}
   <div class="workspace">
-
-    <!-- ===================== -->
     <!-- COLUMN 1: TICKETS -->
-    <!-- ===================== -->
     <div id="tickets" class="column">
-  
-      <div class="chat-toolbar">
-        <h3>Tickets</h3>
-      </div>
-  
-      <div id="ticketList"  class="column-list"></div>
-  
+      <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+        <div class="db-toolbar-left">
+          <h5 class="db-title db-title-xs">New Tickets</h5>
+        </div>
+      </header>
+      <ul id="ticketList" class="db-notification-list">
+        <li class="db-notification-item">
+          <div class="db-ticket-content">
+            <span class="db-ticket-title">Loading tickets...</span>
+          </div>
+        </li>
+      </ul>
     </div>
-  
-    <!-- ===================== -->
+
     <!-- COLUMN 2: AGENT CHATS -->
-    <!-- ===================== -->
     <div id="chats" class="column">
-  
-      <div class="chat-toolbar">
-        <h3>Chats</h3>
-      </div>
-  
-      <div id="chatList"  class="column-list"></div>
+      <header class="db-toolbar db-toolbar-sm db-toolbar-elevated">
+        <div class="db-toolbar-left">
+          <h5 class="db-title db-title-xs">My Chats</h5>
+        </div>
+      </header>
+      <ul id="chatList" class="db-notification-list">
+        <li class="db-notification-item">
+          <div class="db-ticket-content">
+            <span class="db-ticket-title">No active chats</span>
+          </div>
+        </li>
+      </ul>
     </div>
-  
-    <!-- ===================== -->
+
     <!-- COLUMN 3: ACTIVE CHAT -->
-    <!-- ===================== -->
-    <div id="chat" class="column column-span-2">
-      
-      <div class="chat-toolbar">
-        <h3>Active Chat</h3>
-      </div>
-  
-      <div id="messages" class="column-list"></div>
-  
-      <div class="chat-toolbar">
-        
-        <div id="input">
-          <textarea id="text" height="40" max-rows="12" min-rows="6" cols="0" placeholder="Type message..." ></textarea>
-        </div>
-  
-        <div class="chat-menu-toolbar">
-          <div id="input">
-            <button onclick="sendMessage()">+</button>
-            <button onclick="sendMessage()">+</button>
-          </div>
-          <div id="input">
-            <button onclick="sendMessage()">Send</button>
-            <button onclick="sendMessage()">Send</button>
-          </div>
-        </div>
-        
-      </div>
-  
-    </div>
+    {% include 'dashboard/components/chat.html' %}
   </div>
-  
+{% endblock %}
+
+{% block scripts %}
+  window.activeTicketId = null;<script src="{{ url_for('assets', path='dashboard/js/api/websocket.js') }}" defer></script>
   <script>
-  
-    // =====================
-    // CONFIG
-    // =====================
-    const AGENT_ID = "acea69d7-e5cb-4ef2-81c8-8346e78475dd";
-    const API_BASE = "http://localhost:8000/chatbot/api/v1";
-    const WS_BASE = "ws://127.0.0.1:8000/chatbot/api/v1";
-  
-    let activeTicketId = null;
-    let ws = null;
-  
-    // =====================
-    // LOAD TICKETS (REST)
-    // =====================
+    const AGENT_ID = localStorage.getItem('agent_id') || null
+    const PAGE_API_BASE = window.API_BASE || 'http://localhost:8000/chatbot/api/v1'
+    const PAGE_WS_BASE = window.WS_BASE || 'ws://127.0.0.1:8000/chatbot/api/v1'
+    
+    function getAuthHeader() {
+      try {
+        const token = localStorage.getItem('access_token')
+        return token ? { Authorization: `Bearer ${token}` } : {}
+      } catch {
+        return {}
+      }
+    }
+    
+    // ── Load all tickets ──
     async function loadTickets() {
-      const res = await fetch(`${API_BASE}/tickets/list`);
-      const tickets = await res.json();
-      console.log(tickets)
-  
-      const container = document.getElementById("ticketList");
-      container.innerHTML = "";
-  
-      tickets.data.forEach(t => {
-        const div = document.createElement("div");
-        div.className = "item";
-        div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
-        div.onclick = () => selectTicket(t.id);
-        container.appendChild(div);
-      });
+      try {
+        const res = await fetch(`${PAGE_API_BASE}/tickets/list`, {
+          headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
+        })
+        const tickets = await res.json()
+        const container = document.getElementById('ticketList')
+        container.innerHTML = ''
+    
+        if (!tickets || tickets.length === 0) {
+          container.innerHTML = '<li class="db-notification-item"><div class="db-ticket-content"><span class="db-ticket-title">No tickets found</span></div></li>'
+          return
+        }
+    
+        tickets.forEach((t) => {
+          const li = document.createElement('li')
+          li.className = 'db-notification-item unread'
+          li.innerHTML = `
+                                  <div class="db-ticket-icon"><i class="fa fa-ticket"></i></div>
+                                  <div class="db-ticket-content">
+                                    <div class="db-ticket-top">
+                                      <span class="db-ticket-title">${t.intent || 'New Ticket'}</span>
+                                      <span class="db-ticket-date">${new Date(t.created_at).toLocaleTimeString()}</span>
+                                    </div>
+                                    <div class="db-ticket-meta">
+                                      <span class="db-badge">${t.priority || 'normal'}</span>
+                                    </div>
+                                  </div>`
+          li.onclick = () => selectTicket(t.id)
+          container.appendChild(li)
+        })
+      } catch (e) {
+        console.error('loadTickets error:', e)
+      }
     }
-  
-    // =====================
-    // SELECT TICKET
-    // =====================
+    
+    // ── Select & assign ticket ──
     async function selectTicket(ticketId) {
-      // Assign ticket
-      await fetch(`${API_BASE}/tickets/assign-agent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ agent_id: AGENT_ID, ticket_id: ticketId })
-      });
-  
-      openChat(ticketId);
+      try {
+        const ticketRes = await fetch(`${PAGE_API_BASE}/tickets/id?ticket_id=${ticketId}`)
+        const response = await ticketRes.json()
+        const ticket = response.data?.find((t) => t.id === ticketId) || response.data?.[0]
+    
+        if (ticket) {
+          const slots = ticket.slots || {}
+          const strip = document.getElementById('ticketInfoStrip')
+          const idEl = document.getElementById('ticketInfoId')
+          const chips = document.getElementById('ticketInfoChips')
+    
+          if (strip) strip.style.display = 'flex'
+          if (idEl) idEl.textContent = `Ticket: ${ticketId.substring(0, 8)}...`
+          if (chips)
+            chips.innerHTML = `
+                                  <span class="db-chip">Customer: ${slots.name || 'Unknown'} | ${slots.email || slots.phone || 'No contact'}</span>
+                                  <span class="db-chip">Intent: ${ticket.intent}</span>
+                                  <span class="db-chip">Lang: ${ticket.language}</span>
+                                  <span class="db-chip">Priority: ${ticket.priority}</span>
+                                  ${slots.notes ? `<span class="db-chip">Notes: ${slots.notes}</span>` : ''}
+                                `
+        }
+    
+        await fetch(`${PAGE_API_BASE}/tickets/assign?agent_id=${AGENT_ID}&ticket_id=${ticketId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeader() }
+        })
+    
+        addChatToList(ticketId)
+        openChat(ticketId, AGENT_ID)
+      } catch (e) {
+        console.error('selectTicket error:', e)
+      }
     }
-  
-    // =====================
-    // OPEN CHAT (WS)
-    // =====================
-    function openChat(ticketId) {
-      if (ws) ws.close();
-  
-      activeTicketId = ticketId;
-      document.getElementById("messages").innerHTML = "";
-  
-      ws = new WebSocket(`${WS_BASE}/ws/ticket/agent/${ticketId}/${AGENT_ID}`);
-  
-      ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        addMessage(data.from, data.text);
-      };
-  
-      ws.onclose = () => {
-        console.log("WS closed");
-      };
-  
-      addChatToList(ticketId);
-    }
-  
-    // =====================
-    // CHAT LIST
-    // =====================
+    
+    // ── Add to chat list ──
     function addChatToList(ticketId) {
-      const list = document.getElementById("chatList");
-  
-      const div = document.createElement("div");
-      div.className = "item active";
-      div.innerText = `💬 ${ticketId}`;
-      div.onclick = () => openChat(ticketId);
-  
-      list.appendChild(div);
+      const list = document.getElementById('chatList')
+      // Don't add duplicates
+      if (document.getElementById(`chat-item-${ticketId}`)) return
+    
+      const li = document.createElement('li')
+      li.className = 'db-notification-item active'
+      li.id = `chat-item-${ticketId}`
+      li.innerHTML = `
+                              <div class="db-ticket-icon"><i class="fa fa-comments"></i></div>
+                              <div class="db-ticket-content">
+                                <span class="db-ticket-title">${ticketId.substring(0, 8)}...</span>
+                              </div>`
+      li.onclick = () => openChat(ticketId, AGENT_ID)
+      list.appendChild(li)
     }
-  
-    // =====================
-    // SEND MESSAGE
-    // =====================
-    function sendMessage() {
-      const input = document.getElementById("text");
-      const text = input.value.trim();
-      if (!text || !ws) return;
-  
-      ws.send(JSON.stringify({
-        type: "message",
-        from: "agent",
-        ticket_id: activeTicketId,
-        text
-      }));
-  
-      addMessage("agent", text);
-      input.value = "";
-    }
-  
-    // =====================
-    // RENDER MESSAGE
-    // =====================
-    function addMessage(from, text) {
-      const msg = document.createElement("div");
-      msg.className = `msg ${from}`;
-      msg.innerText = `${from}: ${text}`;
-      document.getElementById("messages").appendChild(msg);
-    }
-  
-    // =====================
-    // INIT
-    // =====================
-    loadTickets();
-    // openChat("ad5e2c37-2017-444a-9ee0-bcac842f59e6");
+    
+    document.addEventListener('DOMContentLoaded', loadTickets)
+    setInterval(() => {
+      if (!window.activeTicketId) loadTickets()
+    }, 30000)
   </script>
 {% endblock %}

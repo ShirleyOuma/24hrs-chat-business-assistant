@@ -73,25 +73,35 @@ class ConnectionManager:
     # Check if connected
     # -----------------------------
     async def is_connected(self, client_id: str, ticket_id: str = None) -> bool:
+    # ✅ Check local connections first
+        if client_id in self.active_connections:
+            return True
+        
+        # Then check Redis if available
         if self.redis_available() and ticket_id:
             try:
                 exists = await redis_client.exists(f"ws:client:{client_id}")
                 return bool(exists)
-            except Exception:
-                print(f"[CONN_CLIENT] ERROR: ConnectionManager is_connected failed: {e}")
+            except Exception as e:
+                print(f"[CONN_CLIENT] ERROR: ConnectionManager is_connected failed: {e}")    
                 return False
-        return False
+        
+        return False 
 
     # -----------------------------
     # Send message to a specific ticket
     # -----------------------------
-    async def send(self, client_id: str, message: dict):
+    async def send(self, client_id: str, message):
         try:
             ws = self.active_connections.get(client_id)
+        
 
             if ws:
                 print(f"[WS SEND] client={client_id} message={message}")
+                if isinstance(message, str):
+                     message = {"type": "message", "from": "agent", "text": message}
                 await ws.send_json(message)
+                return
 
             if self.redis_available():
                 try:

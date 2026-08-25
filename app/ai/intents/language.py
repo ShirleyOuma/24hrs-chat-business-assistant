@@ -28,16 +28,16 @@ def detect_text_language_bilingual(text: str) -> str:
         instructions_en="⚠️ Sorry, I couldn’t detect the language you’re using. Please try again."
         # Return bilingual response
         bilingual_response = (
-            f"{instructions_en}\n\n"
-            # f"English (your message translated): {text_in_en}\n"
-            # f"{SUPPORTED_LANGUAGES[detected]} (original): {text}\n"
+            f"{instructions_en}"
+            # f"English (your message translated): {text_in_en}"
+            # f"{SUPPORTED_LANGUAGES[detected]} (original): {text}"
             f"{instructions_in_detected}"  # optional: instructions in detected language
         )
 
         return bilingual_response
 
     # Optional: Translate English instructions to detected language
-    instructions_en = f"I detected **{SUPPORTED_LANGUAGES[detected]}**. Would you like to continue in English or {SUPPORTED_LANGUAGES[detected]}?"
+    instructions_en = f"I detected {SUPPORTED_LANGUAGES[detected]}. Would you like to continue in English or {SUPPORTED_LANGUAGES[detected]}?"
     try:
         
         instructions_in_detected = translate(instructions_en, detected, "fr")
@@ -48,9 +48,9 @@ def detect_text_language_bilingual(text: str) -> str:
 
     # Return bilingual response
     bilingual_response = (
-        f"{instructions_en}\n\n"
-        # f"English (your message translated): {text_in_en}\n"
-        # f"{SUPPORTED_LANGUAGES[detected]} (original): {text}\n"
+        f"{instructions_en}"
+        # f"English (your message translated): {text_in_en}"
+        # f"{SUPPORTED_LANGUAGES[detected]} (original): {text}"
         f"{instructions_in_detected}"  # optional: instructions in detected language
     )
 

@@ -145,14 +145,14 @@ AI_DOMAIN_RESPONSES = {
         # Fallback responses
         "fallback_1": "I'm not quite sure I understand your question. Could you tell me more about what you're looking for?",
         
-        "fallback_2": "I can assist you with:\n• General questions about our business\n• Information about our services and products\n• Connecting with one of our team members\n\nWhich would be most helpful?",
+        "fallback_2": "I can assist you with:• General questions about our business• Information about our services and products• Connecting with one of our team membersWhich would be most helpful?",
         
         "fallback_3": "Let me connect you with a team member who can better assist you. May I have your name?",
         
         # Empathy responses
         "frustrated": "I apologize for the frustration. Let me connect you with a team member right away who can assist you better. May I have your name?",
         
-        "urgent": "I understand this is urgent. Let me connect you with our team immediately. May I have your name?",
+        "urgent": "I understand this is urgent. Let me connect you with our team immediately. May I have your name?", 
         
         # Validation prompts
         "ask_name": "May I have your name?",

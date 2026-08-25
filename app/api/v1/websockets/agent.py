@@ -48,10 +48,10 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
     service = TicketService(db)
     _redis = RedisServices(db)
 
-    # 1️⃣ ACCEPT CONNECTION
-    # await websocket.accept()
+    # ACCEPT CONNECTION
+    #await websocket.accept()
 
-    # 1️⃣ REGISTER CONNECTION
+    # REGISTER CONNECTION
     await conn_agent_manager.connect(agent_id, websocket)
 
     # if not await _redis.has_client(ticket_id):
@@ -60,7 +60,7 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
     #         "text": "⏳ Waiting for client to join..."
     #     })
 
-    # 2️⃣ LOAD TICKET
+    # LOAD TICKET
     ticket = await service.get_ticket_by_id(ticket_id)
     if not ticket:
         await websocket.send_json({
@@ -71,21 +71,20 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
         await conn_agent_manager.close(code=4404)
         return
 
-    # 4️⃣ CHECK CLIENT CONNECTION 
+    # CHECK CLIENT CONNECTION 
     conn = await conn_client_manager.is_connected(ticket.client_id)
     if not conn:
-        await conn_agent_manager.send(agent_id= agent_id, message={
+        await conn_agent_manager.send(agent_id=agent_id, message={
             "type": "system",
-            "text": "⚠️ Client is not connected yet. Please wait."
+            "from": "system",
+            "text": "⚠️ Client is not connected yet. Messages will be queued."
         })
-        await conn_agent_manager.close(code=4409, agent_id=agent_id)
-        return
 
-    # 3️⃣ HANDSHAKE MESSAGE
+    # HANDSHAKE MESSAGE
     await conn_agent_manager.send(agent_id=agent_id, message={
         "type": "system",
         "from": "system",
-        "text": "🟢 Connected to client chat {ticket_id}",
+        "text": f"🔓 Connected to ticket {ticket_id}",
         "ticket_id": ticket_id,
         "client_id": ticket.client_id,
     })
@@ -94,34 +93,56 @@ async def agent_ws(websocket: WebSocket, ticket_id: str, agent_id: str):
         while True:
             payload = await websocket.receive_json()
 
-            # Agent sends message
             if payload.get("type") == "message":
-
-                # await service.touch(ticket_id)
                 await conn_client_manager.send(
-                    ticket.client_id,
-                    ticket_id,
-                    {
+                    client_id=ticket.client_id,
+                    message={
                         "type": "message",
                         "from": "agent",
                         "text": payload["text"],
-                        "ticket_id": ticket_id,
+                        "ticket_id": ticket_id
                     }
                 )
+                print(f"[BRIDGE] Agent→Client: {payload['text'][:50]}")
 
-            # Resolve ticket
-            elif payload.get("type") == "resolve":
-                await service.resolve(ticket_id)
-
-                await websocket.send_json({
-                    "type": "system",
-                    "from": "system",
-                    "text": "✅ Ticket resolved"
-                })
+            elif payload.get("type") == "file":
+                await conn_client_manager.send(
+                    client_id=ticket.client_id,
+                    message={
+                        "type": "file",
+                        "from": "agent",
+                        "filename": payload.get("filename"),
+                        "filetype": payload.get("filetype"),
+                        "data": payload.get("data"),
+                        "ticket_id": ticket_id
+                    }
+                )
+                print(f"[BRIDGE] Agent→Client FILE: {payload.get('filename')}")
 
     except WebSocketDisconnect:
-        print(f"[WS][AGENT] Disconnected agent={agent_id}")
-        conn_agent_manager.disconnect(agent_id)
+        print(f"[WS][AGENT] Disconnected agent={agent_id}") 
+        await conn_agent_manager.disconnect(agent_id)
 
     except Exception:
-        conn_agent_manager.disconnect(agent_id)
+        await conn_agent_manager.disconnect(agent_id)
+        
+    finally:
+    # ✅ Clean up database session
+        await db.close()
+        
+        
+@router.websocket("/ws/agent/notifications/{agent_id}")
+async def agent_notifications_ws(websocket: WebSocket, agent_id: str):
+    """Global notification channel - receives new ticket broadcasts"""
+    await conn_agent_manager.connect(f"notif_{agent_id}", websocket)
+    try:
+        while True:
+            await asyncio.sleep(20)
+            try:
+                await websocket.send_json({"type": "ping"})
+            except:
+                break
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await conn_agent_manager.disconnect(f"notif_{agent_id}")

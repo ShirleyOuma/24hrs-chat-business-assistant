@@ -180,36 +180,29 @@ async function loadTickets({sort_by, sort_order}) {
 
 async function loadAGenTickets({agent_id, sort_by, sort_order}) {
   
-  const baseUrl = "/tickets/ids";
+  const baseUrl = `${API_BASE}/tickets/ids`;
  
-  const params ={agent_id, sort_by, sort_order}
+  const params ={agent_id, sort_by, sort_order};
   
-  const tickets = apiFetchWithParams(baseUrl, params)
+  const tickets = apiFetchWithParams(baseUrl, params);
 
   const container = document.getElementById("chatList");
   container.innerHTML = "";
    
-  if(tickets){
-    
+  if (!tickets || !tickets.data || tickets.data.length === 0) {
     const div = document.createElement("div");
-    
     div.className = "item-empty";
     div.innerText = `🎫 0 Tickets`;
-    div.onclick = () => initChat(t.id);
+    return container.appendChild(div);
+  }
 
-    return   container.appendChild(div);
-    
-  }
-   
-  if(tickets){
-    return tickets.data.forEach(t => {
-      const div = document.createElement("div");
-      div.className = "item active";
-      div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
-      div.onclick = () => initChat(t.id);
-      container.appendChild(div);
-    });
-  }
+  tickets.data.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "item active";
+    div.innerText = `🎫 ${t.id}\n${t.intent} (${t.priority})`;
+    div.onclick = () => initChat(t.id);
+    container.appendChild(div);
+  });
 }
 
 // =====================

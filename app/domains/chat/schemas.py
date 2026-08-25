@@ -73,6 +73,7 @@ class SessionState:
 
         # Handoff
         self.handoff_context: Optional[dict] = None
+        self.last_user_input: str = ""
 
         # Confirmation Management
         self.awaiting_confirmation: Optional[dict] = None
@@ -195,8 +196,10 @@ class SessionState:
 
             # Handoff
             "handoff_context": self.handoff_context,
+            "last_user_input": self.last_user_input,
             "awaiting_confirmation": self.awaiting_confirmation,
             "awaiting_handoff_confirmation": self.awaiting_handoff_confirmation,
+            
 
             # Conversation flow
             "conversation_stage": self.conversation_stage.value,
@@ -278,8 +281,10 @@ class SessionState:
 
         # Handoff
         self.handoff_context = data.get("handoff_context")
+        self.last_user_input = data.get("last_user_input", "")
         self.awaiting_confirmation = data.get("awaiting_confirmation")
         self.awaiting_handoff_confirmation = data.get("awaiting_handoff_confirmation", False)
+        
 
         # Conversation flow
         stage_value = data.get("conversation_stage", "general")
@@ -322,5 +327,5 @@ class SessionState:
     def from_dict(cls, data: dict):
         """Create SessionState from dict"""
         obj = cls()
-        obj.restore(data)
+        obj.restore(data) 
         return obj

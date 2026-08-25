@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     # Auth / JWT
     JWT_SECRET: str 
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_TTL: int = 15  # minutes
-    REFRESH_TOKEN_TTL: int = 60 * 24 * 30  # 30 days in minutes
+    ACCESS_TOKEN_TTL: int = 15 
+    REFRESH_TOKEN_TTL: int = 60 * 24 * 30     
 
     # -------------------------
     # Languages
@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     
     
     REDIS_URL: str = "redis://localhost:6379"
+    redis_host: str = "localhost"
+    redis_port: int = 6379
     heartbeat_ttl: int = 60
 
 

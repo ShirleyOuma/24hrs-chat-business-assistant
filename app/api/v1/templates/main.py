@@ -19,7 +19,7 @@ def websocket_test(request: Request):
 
 @router.get("/assistant")
 def chat_page(request: Request):
-    return templates.TemplateResponse("client_chat.html", {"request": request})
+    return templates.TemplateResponse("index.html", {"request": request})
 
 @router.get("/login")
 def chat_page(request: Request):

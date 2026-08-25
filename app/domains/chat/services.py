@@ -12,10 +12,7 @@ from app.ai.intents.prompt_builder import build_prompt
 from app.ai.llm.llm_client import run_llm_main
 from app.ai.intents.intents_slots import extract_slots, validate_slots
 from app.ai.memory.ai_memory import SESSION_MEMORY
-
-# -------------------------
-# Domains
-# -------------------------
+from app.domains.chat.models import Attachment
 from app.domains.analytics.services import AnalyticsManager
 from app.domains.bot_engine.intent import IntentLogic, ConversationGuard
 from app.domains.bot_engine.slots import SlotsLogic, slots_confirmation_logic
@@ -83,7 +80,7 @@ class ChatService:
                     session_state=session_state
                 )
                 if response:
-                    await WebSocket.send(client_id=client_id, message=response)
+                    await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": response})
                     redis = RedisServices(db=self.db)
                     await redis.save_session(client_id, session_state.to_dict())
                 return
@@ -136,12 +133,12 @@ class ChatService:
                         intent=intent,
                         slot_values=slots
                     )
-                    await WebSocket.send(client_id=client_id, message=guard_response)        
+                    await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": guard_response})        
                     return
 
                 # Generate greeting response in detected language
                 response = self.slots.process_greetings_response(user_text, slots, detected_lang)
-                await WebSocket.send(client_id=client_id, message=response)
+                await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": response})
 
                 # Update Session
                 self.conversation_guard.update_state(session_state, intent, slots)
@@ -151,7 +148,7 @@ class ChatService:
                     next_slot = session_state.pending_slots.pop(0)
                     session_state.current_slot = next_slot
                     question = next_slot.get("question", "Please provide a value.")
-                    await WebSocket.send(client_id=client_id, message=question)
+                    await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": question})
 
                 return
 
@@ -171,7 +168,7 @@ class ChatService:
                     intent=intent, 
                     slot_values=slots
                 )
-                await WebSocket.send(client_id=client_id, message=guard_response)
+                await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": guard_response})
                 return
 
             # Generate response using the intent handler
@@ -194,7 +191,7 @@ class ChatService:
             
             if response:
                 print(f"[DEBUG] Sending response to WebSocket")  
-                await WebSocket.send(client_id=client_id, message=response)
+                await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": response})
                 
                 redis = RedisServices(db=self.db)
                 await redis.save_session(client_id, session_state.to_dict())
@@ -205,7 +202,7 @@ class ChatService:
                 print(f"[DEBUG] No response generated, using fallback")
                 # Fallback if no response generated
                 fallback = "I'm not sure how to help with that. Would you like me to connect you with our team?"
-                await WebSocket.send(client_id=client_id, message=fallback)
+                await WebSocket.send(client_id, {"type": "message", "from": "agent", "text": fallback})
 
         except Exception as e:
             print(f"[ERROR] handles_reply failed: {e}")
@@ -270,4 +267,19 @@ class ChatService:
                 response = "Sorry, I'm having trouble generating a response. Please try again later."
 
             return response
+    
+    async def save_attachment(self, ticket_id: str, client_id: str, from_role: str, filename: str, filetype: str, data: str, caption: str = None):
+        attachment = Attachment(
+            ticket_id=ticket_id,
+            client_id=client_id,
+            from_role=from_role,
+            filename=filename,
+            filetype=filetype,
+            data=data,
+            caption=caption
+        )
+        self.db.add(attachment)
+        await self.db.commit()
+        await self.db.refresh(attachment)
+        return attachment
 

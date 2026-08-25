@@ -13,10 +13,9 @@ redis_client = None
 if ENV == "production":
     # Initialize Redis client
     redis_client = Redis(
-        host=os.getenv("REDIS_HOST"),
-        port=os.getenv("REDIS_PORT"),
-        password=os.getenv("REDIS_PASSWORD") ,
-        decode_responses=True,
+       host=os.getenv("REDIS_HOST", "localhost"),
+       port=int(os.getenv("REDIS_PORT", "6379")),
+       decode_responses=True,
     )
 else:
     redis_client = Redis(

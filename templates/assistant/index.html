@@ -1,164 +1,348 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Assistant</title>
-</head>
-{% extends "base.html" %}
-{% block title %}Assistant{% endblock %}
-{% block styles %}
-<link rel="stylesheet" href="{{ url_for('assets', path='assistant/css/chat.css') }}">
-<link rel="stylesheet" href="{{ url_for('assets', path='assistant/css/chat-btn.css') }}">
-{% endblock %}
-{% block content %}
-<div id="chat-container">
-    <h2>Multilingual AI Chatbot Test</h2>
-    <div id="chat-body">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/templates/assets/assistant/css/chat.css" />
+  </head>
+  <body>
+    <div id="chat-container">
+      <div class="chat-header">
+        <div class="chat-header-dot"></div>
+        <h2>AI Business Assistant</h2>
+      </div>
+
+      <div id="chat-body">
         <div id="chat"></div>
+
         <div class="chat-toolbar-container">
-            <div class="chat-toolbar">
-                <div class="chat-toolbar-buttons">
-                    <button id="shw-txt-editor" class="chat-btn chat-btn-light chat-btn-round">
-                        <i class="fa fa-chevron-up" aria-hidden="true"></i>
-                    </button>
-                    <button id="upload" class="chat-btn chat-btn-md chat-btn-sm chat-btn-light chat-btn-round">
-                        <i class="fa fa-plus" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <input type="text" id="input" class="txt-input txt-lg" placeholder="Type a message..." />
-                <div class="chat-toolbar-buttons">
-                    <button id="mic" class="chat-btn chat-btn-md chat-btn-light chat-btn-round">
-                        <i class="fa fa-microphone" aria-hidden="true"></i>
-                    </button>
-                    <button id="send" class="chat-btn chat-btn-md chat-btn-dark chat-btn-round">
-                        <i class="fa fa-paper-plane" aria-hidden="true"></i>
-                    </button>
-                </div>
+          <div class="chat-toolbar">
+            <div class="chat-toolbar-buttons">
+              <button id="upload" class="chat-btn chat-btn-sm chat-btn-light chat-btn-round" title="Upload file"><i class="fa fa-plus" aria-hidden="true"></i></button>
+              <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none" />
             </div>
+            <input type="text" id="input" placeholder="Type a message..." autocomplete="off" />
+            <div class="chat-toolbar-buttons">
+              <button id="mic" class="chat-btn chat-btn-md chat-btn-light chat-btn-round" title="Voice input"><i class="fa fa-microphone" aria-hidden="true"></i></button>
+              <button id="send" class="chat-btn chat-btn-md chat-btn-dark chat-btn-round"><i class="fa fa-paper-plane" aria-hidden="true"></i></button>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
-</div>
-{% endblock %}
-{% block scripts %}
-<script>
-    const chat = document.getElementById("chat");
-    const input = document.getElementById("input");
-    const sendBtn = document.getElementById("send");
-    const clientId = localStorage.getItem("client_id") || crypto.randomUUID();
-    localStorage.setItem("client_id", clientId);
-    let ws = null;
-    let reconnectTimeout = null;
+    <!-- File Preview Modal -->
+    <div id="fileModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
+      <div style="background:#fff;border-radius:20px;padding:24px;width:90%;max-width:480px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:14px;font-weight:600;color:#1A1917">Send File</span>
+          <button id="closeModal" style="background:none;border:none;cursor:pointer;font-size:18px;color:#8C8A85">✕</button>
+        </div>
 
-    function connect() {
-        ws = new WebSocket("ws://localhost:8000/chatbot/api/v1/ws/chat");
-        
+        <div id="filePreview" style="width:100%;min-height:120px;border-radius:12px;border:1px solid #E8E6E1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#F7F6F3"></div>
+
+        <div id="fileName" style="font-size:12px;color:#8C8A85;font-family:'DM Mono',monospace"></div>
+
+        <input type="text" id="captionInput" placeholder="Add a message (optional)..." style="border:1px solid #E8E6E1;border-radius:50px;padding:10px 18px;font-size:14px;outline:none;font-family:'DM Sans',sans-serif;width:100%" />
+
+        <div style="display:flex;gap:8px">
+          <button id="cancelFile" style="flex:1;padding:10px;border-radius:50px;border:1px solid #E8E6E1;background:#fff;cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif">Cancel</button>
+          <button id="sendFile" style="flex:1;padding:10px;border-radius:50px;border:none;background:#1A1917;color:#fff;cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif">Send</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.title = 'UPDATED v2'
+      const chat = document.getElementById('chat')
+      const input = document.getElementById('input')
+      const sendBtn = document.getElementById('send')
+      const clientId = localStorage.getItem('client_id') || crypto.randomUUID()
+      localStorage.setItem('client_id', clientId)
+      let ws = null
+      let reconnectTimeout = null
+      
+      function connect() {
+        ws = new WebSocket(`ws://localhost:8000/chatbot/api/v1/ws/chat?client_id=${clientId}`)
+      
         ws.onopen = () => {
-            addSystemMessage({ type: "success", message: "Connected to AI WebSocket" });
-        };
-        
+          addSystemMessage({ type: 'success', message: 'Connected to AI WebSocket' })
+        }
+      
         ws.onmessage = (event) => {
-            handleIncomingMessage(event.data);
-        };
-        
+          handleIncomingMessage(event.data)
+        }
+      
         ws.onerror = () => {
-            addSystemMessage({ type: "error", message: "WebSocket error occurred" });
-        };
-        
+          addSystemMessage({ type: 'error', message: 'WebSocket error occurred' })
+        }
+      
         ws.onclose = () => {
-            addSystemMessage({ type: "warning", message: "Connection closed. Reconnecting..." });
-            reconnectTimeout = setTimeout(connect, 3000);
-        };
-    }
-    
-    connect();
-
-    function handleIncomingMessage(rawData) {
-        try {
-            const data = JSON.parse(rawData);
-            if (data.event === "system_message") {
-                addSystemMessage(data);
-                return;
-            }
-            if (data.event === "bot_message") {
-                addMessage("Bot", data.message);
-                return;
-            }
-            addMessage("Bot", data.message || rawData);
-        } catch {
-            addMessage("Bot", rawData);
+          addSystemMessage({ type: 'warning', message: 'Connection closed. Reconnecting...' })
+          reconnectTimeout = setTimeout(connect, 3000)
         }
-    }
-
-    function sendMessage(msg) {
-        if (!msg) return;
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(msg);
-            addMessage("You", msg);
+      }
+      
+      connect()
+      
+      // Mic / Speech to Text
+      const micBtn = document.getElementById('mic')
+      let recognition = null
+      let isListening = false
+      
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+        recognition = new SpeechRecognition()
+        recognition.continuous = false
+        recognition.interimResults = true
+        recognition.lang = 'en-US'
+      
+        recognition.onstart = () => {
+          isListening = true
+          micBtn.style.background = '#D4A843'
+          micBtn.style.color = '#fff'
+        }
+      
+        recognition.onresult = (event) => {
+          const transcript = Array.from(event.results)
+            .map((result) => result[0].transcript)
+            .join('')
+          input.value = transcript
+        }
+      
+        recognition.onend = () => {
+          isListening = false
+          micBtn.style.background = ''
+          micBtn.style.color = ''
+        }
+      
+        recognition.onerror = (event) => {
+          isListening = false
+          micBtn.style.background = ''
+          micBtn.style.color = ''
+          addSystemMessage({ type: 'error', message: 'Microphone error: ' + event.error })
+        }
+      
+        micBtn.addEventListener('click', () => {
+          if (isListening) {
+            recognition.stop()
+          } else {
+            recognition.start()
+          }
+        })
+      } else {
+        micBtn.style.opacity = '0.3'
+        micBtn.title = 'Speech recognition not supported in this browser'
+      }
+      
+      // File Upload with Preview Modal
+      const uploadBtn = document.getElementById('upload')
+      const fileInput = document.getElementById('fileInput')
+      const fileModal = document.getElementById('fileModal')
+      const closeModal = document.getElementById('closeModal')
+      const cancelFile = document.getElementById('cancelFile')
+      const sendFile = document.getElementById('sendFile')
+      const filePreview = document.getElementById('filePreview')
+      const fileName = document.getElementById('fileName')
+      const captionInput = document.getElementById('captionInput')
+      
+      let pendingFile = null
+      
+      uploadBtn.addEventListener('click', () => fileInput.click())
+      
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0]
+        if (!file) return
+      
+        const maxSize = 5 * 1024 * 1024
+        if (file.size > maxSize) {
+          addSystemMessage({ type: 'error', message: 'File too large. Max 5MB.' })
+          return
+        }
+      
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          pendingFile = {
+            name: file.name,
+            type: file.type,
+            data: e.target.result
+          }
+      
+          // Show preview
+          filePreview.innerHTML = ''
+          if (file.type.startsWith('image/')) {
+            const img = document.createElement('img')
+            img.src = e.target.result
+            img.style.cssText = 'max-width:100%;max-height:220px;object-fit:contain;border-radius:8px'
+            filePreview.appendChild(img)
+          } else {
+            filePreview.innerHTML = `<div style="text-align:center;padding:24px;color:#8C8A85"><i class="fa fa-file" style="font-size:36px;margin-bottom:8px;display:block"></i><span style="font-size:13px">${file.name}</span></div>`
+          }
+      
+          fileName.textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`
+          captionInput.value = ''
+          fileModal.style.display = 'flex'
+        }
+        reader.readAsDataURL(file)
+        fileInput.value = ''
+      })
+      
+      function closeFileModal() {
+        fileModal.style.display = 'none'
+        pendingFile = null
+        captionInput.value = ''
+      }
+      
+      closeModal.addEventListener('click', closeFileModal)
+      cancelFile.addEventListener('click', closeFileModal)
+      
+      sendFile.addEventListener('click', () => {
+        if (!pendingFile || !ws || ws.readyState !== WebSocket.OPEN) return
+      
+        const caption = captionInput.value.trim()
+      
+        ws.send(
+          JSON.stringify({
+            type: 'file',
+            from: 'client',
+            filename: pendingFile.name,
+            filetype: pendingFile.type,
+            data: pendingFile.data,
+            caption: caption || null
+          })
+        )
+      
+        // Show in chat
+        addFileMessage('You', pendingFile.name, pendingFile.type, pendingFile.data, caption)
+        closeFileModal()
+      })
+      
+      function addFileMessage(sender, filename, filetype, base64, caption) {
+        const container = document.createElement('div')
+        container.className = `message-container ${sender === 'You' ? 'cl' : 'bt'}`
+      
+        const bubble = document.createElement('div')
+        bubble.className = 'message'
+        bubble.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:10px'
+      
+        if (filetype && filetype.startsWith('image/')) {
+          const img = document.createElement('img')
+          img.src = base64
+          img.style.cssText = 'max-width:100%;max-height:200px;border-radius:8px;display:block'
+          bubble.appendChild(img)
         } else {
-            addSystemMessage({ type: "error", message: "WebSocket not connected" });
+          const fileDiv = document.createElement('div')
+          fileDiv.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px'
+          fileDiv.innerHTML = `<i class="fa fa-file"></i> ${filename}`
+          bubble.appendChild(fileDiv)
         }
-    }
-
-    sendBtn.addEventListener("click", () => {
-        const msg = input.value.trim();
+      
+        if (caption) {
+          const captionDiv = document.createElement('div')
+          captionDiv.style.cssText = 'font-size:13px;line-height:1.5'
+          captionDiv.textContent = caption
+          bubble.appendChild(captionDiv)
+        }
+      
+        container.appendChild(bubble)
+        chat.appendChild(container)
+        chat.scrollTop = chat.scrollHeight
+      }
+      
+      function handleIncomingMessage(rawData) {
+        try {
+          const data = JSON.parse(rawData)
+      
+          // System messages
+          if (data.type === 'system' || data.event === 'system_message') {
+            addSystemMessage({ type: 'info', message: data.text || data.message })
+            return
+          }
+      
+          if (data.type === 'message' && data.from === 'client') {
+            return
+          }
+      
+          if (data.type === 'file' && data.data) {
+            addFileMessage('Bot', data.filename, data.filetype, data.data)
+            return
+          }
+      
+          const text = data.text || data.message
+          if (text) {
+            addMessage('Bot', text)
+            return
+          }
+      
+          addMessage('Bot', rawData)
+        } catch {
+          addMessage('Bot', rawData)
+        }
+      }
+      
+      function sendMessage(msg) {
+        if (!msg) return
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(msg)
+          addMessage('You', msg)
+        } else {
+          addSystemMessage({ type: 'error', message: 'WebSocket not connected' })
+        }
+      }
+      
+      sendBtn.addEventListener('click', () => {
+        const msg = input.value.trim()
         if (msg) {
-            sendMessage(msg);
-            input.value = "";
+          sendMessage(msg)
+          input.value = ''
         }
-    });
-
-    input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") sendBtn.click();
-    });
-
-    function addMessage(sender, text) {
-        const divContainer = document.createElement("div");
-        const div = document.createElement("div");
-        const iconDivContainer = document.createElement("div");
-        const iconDiv = document.createElement("div");
-
-        div.className = sender.toLowerCase() + " message";
-
-        if (sender.toLowerCase() === "bot") {
-            iconDivContainer.className = "message-icon-container bt";
-            iconDiv.className = "message-icon";
-            iconDiv.textContent = "AI";
-            divContainer.className = "message-container bt";
-            div.textContent = text;
-            iconDivContainer.appendChild(iconDiv);
-            divContainer.appendChild(div);
-            divContainer.appendChild(iconDivContainer);
-        } else if (sender.toLowerCase() === "you") {
-            iconDivContainer.className = "message-icon-container cl";
-            iconDiv.className = "message-icon";
-            iconDiv.textContent = "You";
-            divContainer.className = "message-container cl";
-            div.textContent = text;
-            iconDivContainer.appendChild(iconDiv);
-            divContainer.appendChild(iconDivContainer);
-            divContainer.appendChild(div);
+      })
+      
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendBtn.click()
+      })
+      
+      function addMessage(sender, text) {
+        const divContainer = document.createElement('div')
+        const div = document.createElement('div')
+        const iconDivContainer = document.createElement('div')
+        const iconDiv = document.createElement('div')
+      
+        div.className = sender.toLowerCase() + ' message'
+      
+        if (sender.toLowerCase() === 'bot') {
+          divContainer.className = 'message-container bt'
+          div.textContent = text
+          divContainer.appendChild(div)
+        } else if (sender.toLowerCase() === 'you') {
+          divContainer.className = 'message-container cl'
+          div.textContent = text
+          divContainer.appendChild(div)
         }
-
-        chat.appendChild(divContainer);
-        chat.scrollTop = chat.scrollHeight;
-    }
-
-    function addSystemMessage(data) {
-        const divContainer = document.createElement("div");
-        const div = document.createElement("div");
-        divContainer.className = "message-container sys";
-        div.className = "system message";
-
-        let icon = "ℹ️";
-        if (data.type === "error") icon = "❌";
-        if (data.type === "warning") icon = "⚠️";
-        if (data.type === "success") icon = "✅";
-
-        div.textContent = `${icon} ${data.message}`;
-        divContainer.appendChild(div);
-        chat.appendChild(divContainer);
-        chat.scrollTop = chat.scrollHeight;
-    }
-</script>
-{% endblock %}
+      
+        chat.appendChild(divContainer)
+        chat.scrollTop = chat.scrollHeight
+      }
+      
+      function addSystemMessage(data) {
+        const divContainer = document.createElement('div')
+        const div = document.createElement('div')
+        divContainer.className = 'message-container sys'
+        div.className = 'system message'
+      
+        let icon = 'ℹ️'
+        if (data.type === 'error') icon = '❌'
+        if (data.type === 'warning') icon = '⚠️'
+        if (data.type === 'success') icon = '✅'
+      
+        div.textContent = `${icon} ${data.message}`
+        divContainer.appendChild(div)
+        chat.appendChild(divContainer)
+        chat.scrollTop = chat.scrollHeight
+      }
+    </script>
+  </body>
 </html>

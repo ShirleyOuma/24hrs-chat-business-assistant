@@ -9,9 +9,13 @@ from fastapi import (
     status,
     Body,
     Request,
-    Response
+    Response, 
+    Form
 )
 from fastapi.security import OAuth2PasswordBearer
+from fastapi.responses import RedirectResponse, HTMLResponse
+from fastapi.templating import Jinja2Templates
+
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session as DBSession
@@ -32,6 +36,7 @@ from app.core.exception_handlers.main import handle_api_exception
 from app.core.auth.dependencies import require_roles, get_current_session, get_current_user, get_current_user_from_cookie, oauth2_scheme
 
 router = APIRouter(prefix="/auth", tags=["admin, login, logout"])
+templates = Jinja2Templates(directory="templates") 
 
 # ================================================================
 # AUTHENTICATION ENDPOINTS
@@ -41,30 +46,57 @@ router = APIRouter(prefix="/auth", tags=["admin, login, logout"])
 # URL : "/auth/login"
 # Desc: "log in user"
 # ----------------------------------------------------------------
-@router.post("/login", response_model=ApiResponse)
+
+@router.post("/login")
 async def login(
-    payload: LoginPayload,
     request: Request,
     response: Response,
+    email: str = Form(...),
+    password: str = Form(...),
     db: AsyncSession = Depends(get_db),
 ):
-
     try:
-
         auth = AuthService(db)
-
         res = await auth.login(
-            email=payload.email,
-            password=payload.password,
+            email=email.lower().strip(),
+            password=password,
             req=request,
             res=response
         )
 
-        return api_response(res)
+        access_token = res.tokens.access_token
+        agent_id = str(res.user.id)
+        agent_name = res.user.user_name or res.user.email
+
+        redirect = RedirectResponse(
+            url="/chatbot/api/v1/assistant/admin/dash",
+            status_code=303
+        )
+        # Existing httponly cookie (server auth)
+        redirect.set_cookie(
+            key="access_token",
+            value=access_token,
+            httponly=True,
+            max_age=900,
+            secure=False,
+            samesite="lax",
+        )
+        # Readable cookie for JS (agent_id + name)
+        redirect.set_cookie(
+            key="agent_meta",
+            value=f"{agent_id}|{agent_name}",
+            httponly=False,
+            max_age=900,
+            secure=False,
+            samesite="lax",
+        )
+        return redirect
 
     except Exception as e:
-        # return handle_api_exception(e, endpoint="/auth/login")
-        raise e
+        return templates.TemplateResponse("dashboard/login.html", {
+            "request": request,
+            "error": "Invalid email or password"
+        })
         # ----------------------------------------------------------------
 # AUT: REFRESH TOKEN
 # URL : "/auth/refresh"

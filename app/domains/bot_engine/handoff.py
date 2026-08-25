@@ -5,6 +5,7 @@ from app.domains.tickets.services import TicketService
 from app.domains.analytics.services import AnalyticsManager
 from app.domains.tickets.schemas import TicketCreate
 from app.domains.chat.schemas import ConversationStage
+from app.core.websocket.managers.agent import conn_manager as ws_agent_conn_manager
 
 class HandoffLogic:
     def __init__(
@@ -48,6 +49,20 @@ class HandoffLogic:
 
                 if ticket.id:
                     print(f"[HANDOFF] ✅ Ticket {ticket.id} created")
+                    try:
+                        await ws_agent_conn_manager.broadcast({
+                            "type": "new_ticket",
+                            "ticket_id": str(ticket.id),
+                            "intent": ticket.intent,
+                            "priority": ticket.priority,
+                            "language": ticket.language,
+                            "created_at": str(ticket.created_at)
+                        })
+                    except Exception as e:
+                        print(f"[HANDOFF] Broadcast failed: {e}")
+                    
+                    session_state.handoff_context = {"ticket_id": str(ticket.id)}
+                    session_state.last_user_input = ""
                     
                     # Multilingual success messages
                     responses = {
